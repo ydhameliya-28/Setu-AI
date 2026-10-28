@@ -1,0 +1,19 @@
+{
+    "scheme_name": "Agricultural Marketing Infrastructure (AMI) / Gramin Bhandaran Yojana",
+    "department": "Ministry of Agriculture and Farmers Welfare",
+    "description": "Scheme for the creation of scientific storage capacity with allied facilities in rural areas.",
+    "benefit": "Subsidy provided to build godowns and storage facilities, helping farmers avoid distress sale.",
+    "raw_eligibility_text": "Individuals, farmers, group of farmers, companies, corporations, NGOs, SHGs, cooperatives.",
+    "application_link": "https://sfacindia.com/",
+    "eligibility_rules": {
+        "age_min": null,
+        "age_max": null,
+        "land_size_max": null,
+        "income_max": null,
+        "state": "All India",
+        "category": "Any",
+        "occupation": "Farmer/Organization",
+        "gender": "Any",
+        "other_conditions": "Includes individuals, companies, NGOs."
+    }
+}

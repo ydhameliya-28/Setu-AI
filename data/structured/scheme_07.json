@@ -1,0 +1,19 @@
+{
+    "scheme_name": "National Agriculture Market (e-NAM)",
+    "department": "Ministry of Agriculture and Farmers Welfare",
+    "description": "A pan-India electronic trading portal which networks the existing APMC mandis to create a unified national market for agricultural commodities.",
+    "benefit": "Better price discovery, transparency, and access to a wider market for farmers' produce.",
+    "raw_eligibility_text": "Any farmer, trader, or FPO willing to trade in agricultural commodities in connected APMC mandis.",
+    "application_link": "https://enam.gov.in/",
+    "eligibility_rules": {
+        "age_min": null,
+        "age_max": null,
+        "land_size_max": null,
+        "income_max": null,
+        "state": "All India",
+        "category": "Any",
+        "occupation": "Farmer/Trader",
+        "gender": "Any",
+        "other_conditions": "Willing to trade in APMC mandis."
+    }
+}

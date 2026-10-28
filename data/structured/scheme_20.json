@@ -1,0 +1,19 @@
+{
+    "scheme_name": "i-Khedut Tractor Sahay",
+    "department": "Government of Gujarat",
+    "description": "Financial assistance scheme to promote mechanization among farmers by subsidizing the purchase of tractors.",
+    "benefit": "Financial assistance ranging from Rs 45,000 to Rs 60,000 based on tractor horsepower and farmer category.",
+    "raw_eligibility_text": "Farmers holding agricultural land in Gujarat. Priority to small/marginal farmers.",
+    "application_link": "https://ikhedut.gujarat.gov.in/",
+    "eligibility_rules": {
+        "age_min": null,
+        "age_max": null,
+        "land_size_max": null,
+        "income_max": null,
+        "state": "Gujarat",
+        "category": "Any",
+        "occupation": "Farmer",
+        "gender": "Any",
+        "other_conditions": "Priority to small/marginal farmers."
+    }
+}

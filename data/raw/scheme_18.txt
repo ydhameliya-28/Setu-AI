@@ -1,0 +1,6 @@
+Scheme Name: Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)
+Department: Ministry of Rural Development
+Description: Enhances livelihood security in rural areas by providing at least 100 days of guaranteed wage employment in a financial year.
+Benefit: Guaranteed wage employment of at least 100 days per household. Often utilized for rural infrastructure like ponds and wells.
+Eligibility: Any rural household whose adult members volunteer to do unskilled manual work.
+Link: https://nrega.nic.in/

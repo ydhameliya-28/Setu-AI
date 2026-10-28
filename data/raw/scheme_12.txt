@@ -1,0 +1,6 @@
+Scheme Name: Rashtriya Krishi Vikas Yojana (RKVY)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Aims at making farming a remunerative economic activity through strengthening the farmer’s effort, risk mitigation and promoting agri-business entrepreneurship.
+Benefit: Provides funding to states to implement state-specific agricultural strategies and projects.
+Eligibility: Implemented through State Governments. Farmers benefit from local infrastructure and specific state initiatives funded by RKVY.
+Link: https://rkvy.nic.in/

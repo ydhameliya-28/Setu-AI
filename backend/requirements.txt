@@ -1,0 +1,21 @@
+# ==============================================================================
+# Setu AI - FastAPI Backend Dependencies
+# ==============================================================================
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+starlette>=0.38.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+python-multipart>=0.0.9
+SQLAlchemy>=2.0.30
+psycopg2-binary>=2.9.9
+faiss-cpu>=1.8.0
+numpy>=1.26.0
+google-generativeai>=0.8.0
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-google-genai>=2.0.0
+python-dotenv>=1.0.1
+pyyaml>=6.0.2
+pytest>=8.0.0

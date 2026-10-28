@@ -1,0 +1,6 @@
+Scheme Name: Paramparagat Krishi Vikas Yojana (PKVY)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: An elaborated component of Soil Health Management (SHM) of major project National Mission of Sustainable Agriculture (NMSA). Aims at supporting and promoting organic farming.
+Benefit: Financial assistance of Rs. 50,000 per hectare for 3 years, out of which Rs. 31,000 is given as incentives to a farmer towards organic inputs.
+Eligibility: Farmers should form a cluster of at least 20 hectares. All farmers willing to adopt organic farming.
+Link: https://pgsindia-ncof.gov.in/pkvy/index.aspx

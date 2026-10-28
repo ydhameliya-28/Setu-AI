@@ -1,0 +1,6 @@
+Scheme Name: Suryashakti Kisan Yojana (SKY)
+Department: Government of Gujarat
+Description: Solar scheme allowing farmers to generate electricity using solar panels on their farms, use it for irrigation, and sell the surplus to the grid.
+Benefit: Subsidized solar panels (60% state subsidy, 30% loan, 10% farmer contribution) and income from selling surplus power.
+Eligibility: Existing agricultural electricity connection holding farmers in Gujarat.
+Link: https://ikhedut.gujarat.gov.in/

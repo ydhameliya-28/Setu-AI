@@ -1,0 +1,8 @@
+{
+    "scheme_name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "department": "Ministry of Agriculture and Farmers Welfare",
+    "description": "A crop insurance scheme that integrates multiple stakeholders on a single platform to provide insurance coverage and financial support to farmers in the event of failure of any of the notified crops as a result of natural calamities, pests & diseases.",
+    "benefit": "Provides comprehensive insurance cover against failure of the crop thus helping in stabilizing the income of the farmers.",
+    "raw_eligibility_text": "All farmers growing notified crops in a notified area during the season who have insurable interest in the crop are eligible. Compulsory for loanee farmers obtaining Crop Loan/KCC account for notified crops.",
+    "application_link": "https://pmfby.gov.in/"
+}

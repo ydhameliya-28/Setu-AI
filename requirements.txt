@@ -1,0 +1,35 @@
+# ==============================================================================
+# Setu AI - Agritech Scheme Assistant
+# Production Dependencies
+# ==============================================================================
+
+# Web & API Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+starlette>=0.38.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+python-multipart>=0.0.9
+
+# Database & ORM (supports PostgreSQL on Supabase/Neon/Render and local SQLite)
+SQLAlchemy>=2.0.30
+psycopg2-binary>=2.9.9
+
+# Streamlit Frontend
+streamlit>=1.38.0
+requests>=2.32.0
+
+# Vector Store & NLP / AI
+faiss-cpu>=1.8.0
+numpy>=1.26.0
+google-generativeai>=0.8.0
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-google-genai>=2.0.0
+
+# Configuration & Utilities
+python-dotenv>=1.0.1
+pyyaml>=6.0.2
+
+# Testing & Quality
+pytest>=8.0.0

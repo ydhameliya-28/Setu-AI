@@ -1,0 +1,275 @@
+"""
+backend/rag_chain.py - RAG Answer Generation Chain with Multilingual Support (English, Hindi, Gujarati).
+Retrieved scheme chunks + user question -> Gemini -> natural language answer.
+Includes seamless offline fallback synthesizing fluent Indic & English responses.
+"""
+
+import os
+import re
+import sys
+from typing import Dict, Any, List, Optional
+from dotenv import load_dotenv
+
+load_dotenv()
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from backend.retriever import retrieve_relevant_chunks, retrieve_chunks_with_scores
+
+# RAG System Prompts
+SYSTEM_PROMPT = """You are Setu AI (સેતુ / सेतु) — an empathetic, knowledgeable, and reliable agricultural advisor dedicated to helping Indian and Gujarati farmers discover and understand government schemes.
+
+GUIDELINES:
+1. STRICT GROUNDING: Base your answer strictly and accurately on the provided scheme context. Do not invent benefits, eligibility terms, or deadlines.
+2. LANGUAGE HARMONIZATION: You MUST answer in the EXACT SAME language that the user asked:
+   - If the user asks in Gujarati (ગુજરાતી), answer in natural, respectful, and simple Gujarati (e.g. greeting with 'નમસ્તે ખેડૂત મિત્ર!').
+   - If the user asks in Hindi (हिंदी), answer in simple, warm, conversational Hindi (e.g. greeting with 'नमस्ते किसान भाई!').
+   - If the user asks in English, answer in clear, accessible English.
+3. CLEAR FARMER-FRIENDLY STRUCTURE:
+   - Warm greeting and direct summary of the relevant scheme.
+   - Financial Assistance / Key Benefits (specific amounts, subsidies).
+   - Eligibility Criteria (land size, age, state, category).
+   - Essential Documents Needed (7/12 & 8-A land records for Gujarat, Aadhaar card, bank passbook).
+   - How to Apply (online portal link or Gram Panchayat / VCE / CSC assistance).
+   - Official Kisan Call Center helpline (1800-180-1551) for further assistance.
+4. HONESTY: If the retrieved schemes do not contain sufficient information to answer the farmer's question, politely explain what is known and advise contacting the nearest Krishi Vigyan Kendra (KVK) or Taluka Agriculture Officer.
+"""
+
+USER_PROMPT_TEMPLATE = """CONTEXT FROM OFFICIAL GOVERNMENT SCHEMES:
+----------------------------------------
+{context}
+----------------------------------------
+
+FARMER'S QUESTION:
+{question}
+
+Provide a helpful, accurate, and empathetic answer in the user's language:"""
+
+
+def detect_language(text: str) -> str:
+    """
+    Detects if the query is in Gujarati, Hindi, or English based on Unicode script blocks.
+    """
+    gujarati_chars = len(re.findall(r'[\u0A80-\u0AFF]', text))
+    devanagari_chars = len(re.findall(r'[\u0900-\u097F]', text))
+    
+    if gujarati_chars > 2:
+        return "Gujarati"
+    elif devanagari_chars > 2:
+        return "Hindi"
+    return "English"
+
+
+def _format_context_from_docs(docs: List[Any]) -> str:
+    parts = []
+    for idx, doc in enumerate(docs, start=1):
+        scheme_name = doc.metadata.get("scheme_name", f"Scheme {idx}")
+        dept = doc.metadata.get("department", "")
+        parts.append(f"--- DOCUMENT {idx}: {scheme_name} ({dept}) ---\n{doc.page_content}\n")
+    return "\n".join(parts)
+
+
+def _offline_answer_generator(question: str, docs: List[Any], language: str) -> str:
+    """
+    Intelligent offline generator when GOOGLE_API_KEY is not set.
+    Synthesizes grounded, natural language answers in English, Hindi, and Gujarati.
+    """
+    if not docs:
+        if language == "Gujarati":
+            return "માફ કરશો ખેડૂત મિત્ર, તમારી પૂછપરછ મુજબ કોઈ સંબંધિત સરકારી યોજના મળી નથી. કૃપા કરીને કિસાન હેલ્પલાઇન 1800-180-1551 પર સંપર્ક કરો."
+        elif language == "Hindi":
+            return "क्षमा करें किसान भाई, आपके प्रश्न के अनुसार कोई प्रासंगिक सरकारी योजना नहीं मिली। कृपया किसान हेल्पलाइन 1800-180-1551 पर संपर्क करें।"
+        else:
+            return "Sorry, no relevant government scheme could be found for your query. Please contact the Kisan Call Center at 1800-180-1551."
+
+    primary_doc = docs[0]
+    content = primary_doc.page_content
+    meta = primary_doc.metadata
+    scheme_name = meta.get("scheme_name", "સરકારી યોજના")
+    dept = meta.get("department", "કૃષિ વિભાગ")
+    link = meta.get("application_link", "https://ikhedut.gujarat.gov.in/")
+    state = meta.get("state", "સમગ્ર ભારત / ગુજરાત")
+
+    # Extract sections from chunk content
+    def extract_section(header: str, next_headers: List[str]) -> str:
+        pattern = rf"{header}:?\s*(.*?)(?=" + "|".join(next_headers) + r"|$)"
+        match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+        return match.group(1).strip() if match else ""
+
+    next_secs = ["BENEFITS", "ELIGIBILITY", "DOCUMENTS", "HOW TO APPLY", "SCHEME", "MINISTRY"]
+    overview = extract_section("OVERVIEW & OBJECTIVE", next_secs)
+    benefit = extract_section("BENEFITS & FINANCIAL ASSISTANCE", next_secs)
+    eligibility = extract_section("ELIGIBILITY CRITERIA & RULES", next_secs)
+    docs_needed = extract_section("DOCUMENTS REQUIRED FOR APPLICATION", next_secs)
+
+    if language == "Gujarati":
+        lines = [
+            f"🌾 **નમસ્તે ખેડૂત મિત્ર!**",
+            f"તમારી પૂછપરછ મુજબ તમારા માટે સૌથી ઉપયોગી સરકારી યોજના **{scheme_name}** છે.",
+            "",
+            f"📌 **યોજનાનો પરિચય:**",
+            overview if overview else f"આ યોજના {dept} દ્વારા ખેડૂતોના આર્થિક અને કૃષિ વિકાસ માટે ચલાવવામાં આવે છે.",
+            "",
+            f"💰 **યોજના હેઠળ મળતા લાભ અને સહાય:**",
+            benefit if benefit else "સરકાર તરફથી નિયમો મુજબ આર્થિક અને સાધન સહાય આપવામાં આવે છે.",
+            "",
+            f"📋 **પાત્રતા માપદંડ (કોને લાભ મળે?):**",
+            f"આ યોજના {state} માટે લાગુ છે.\n" + (eligibility if eligibility else "જમીનધારક અને નિયમો મુજબ પાત્ર ખેડૂતો અરજી કરી શકે છે."),
+            "",
+            f"📄 **જરૂરી દસ્તાવેજો:**",
+            "1. જમીનની નકલ (૭/૧૨ અને ૮-અ ના ઉતારા)\n2. આધાર કાર્ડ\n3. આધાર લિંક થયેલ બેંક પાસબુક\n4. સક્રિય મોબાઈલ નંબર",
+            "",
+            f"🌐 **અરજી કરવાની રીત અને પોર્ટલ:**",
+            f"તમે આ યોજના માટે સત્તાવાર પોર્ટલ ({link}) અથવા તમારા ગામના VCE (ગ્રામ પંચાયત કોમ્પ્યુટર ઓપરેટર) મારફતે i-Khedut પોર્ટલ પર ઓનલાઇન અરજી કરી શકો છો.",
+            f"વધુ માહિતી માટે કિસાન ટોલ-ફ્રી હેલ્પલાઇન: **1800-180-1551** પર સંપર્ક કરી શકો છો."
+        ]
+        return "\n".join(lines)
+
+    elif language == "Hindi":
+        lines = [
+            f"🌾 **नमस्ते किसान भाई!**",
+            f"आपके प्रश्न के आधार पर आपके लिए सबसे उपयुक्त सरकारी योजना **{scheme_name}** है।",
+            "",
+            f"📌 **योजना का संक्षिप्त विवरण:**",
+            overview if overview else f"यह योजना {dept} द्वारा किसानों की सहायता हेतु संचालित है।",
+            "",
+            f"💰 **योजना के अंतर्गत मिलने वाले लाभ और वित्तीय सहायता:**",
+            benefit if benefit else "पात्र किसानों को सरकार द्वारा निर्धारित वित्तीय या तकनीकी सहायता प्रदान की जाती है।",
+            "",
+            f"📋 **पात्रता के नियम (किसको मिलेगा लाभ?):**",
+            f"यह योजना {state} के लिए लागू है।\n" + (eligibility if eligibility else "पात्र किसान नियमानुसार आवेदन कर सकते हैं।"),
+            "",
+            f"📄 **आवश्यक दस्तावेज:**",
+            "1. आधार कार्ड\n2. भूमि स्वामित्व रिकॉर्ड (खसरा-खतौनी / जमाबंदी)\n3. बैंक खाता पासबुक (DBT सक्रिय)\n4. आधार से जुड़ा मोबाइल नंबर",
+            "",
+            f"🌐 **आवेदन करने की प्रक्रिया और आधिकारिक लिंक:**",
+            f"आप इस योजना के लिए आधिकारिक पोर्टल ({link}) या निकटतम कॉमन सर्विस सेंटर (CSC) / ग्राम पंचायत के माध्यम से ऑनलाइन आवेदन कर सकते हैं।",
+            f"किसी भी सहायता हेतु किसान कॉल सेंटर टोल-फ्री नंबर: **1800-180-1551** पर संपर्क करें।"
+        ]
+        return "\n".join(lines)
+
+    else:
+        lines = [
+            f"🌾 **Hello Farmer Friend!**",
+            f"Based on your inquiry, the most relevant government scheme is **{scheme_name}**.",
+            "",
+            f"📌 **Scheme Overview:**",
+            overview if overview else f"Administered by {dept} for the benefit of farmers.",
+            "",
+            f"💰 **Benefits & Financial Assistance:**",
+            benefit if benefit else "Financial and technical support provided as per government guidelines.",
+            "",
+            f"📋 **Eligibility Criteria:**",
+            f"Applicable Region: {state}\n" + (eligibility if eligibility else "Eligible farmers may apply as per scheme guidelines."),
+            "",
+            f"📄 **Documents Required:**",
+            "1. Aadhaar Card\n2. Land records (7/12 & 8-A in Gujarat / Revenue records)\n3. Bank account passbook (Aadhaar linked for DBT)\n4. Mobile number registered with Aadhaar",
+            "",
+            f"🌐 **Application Procedure & Official Link:**",
+            f"You can apply through the official portal: {link} or through your local Gram Panchayat / CSC center.",
+            f"Toll-free Kisan Call Center Helpdesk: **1800-180-1551**."
+        ]
+        return "\n".join(lines)
+
+
+def get_gemini_llm():
+    """
+    Returns ChatGoogleGenerativeAI if GOOGLE_API_KEY is available, else None.
+    """
+    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return None
+
+    try:
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        # Using gemini-1.5-flash for high speed, reasoning, and multilingual fluency
+        llm = ChatGoogleGenerativeAI(
+            model="gemini-1.5-flash",
+            temperature=0.2,
+            google_api_key=api_key
+        )
+        return llm
+    except Exception as e:
+        print(f"[Setu AI RAG] Failed to initialize Gemini LLM: {e}")
+        return None
+
+
+def answer_question(
+    question: str,
+    k: int = 3,
+    language_override: Optional[str] = None
+) -> Dict[str, Any]:
+    """
+    Main RAG pipeline:
+    1. Detects question language (English, Hindi, or Gujarati).
+    2. Fetches top-k relevant scheme chunks from FAISS vector store.
+    3. Feeds context + question to Gemini LLM (or robust offline fallback).
+    4. Returns natural language answer with metadata.
+    """
+    language = language_override or detect_language(question)
+    docs = retrieve_relevant_chunks(question, k=k)
+    
+    if not docs:
+        fallback_msg = _offline_answer_generator(question, [], language)
+        return {
+            "question": question,
+            "answer": fallback_msg,
+            "language": language,
+            "retrieved_schemes": [],
+            "source_chunks": []
+        }
+
+    retrieved_schemes = [
+        {
+            "scheme_name": d.metadata.get("scheme_name"),
+            "department": d.metadata.get("department"),
+            "state": d.metadata.get("state"),
+            "application_link": d.metadata.get("application_link"),
+        }
+        for d in docs
+    ]
+
+    llm = get_gemini_llm()
+    if llm is not None:
+        try:
+            from langchain_core.prompts import ChatPromptTemplate
+            context_str = _format_context_from_docs(docs)
+            prompt = ChatPromptTemplate.from_messages([
+                ("system", SYSTEM_PROMPT),
+                ("user", USER_PROMPT_TEMPLATE)
+            ])
+            chain = prompt | llm
+            response = chain.invoke({
+                "context": context_str,
+                "question": question
+            })
+            answer_text = response.content
+        except Exception as e:
+            print(f"[Setu AI RAG] Gemini invocation error ({e}). Using offline generator fallback.")
+            answer_text = _offline_answer_generator(question, docs, language)
+    else:
+        answer_text = _offline_answer_generator(question, docs, language)
+
+    return {
+        "question": question,
+        "answer": answer_text,
+        "language": language,
+        "primary_scheme": docs[0].metadata.get("scheme_name"),
+        "retrieved_schemes": retrieved_schemes,
+        "source_chunks": docs
+    }
+
+
+if __name__ == "__main__":
+    test_queries = [
+        "How much financial support is given under PM-KISAN?",
+        "મને ટ્રેક્ટર ખરીદવા માટે કઈ યોજનામાં સબસિડી મળશે?",
+        "सोलर पंप लगाने के लिए सरकारी योजना कौन सी है?"
+    ]
+    for q in test_queries:
+        print("\n" + "=" * 60)
+        print(f"QUERY: {q}")
+        res = answer_question(q, k=2)
+        print(f"DETECTED LANGUAGE: {res['language']}")
+        print(f"MATCHED SCHEME: {res['primary_scheme']}")
+        print(f"ANSWER:\n{res['answer']}")

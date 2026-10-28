@@ -1,0 +1,6 @@
+Scheme Name: Ayushman Bharat PM-JAY
+Department: Ministry of Health and Family Welfare
+Description: Provides health insurance coverage to poor and vulnerable families for secondary and tertiary care hospitalization.
+Benefit: Health cover of Rs. 5 lakhs per family per year for inpatient care.
+Eligibility: Poor and vulnerable families identified based on SECC database criteria.
+Link: https://pmjay.gov.in/

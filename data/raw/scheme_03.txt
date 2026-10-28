@@ -1,0 +1,6 @@
+Scheme Name: Kisan Credit Card (KCC)
+Department: Department of Financial Services
+Description: The scheme aims to provide adequate and timely credit support from the banking system to the farmers for their cultivation and other needs.
+Benefit: Flexible and cost-effective credit support to farmers. Coverage includes risk of loss of crops, post-harvest expenses, produce marketing loan, and consumption requirements.
+Eligibility: All Farmers - Individuals / Joint borrowers who are owner cultivators, tenant farmers, oral lessees & share croppers, SHGs or Joint Liability Groups of farmers.
+Link: https://myscheme.gov.in/schemes/kcc

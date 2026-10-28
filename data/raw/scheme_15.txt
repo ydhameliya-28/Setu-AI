@@ -1,0 +1,6 @@
+Scheme Name: Pradhan Mantri Kisan Maan Dhan Yojana (PM-KMY)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: A voluntary and contributory pension scheme for Small and Marginal Farmers (SMF) in the country.
+Benefit: Assured monthly pension of Rs. 3000/- after attaining the age of 60 years.
+Eligibility: Small and Marginal Farmers holding cultivable land up to 2 hectares. Entry age between 18 to 40 years.
+Link: https://pmkmy.gov.in/

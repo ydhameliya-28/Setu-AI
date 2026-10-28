@@ -1,0 +1,19 @@
+{
+    "scheme_name": "Mukhya Mantri Pashupalan Khadak Nidhi",
+    "department": "Government of Gujarat",
+    "description": "Provides financial support to cattle rearers for procuring fodder during scarcity situations and improving cattle health.",
+    "benefit": "Subsidized fodder supply and veterinary support for livestock during droughts.",
+    "raw_eligibility_text": "Livestock owners and cattle rearers residing in Gujarat.",
+    "application_link": "https://ikhedut.gujarat.gov.in/",
+    "eligibility_rules": {
+        "age_min": null,
+        "age_max": null,
+        "land_size_max": null,
+        "income_max": null,
+        "state": "Gujarat",
+        "category": "Any",
+        "occupation": "Cattle Rearer",
+        "gender": "Any",
+        "other_conditions": "Must be a livestock owner."
+    }
+}

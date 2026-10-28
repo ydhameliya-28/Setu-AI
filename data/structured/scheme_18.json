@@ -1,0 +1,19 @@
+{
+    "scheme_name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+    "department": "Ministry of Rural Development",
+    "description": "Enhances livelihood security in rural areas by providing at least 100 days of guaranteed wage employment in a financial year.",
+    "benefit": "Guaranteed wage employment of at least 100 days per household. Often utilized for rural infrastructure like ponds and wells.",
+    "raw_eligibility_text": "Any rural household whose adult members volunteer to do unskilled manual work.",
+    "application_link": "https://nrega.nic.in/",
+    "eligibility_rules": {
+        "age_min": 18,
+        "age_max": null,
+        "land_size_max": null,
+        "income_max": null,
+        "state": "All India",
+        "category": "Any",
+        "occupation": "Unskilled Worker",
+        "gender": "Any",
+        "other_conditions": "Must volunteer for manual work in rural area."
+    }
+}
