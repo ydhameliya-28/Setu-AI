@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
-  output: process.env.VERCEL ? undefined : "standalone",
+  output: process.env.DOCKER_BUILD === "1" ? "standalone" : undefined,
   eslint: {
     ignoreDuringBuilds: true,
   },

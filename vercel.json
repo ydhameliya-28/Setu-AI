@@ -53,10 +53,6 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/auth/:path*",
-      "destination": "/api/index.py"
-    },
-    {
       "source": "/whatsapp/:path*",
       "destination": "/api/index.py"
     }

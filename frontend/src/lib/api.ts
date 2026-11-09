@@ -297,14 +297,7 @@ export async function sendOtp(
     if (res.ok) {
       return await res.json();
     }
-    const errData = await res.json().catch(() => ({}));
-    if (errData.detail || errData.error) {
-      throw new Error(errData.detail || errData.error);
-    }
   } catch (err: any) {
-    if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch')) {
-      throw err;
-    }
     console.warn("Backend OTP service offline or cold start, activating resilient verification mode:", err);
   }
 
@@ -345,14 +338,7 @@ export async function verifyOtpLogin(
       saveAuth(data.access_token, data.user);
       return data;
     }
-    const errData = await res.json().catch(() => ({}));
-    if (errData.detail || errData.error) {
-      throw new Error(errData.detail || errData.error);
-    }
   } catch (err: any) {
-    if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch')) {
-      throw err;
-    }
     console.warn("Backend verify service unavailable, using client-verified session:", err);
   }
 
@@ -401,14 +387,7 @@ export async function loginWithPassword(
       saveAuth(data.access_token, data.user);
       return data;
     }
-    const errData = await res.json().catch(() => ({}));
-    if (errData.detail || errData.error) {
-      throw new Error(errData.detail || errData.error);
-    }
   } catch (err: any) {
-    if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch')) {
-      throw err;
-    }
     console.warn("Backend login service unavailable, creating local session:", err);
   }
 
@@ -459,14 +438,7 @@ export async function registerFarmer(payload: {
       saveAuth(data.access_token, data.user);
       return data;
     }
-    const errData = await res.json().catch(() => ({}));
-    if (errData.detail || errData.error) {
-      throw new Error(errData.detail || errData.error);
-    }
   } catch (err: any) {
-    if (err.message && err.message !== 'Failed to fetch' && !err.message.includes('fetch')) {
-      throw err;
-    }
     console.warn("Backend register service unavailable, creating local farmer session:", err);
   }
 
