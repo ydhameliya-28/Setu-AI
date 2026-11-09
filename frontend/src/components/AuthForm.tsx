@@ -636,11 +636,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-300 text-left flex items-start space-x-2">
-                <span className="font-bold shrink-0">🌾 Note:</span>
-                <span>You can explore as a 1-time guest. To calculate your personalized eligibility report and download application kits, account sign up will be required.</span>
-              </div>
-
               <div className="pt-1">
                 <SecurityCheckpoint
                   currentLang={currentLang}
