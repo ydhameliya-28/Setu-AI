@@ -5,8 +5,9 @@ backend/services/rag_service.py - Service layer for RAG answer generation.
 import logging
 from typing import Optional
 from fastapi import HTTPException, status
-from backend.rag_chain import answer_question
+from backend.rag_chain import answer_question, detect_language, normalize_language
 from backend.models.schemas import AskRequest, AskResponse, RetrievedSchemeInfo
+from backend.security import detect_prompt_injection, SAFE_INJECTION_RESPONSE
 
 logger = logging.getLogger("setu_ai.rag_service")
 
@@ -16,10 +17,26 @@ class RagService:
     def answer(request: AskRequest) -> AskResponse:
         """
         Executes the multilingual RAG answer generation pipeline:
-        1. Retrieves relevant scheme chunks from FAISS vector store.
-        2. Grounds Gemini LLM (or offline generator fallback) to produce farmer-friendly response.
-        3. Formats response with matched schemes and metadata.
+        1. Checks security guardrails for prompt injection / jailbreak attempts.
+        2. Retrieves relevant scheme chunks from FAISS vector store.
+        3. Grounds Gemini LLM (or offline generator fallback) to produce farmer-friendly response.
+        4. Formats response with matched schemes and metadata.
         """
+        # Security Guardrail: Check for adversarial prompt injection / system override
+        is_injection, reason = detect_prompt_injection(request.question)
+        if is_injection:
+            logger.warning(f"Adversarial prompt injection blocked: '{request.question[:60]}...' ({reason})")
+            user_lang = normalize_language(request.language) if request.language else detect_language(request.question)
+            safe_msg = SAFE_INJECTION_RESPONSE.get(user_lang, SAFE_INJECTION_RESPONSE["English"])
+            return AskResponse(
+                question=request.question,
+                answer=safe_msg,
+                language=user_lang,
+                primary_scheme=None,
+                retrieved_schemes=[],
+                sources_count=0
+            )
+
         try:
             result = answer_question(
                 question=request.question,

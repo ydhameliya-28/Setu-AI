@@ -1,0 +1,6 @@
+Scheme Name: Kerala Horticultural Fruit Orchard Plantation Subsidy
+Department: Department of Agriculture Development, Government of Kerala
+Description: Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Kerala.
+Benefit: Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.
+Eligibility: Farmers in Kerala owning cultivable land suitable for perennial fruit tree cultivation.
+Link: https://aims.kerala.gov.in/

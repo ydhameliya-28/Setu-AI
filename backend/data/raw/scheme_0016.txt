@@ -1,0 +1,6 @@
+Scheme Name: SMAM Custom Hiring Center (CHC) Establishment Scheme
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Financial assistance to set up village-level Custom Hiring Centers (CHCs) to provide small and marginal farmers access to costly farm machinery on rental basis.
+Benefit: 40% capital subsidy on machinery project packages costing up to Rs 10 Lakh (subsidy up to Rs 4 Lakh) for rural youth and farmer groups.
+Eligibility: Rural youth, farmers, cooperative societies, and self-help groups willing to set up farm machinery rental centers.
+Link: https://agrimachinery.nic.in/

@@ -1,0 +1,58 @@
+# ==============================================================================
+# Setu AI - Docker Compose Multi-Container Orchestration
+# Cleanly decouples Next.js Frontend (Port 3000) and FastAPI Backend (Port 8000)
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: setu_ai_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DATABASE_URL=sqlite:///./local_database.db
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-setu_ai_secure_jwt_secret_key_change_in_production}
+      - CORS_ORIGINS=http://localhost:3000,http://frontend:3000
+      - DATA_DIR=data
+      - VECTOR_STORE_DIR=data/faiss_index
+      - RATE_LIMIT_ENABLED=true
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/local_database.db:/app/local_database.db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - setu_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: setu_ai_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - setu_network
+
+networks:
+  setu_network:
+    driver: bridge

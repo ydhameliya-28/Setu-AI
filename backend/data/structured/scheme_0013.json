@@ -1,0 +1,20 @@
+{
+  "id": 13,
+  "scheme_name": "Rashtriya Krishi Vikas Yojana (RKVY - RAFTAAR)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "Holistic agricultural infrastructure and agribusiness development mission empowering states to implement farmer-centric crop and mechanization projects.",
+  "benefit": "Direct grants for setting up agri-startups, custom hiring centers, post-harvest farm equipment, seed processing units, and farmer training centers.",
+  "raw_eligibility_text": "Farmers, agricultural youth, women farmer groups, and Farmer Producer Organizations (FPOs).",
+  "application_link": "https://rkvy.nic.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Available through state agriculture department district action plans."
+  }
+}

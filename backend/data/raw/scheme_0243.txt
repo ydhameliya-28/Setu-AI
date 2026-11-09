@@ -1,0 +1,6 @@
+Scheme Name: Himachal Pradesh Inland Aquaculture & Fish Pond Excavation Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Himachal Pradesh
+Description: Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Himachal Pradesh.
+Benefit: 40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.
+Eligibility: Fish farmers and agricultural landholders in Himachal Pradesh having suitable freshwater holding land.
+Link: https://agri.himachalpradesh.gov.in/

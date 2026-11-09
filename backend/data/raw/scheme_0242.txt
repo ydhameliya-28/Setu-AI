@@ -1,0 +1,6 @@
+Scheme Name: Himachal Pradesh Horticultural Fruit Orchard Plantation Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Himachal Pradesh
+Description: Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Himachal Pradesh.
+Benefit: Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.
+Eligibility: Farmers in Himachal Pradesh owning cultivable land suitable for perennial fruit tree cultivation.
+Link: https://agri.himachalpradesh.gov.in/

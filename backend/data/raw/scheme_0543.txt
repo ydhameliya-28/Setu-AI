@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Inland Aquaculture & Fish Pond Excavation Subsidy
+Department: Department of Agriculture, Government of Rajasthan
+Description: Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Rajasthan.
+Benefit: 40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.
+Eligibility: Fish farmers and agricultural landholders in Rajasthan having suitable freshwater holding land.
+Link: https://rajkisan.rajasthan.gov.in/

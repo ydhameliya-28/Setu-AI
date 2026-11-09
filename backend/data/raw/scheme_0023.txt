@@ -1,0 +1,6 @@
+Scheme Name: National Livestock Mission (NLM - Poultry, Sheep & Goat Units)
+Department: Department of Animal Husbandry & Dairying
+Description: Centrally sponsored entrepreneurship scheme providing capital subsidies for establishing sheep, goat, pig, and rural poultry breeding farms.
+Benefit: 50% capital subsidy (up to Rs 25 Lakh for sheep/goat breeding farms, and up to Rs 25 Lakh for poultry parent farms) credited directly into loan account.
+Eligibility: Farmers, individual livestock entrepreneurs, SHGs, and cooperatives holding suitable land for livestock housing.
+Link: https://nlm.udyamimitra.in/

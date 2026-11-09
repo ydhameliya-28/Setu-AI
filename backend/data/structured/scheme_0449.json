@@ -1,0 +1,20 @@
+{
+  "id": 449,
+  "scheme_name": "Mizoram Progressive Farmer Excellence Award & Research Grant",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Mizoram",
+  "description": "State recognition program honoring farmers who pioneer water conservation, organic yields, high productivity, and agri-innovations. Operates across all agricultural zones of Mizoram.",
+  "benefit": "Cash awards ranging from Rs 11,000 to Rs 2,51,000 at block, district, and state levels with citation and agricultural tour grant.",
+  "raw_eligibility_text": "Farmers residing in Mizoram with documented achievements in agricultural productivity and innovation.",
+  "application_link": "https://agri.mizoram.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Mizoram",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Mizoram and possess valid land or farmer registration record."
+  }
+}

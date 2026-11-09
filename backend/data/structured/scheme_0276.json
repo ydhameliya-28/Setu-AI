@@ -1,0 +1,20 @@
+{
+  "id": 276,
+  "scheme_name": "Karnataka On-Farm Crop Storage Godown Subsidy",
+  "department": "Department of Agriculture, Government of Karnataka",
+  "description": "Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Karnataka.",
+  "benefit": "Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.",
+  "raw_eligibility_text": "All landholding farmers in Karnataka possessing valid agricultural land records.",
+  "application_link": "https://fruits.karnataka.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Karnataka",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Karnataka and possess valid land or farmer registration record."
+  }
+}

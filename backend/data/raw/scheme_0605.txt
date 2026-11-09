@@ -1,0 +1,6 @@
+Scheme Name: Telangana Farmer Accidental Insurance & Social Security Scheme
+Department: Department of Agriculture, Government of Telangana
+Description: 100% state-sponsored social security net compensating farmer families in case of accidental demise or permanent disability. Operates across all agricultural zones of Telangana.
+Benefit: Financial compensation of Rs 2,00,000 to Rs 5,00,000 to the legal nominee in case of accidental death, electrocution, or snakebite. Zero premium cost to farmer.
+Eligibility: All registered landholder farmers and their spouse/successors listed in state land records aged 10 to 75 years.
+Link: https://rythubandhu.telangana.gov.in/

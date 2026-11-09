@@ -1,0 +1,345 @@
+'use client';
+
+import React, { useState } from 'react';
+import { UserProfile, UserInfo } from '../lib/types';
+import { INDIAN_STATES, GUJARAT_DISTRICTS } from '../lib/fallbackData';
+import { getText } from '../lib/translations';
+import { Sparkles, Calculator, UserCheck, ShieldCheck } from 'lucide-react';
+
+interface ProfileFormProps {
+  currentLang: string;
+  onEvaluate: (profile: UserProfile) => void;
+  isLoading: boolean;
+  currentUser?: UserInfo | null;
+}
+
+export const ProfileForm: React.FC<ProfileFormProps> = ({
+  currentLang,
+  onEvaluate,
+  isLoading,
+  currentUser,
+}) => {
+  const [state, setState] = useState<string>('Gujarat');
+  const [district, setDistrict] = useState<string>('Rajkot');
+  const [landUnit, setLandUnit] = useState<'hectare' | 'acre' | 'bigha'>('hectare');
+  const [landInputValue, setLandInputValue] = useState<number>(1.5);
+  const [income, setIncome] = useState<number>(95000);
+  const [category, setCategory] = useState<'General' | 'OBC' | 'SC' | 'ST'>('OBC');
+  const [occupation, setOccupation] = useState<string>('Farmer');
+  const [age, setAge] = useState<number>(38);
+  const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
+  const [farmerName, setFarmerName] = useState<string>('');
+
+  React.useEffect(() => {
+    if (currentUser) {
+      if (currentUser.full_name) setFarmerName(currentUser.full_name);
+      if (currentUser.state) setState(currentUser.state);
+      if (currentUser.district) setDistrict(currentUser.district);
+    }
+  }, [currentUser]);
+
+  // Calculate canonical hectares
+  const calculateHectares = (value: number, unit: string): number => {
+    if (unit === 'acre') {
+      return parseFloat((value / 2.47105).toFixed(2));
+    }
+    if (unit === 'bigha') {
+      return parseFloat((value / 6.25).toFixed(2));
+    }
+    return value;
+  };
+
+  const canonicalHectares = calculateHectares(landInputValue, landUnit);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onEvaluate({
+      farmer_name: farmerName || 'Kisan Bandhu',
+      state,
+      district,
+      land_size_unit: landUnit,
+      land_size_input: landInputValue,
+      land_size: canonicalHectares,
+      income,
+      category,
+      occupation,
+      age,
+      gender,
+    });
+  };
+
+  // Demo Persona Quick-Fill
+  const applyDemoPersona = (persona: 'small_farmer' | 'cattle_rearer' | 'landless') => {
+    if (persona === 'small_farmer') {
+      setState('Gujarat');
+      setDistrict('Rajkot');
+      setLandUnit('hectare');
+      setLandInputValue(1.2);
+      setIncome(85000);
+      setCategory('OBC');
+      setOccupation('Farmer');
+      setAge(42);
+      setGender('Male');
+    } else if (persona === 'cattle_rearer') {
+      setState('Gujarat');
+      setDistrict('Anand');
+      setLandUnit('bigha');
+      setLandInputValue(3.0);
+      setIncome(120000);
+      setCategory('General');
+      setOccupation('Cattle Rearer');
+      setAge(35);
+      setGender('Male');
+    } else if (persona === 'landless') {
+      setState('Gujarat');
+      setDistrict('Dahod');
+      setLandUnit('hectare');
+      setLandInputValue(0.0);
+      setIncome(45000);
+      setCategory('ST');
+      setOccupation('Agricultural Labourer');
+      setAge(30);
+      setGender('Female');
+    }
+  };
+
+  return (
+    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-8 transition-colors">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+            <span>🌾</span>
+            <span>{getText('form_title', currentLang)}</span>
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {getText('form_desc', currentLang)}
+          </p>
+        </div>
+
+        {/* Quick-Fill Persona Chips */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center space-x-1">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span>Quick Demo:</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => applyDemoPersona('small_farmer')}
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+          >
+            🚜 Small Farmer
+          </button>
+          <button
+            type="button"
+            onClick={() => applyDemoPersona('cattle_rearer')}
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 dark:hover:text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+          >
+            🐄 Dairy Rearer
+          </button>
+          <button
+            type="button"
+            onClick={() => applyDemoPersona('landless')}
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+          >
+            🌾 Landless
+          </button>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* State Selection */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_state', currentLang)}
+            </label>
+            <select
+              value={state}
+              onChange={(e) => setState(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              {INDIAN_STATES.map((s) => (
+                <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1">
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* District Selection */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_district', currentLang)}
+            </label>
+            <select
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              {GUJARAT_DISTRICTS.map((d) => (
+                <option key={d} value={d} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1">
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Social Category */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_category', currentLang)}
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as any)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              <option value="General" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">General (સામાન્ય / सामान्य)</option>
+              <option value="OBC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">OBC (સામાજિક રીતે પછાત / अन्य पिछड़ा वर्ग)</option>
+              <option value="SC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">SC (અનુસૂચિત જાતિ / अनुसूचित जाति)</option>
+              <option value="ST" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">ST (અનુસૂચિત જનજાતિ / अनुसूचित जनजाति)</option>
+            </select>
+          </div>
+
+          {/* Land Size & Unit Converter */}
+          <div className="md:col-span-2">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center space-x-1">
+                <span>{getText('field_land_size', currentLang)}</span>
+                <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              </label>
+              <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                Canonical: <strong className="text-emerald-900 dark:text-emerald-300">{canonicalHectares} Hectare(s)</strong>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <input
+                  type="number"
+                  step="0.05"
+                  min="0"
+                  max="100"
+                  value={landInputValue}
+                  onChange={(e) => setLandInputValue(parseFloat(e.target.value) || 0)}
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition"
+                  placeholder="e.g. 1.5"
+                  required
+                />
+              </div>
+
+              <div>
+                <select
+                  value={landUnit}
+                  onChange={(e) => setLandUnit(e.target.value as any)}
+                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+                >
+                  <option value="hectare" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Hectare (હેક્ટર)</option>
+                  <option value="acre" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Acre (એકર)</option>
+                  <option value="bigha" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Bigha (વીઘા)</option>
+                </select>
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              1 Hectare ≈ 2.47 Acres ≈ 6.25 Bighas. Put 0 if you are a landless labourer.
+            </p>
+          </div>
+
+          {/* Annual Family Income */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                {getText('field_income', currentLang)}
+              </label>
+              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">₹{income.toLocaleString('en-IN')}</span>
+            </div>
+            <input
+              type="number"
+              step="5000"
+              min="0"
+              max="2000000"
+              value={income}
+              onChange={(e) => setIncome(parseInt(e.target.value) || 0)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition"
+              placeholder="e.g. 95000"
+              required
+            />
+          </div>
+
+          {/* Agricultural Occupation */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_occupation', currentLang)}
+            </label>
+            <select
+              value={occupation}
+              onChange={(e) => setOccupation(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              <option value="Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Farmer (ખેડૂત / किसान)</option>
+              <option value="Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Cattle Rearer / Dairy (પશુપાલક / पशुपालक)</option>
+              <option value="Farmer & Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Farmer & Cattle Rearer (ખેતી અને પશુપાલન)</option>
+              <option value="Tenant Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Tenant Farmer / Sharecropper (ગણોતિયા)</option>
+              <option value="Agricultural Labourer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Agricultural Labourer (ખેતમજૂર / भूमिहीन मजदूर)</option>
+              <option value="Rural Artisan" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Rural Artisan / Craftsman (ગ્રામીણ કારીગર)</option>
+            </select>
+          </div>
+
+          {/* Farmer Age */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_age', currentLang)}
+            </label>
+            <input
+              type="number"
+              min="18"
+              max="95"
+              value={age}
+              onChange={(e) => setAge(parseInt(e.target.value) || 18)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition"
+              required
+            />
+          </div>
+
+          {/* Gender */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              {getText('field_gender', currentLang)}
+            </label>
+            <select
+              value={gender}
+              onChange={(e) => setGender(e.target.value as any)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              <option value="Male" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Male (પુરુષ / पुरुष)</option>
+              <option value="Female" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Female (સ્ત્રી / महिला - Special Subsidies)</option>
+              <option value="Other" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Other (અન્ય)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Submit Button */}
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
+          >
+            {isLoading ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span>{getText('btn_evaluating', currentLang)}</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-5 h-5" />
+                <span>{getText('btn_check_eligibility', currentLang)}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Crop Residue Management (CRM) & Zero Stubble Burning Subsidy
+Department: Department of Agriculture, Government of Rajasthan
+Description: Environmental crop protection scheme providing subsidies on straw choppers, happy seeders, mulchers, and balers. Operates across all agricultural zones of Rajasthan.
+Benefit: 50% individual subsidy and 80% community subsidy on specialized in-situ crop residue management machinery.
+Eligibility: Farmers in Rajasthan cultivating paddy and wheat committing to zero crop residue burning.
+Link: https://rajkisan.rajasthan.gov.in/

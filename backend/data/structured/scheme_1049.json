@@ -1,0 +1,23 @@
+{
+  "id": 1049,
+  "scheme_name": "Gujarat Mukhya Mantri Natural Farming Certification & Input Subsidy",
+  "department": "Agriculture, Farmers Welfare & Co-operation Department, Gujarat",
+  "description": "Gujarat Government program dedicated to accelerating zero-budget natural farming (Prakrutik Kheti) with dedicated financial support for indigenous cow rearing and certified organic market linkage.",
+  "benefit": "Annual incentive of ₹10,800 per year (₹900/month) for maintaining indigenous cow (Desi Gai) and 100% free organic bio-input kit (Jeevamrut preparation drum setup).",
+  "raw_eligibility_text": "Farmers residing in Gujarat owning at least one tagged indigenous breed cow (Gir/Kankrej) and practicing natural farming on at least 0.5 acre.",
+  "application_link": "https://ikhedut.gujarat.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 85,
+    "land_size_max": 5.0,
+    "income_max": 300000.0,
+    "state": "Gujarat",
+    "category": "General/OBC/SC/ST",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Cow must have INAPH ear tag and farmer must attend 2-day natural farming workshop."
+  },
+  "ingested_at": "2026-11-03T10:59:24.034854+00:00",
+  "source": "i-Khedut Gujarat Official Circular",
+  "is_newly_introduced": true
+}

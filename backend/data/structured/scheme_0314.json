@@ -1,0 +1,20 @@
+{
+  "id": 314,
+  "scheme_name": "Kerala Fodder Development & Chaff Cutter Subsidy",
+  "department": "Department of Agriculture Development, Government of Kerala",
+  "description": "Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of Kerala.",
+  "benefit": "50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.",
+  "raw_eligibility_text": "Livestock owners and dairy farmers in Kerala rearing 2 or more registered cattle.",
+  "application_link": "https://aims.kerala.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Kerala",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Kerala and possess valid land or farmer registration record."
+  }
+}

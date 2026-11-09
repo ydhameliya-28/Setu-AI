@@ -1,0 +1,20 @@
+{
+  "id": 518,
+  "scheme_name": "Punjab Inland Aquaculture & Fish Pond Excavation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Punjab",
+  "description": "Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Punjab.",
+  "benefit": "40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.",
+  "raw_eligibility_text": "Fish farmers and agricultural landholders in Punjab having suitable freshwater holding land.",
+  "application_link": "https://agrimachinerypb.com/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Punjab",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Punjab and possess valid land or farmer registration record."
+  }
+}

@@ -3,7 +3,7 @@ backend/routers/profile.py - Endpoints for managing farmer profiles in PostgreSQ
 """
 
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, Path, status
+from fastapi import APIRouter, Depends, Query, Path, Body, status
 from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.services.profile_service import ProfileService
@@ -52,7 +52,7 @@ def get_profile_by_path(
 )
 def update_profile(
     phone_number: str = Path(..., description="Farmer's registered phone number"),
-    payload: ProfileUpdateRequest = ...,
+    payload: ProfileUpdateRequest = Body(...),
     db: Session = Depends(get_db)
 ):
     return ProfileService.update_profile_by_phone(

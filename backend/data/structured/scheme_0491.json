@@ -1,0 +1,20 @@
+{
+  "id": 491,
+  "scheme_name": "Odisha Custom Hiring Center (CHC) Farm Machinery Hub",
+  "department": "Department of Agriculture & Farmers' Empowerment, Government of Odisha",
+  "description": "Village farm machinery hub program funding the establishment of equipment rental centers for tractors and modern implements. Operates across all agricultural zones of Odisha.",
+  "benefit": "40% capital grant on machinery project packages costing up to Rs 10 Lakh (up to Rs 4 Lakh subsidy) for farmer groups.",
+  "raw_eligibility_text": "Registered farmer producer groups, primary agricultural credit societies, and rural youth in Odisha.",
+  "application_link": "https://kalia.odisha.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Odisha",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Odisha and possess valid land or farmer registration record."
+  }
+}

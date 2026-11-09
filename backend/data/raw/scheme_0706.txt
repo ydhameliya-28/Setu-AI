@@ -1,0 +1,6 @@
+Scheme Name: West Bengal Direct Agricultural Input & Income Support Scheme
+Department: Department of Agriculture, Government of West Bengal
+Description: State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of West Bengal.
+Benefit: Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.
+Eligibility: All landholding farmers and verified tenant cultivators recorded in West Bengal digital agricultural registers.
+Link: https://krishakbandhu.wb.gov.in/

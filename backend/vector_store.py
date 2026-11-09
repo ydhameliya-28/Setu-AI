@@ -17,7 +17,12 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from backend.chunking import load_raw_and_structured_schemes, create_scheme_chunks
 from backend.embeddings import get_embeddings
 
-DEFAULT_INDEX_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "faiss_index"))
+def _resolve_default_index_dir() -> str:
+    backend_faiss = os.path.abspath(os.path.join(os.path.dirname(__file__), "data", "faiss_index"))
+    root_faiss = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "faiss_index"))
+    return backend_faiss if os.path.exists(backend_faiss) else root_faiss
+
+DEFAULT_INDEX_DIR = _resolve_default_index_dir()
 
 
 def build_and_save_vector_store(
@@ -43,6 +48,13 @@ def build_and_save_vector_store(
     os.makedirs(index_dir, exist_ok=True)
     vector_store.save_local(index_dir)
     print(f"[Setu AI VectorStore] Successfully built and saved FAISS index to {index_dir}")
+
+    # Synchronize cached instance in retriever module
+    try:
+        import backend.retriever as retriever_module
+        retriever_module._CACHED_VECTOR_STORE = vector_store
+    except Exception:
+        pass
     
     return vector_store
 
@@ -75,6 +87,32 @@ def get_or_create_vector_store(index_dir: str = DEFAULT_INDEX_DIR) -> FAISS:
             print(f"[Setu AI VectorStore] Failed to load existing index ({e}). Rebuilding...")
             
     return build_and_save_vector_store(index_dir=index_dir)
+
+
+def add_documents_to_vector_store(
+    chunks: List[Document],
+    index_dir: str = DEFAULT_INDEX_DIR
+) -> FAISS:
+    """
+    Incrementally embeds and adds new scheme chunks to the existing FAISS index,
+    saves the updated index to disk, and updates the in-memory cache.
+    """
+    if not chunks:
+        return get_or_create_vector_store(index_dir)
+
+    vector_store = get_or_create_vector_store(index_dir)
+    vector_store.add_documents(chunks)
+    os.makedirs(index_dir, exist_ok=True)
+    vector_store.save_local(index_dir)
+    print(f"[Setu AI VectorStore] Successfully added {len(chunks)} new chunks to FAISS index.")
+
+    try:
+        import backend.retriever as retriever_module
+        retriever_module._CACHED_VECTOR_STORE = vector_store
+    except Exception:
+        pass
+
+    return vector_store
 
 
 if __name__ == "__main__":

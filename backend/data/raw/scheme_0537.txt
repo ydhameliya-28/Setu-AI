@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Soil Health & Micronutrient Distribution Scheme
+Department: Department of Agriculture, Government of Rajasthan
+Description: Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Rajasthan.
+Benefit: Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.
+Eligibility: All landholding farmers in Rajasthan possessing agricultural land records.
+Link: https://rajkisan.rajasthan.gov.in/

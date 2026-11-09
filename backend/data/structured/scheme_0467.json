@@ -1,0 +1,20 @@
+{
+  "id": 467,
+  "scheme_name": "Nagaland Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Nagaland",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Nagaland.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in Nagaland owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://agri.nagaland.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Nagaland",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Nagaland and possess valid land or farmer registration record."
+  }
+}

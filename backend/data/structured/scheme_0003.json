@@ -1,0 +1,20 @@
+{
+  "id": 3,
+  "scheme_name": "Kisan Credit Card (KCC)",
+  "department": "Department of Financial Services",
+  "description": "Institutional credit delivery mechanism ensuring timely, adequate, and simplified short-term credit for crop cultivation, post-harvest expenses, farm asset maintenance, and dairy/fisheries activities.",
+  "benefit": "Revolving agricultural credit line up to Rs 3,00,000 at a concessional interest rate of 4% per annum (after 2% interest subvention and 3% prompt repayment incentive). Collateral-free limit up to Rs 1,60,000.",
+  "raw_eligibility_text": "Owner cultivators, tenant farmers, oral lessees, sharecroppers, Self Help Groups (SHGs), and Joint Liability Groups (JLGs) of farmers, dairy farmers, and fishers.",
+  "application_link": "https://myscheme.gov.in/schemes/kcc",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 75,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Open to owner farmers, tenant cultivators, and allied livestock/dairy farmers."
+  }
+}

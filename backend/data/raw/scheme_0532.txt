@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Crop Calamity & Disaster Relief Assistance
+Department: Department of Agriculture, Government of Rajasthan
+Description: Immediate state disaster relief providing direct input assistance against crop losses caused by unseasonal rains, drought, or floods. Operates across all agricultural zones of Rajasthan.
+Benefit: Assistance up to Rs 15,000 to Rs 25,000 per hectare for crop damage exceeding 33%, paid without requiring insurance premium.
+Eligibility: All farmers cultivating notified crops in disaster-affected talukas/districts of Rajasthan.
+Link: https://rajkisan.rajasthan.gov.in/

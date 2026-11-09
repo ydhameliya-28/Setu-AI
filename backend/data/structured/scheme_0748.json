@@ -1,0 +1,20 @@
+{
+  "id": 748,
+  "scheme_name": "Jammu & Kashmir Small & Marginal Farmer Agricultural Pension Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Jammu & Kashmir",
+  "description": "State old-age financial security program ensuring dignified livelihood for aging farmers who have dedicated their lives to agriculture. Operates across all agricultural zones of Jammu & Kashmir.",
+  "benefit": "Direct monthly pension of Rs 1,500 to Rs 3,000 per month deposited directly into the elder farmer's bank account upon reaching age 60.",
+  "raw_eligibility_text": "Small and marginal farmers residing in Jammu & Kashmir holding up to 2 hectares of land aged 60 years and above.",
+  "application_link": "https://agri.jammukashmir.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 75,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "Jammu & Kashmir",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Jammu & Kashmir and possess valid land or farmer registration record."
+  }
+}

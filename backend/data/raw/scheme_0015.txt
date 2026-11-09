@@ -1,0 +1,6 @@
+Scheme Name: Sub-Mission on Agricultural Mechanization (SMAM - Individual Farmers)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: National farm machinery mission increasing the reach of farm mechanization to small and marginal farmers and regions where power availability is low.
+Benefit: 40% to 50% capital subsidy on purchase of tractors, power tillers, rotavators, laser land levelers, multi-crop threshers, and combine harvesters.
+Eligibility: All farmers with priority given to small and marginal farmers, SC, ST, and women farmers holding valid land records.
+Link: https://agrimachinery.nic.in/

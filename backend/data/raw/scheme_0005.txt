@@ -1,0 +1,6 @@
+Scheme Name: Pradhan Mantri Krishi Sinchayee Yojana (PMKSY - Per Drop More Crop)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: National micro-irrigation mission promoting water-use efficiency at farm level through modern precision drip and sprinkler irrigation technologies.
+Benefit: Capital subsidy of 55% for small and marginal farmers (up to 2 hectares) and 45% for other large farmers on installation of certified drip and sprinkler irrigation sets.
+Eligibility: All farmers owning cultivable agricultural land with an assured water source (borewell, open well, farm pond, or canal outlet).
+Link: https://pmksy.gov.in/

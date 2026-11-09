@@ -1,0 +1,6 @@
+Scheme Name: Jharkhand Solar Agricultural Pump Subsidy Scheme
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Jharkhand
+Description: State clean energy initiative supporting farmers in deploying standalone or grid-tied solar pump sets for daytime irrigation. Operates across all agricultural zones of Jharkhand.
+Benefit: Up to 60%–75% joint state and central capital subsidy on 3HP to 7.5HP AC/DC solar water pumping systems.
+Eligibility: Farmers in Jharkhand holding agricultural land with certified borewell or open well water source.
+Link: https://agri.jharkhand.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 899,
+  "scheme_name": "Dadra and Nagar Haveli and Daman and Diu Progressive Farmer Excellence Award & Research Grant",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Dadra and Nagar Haveli and Daman and Diu",
+  "description": "State recognition program honoring farmers who pioneer water conservation, organic yields, high productivity, and agri-innovations. Operates across all agricultural zones of Dadra and Nagar Haveli and Daman and Diu.",
+  "benefit": "Cash awards ranging from Rs 11,000 to Rs 2,51,000 at block, district, and state levels with citation and agricultural tour grant.",
+  "raw_eligibility_text": "Farmers residing in Dadra and Nagar Haveli and Daman and Diu with documented achievements in agricultural productivity and innovation.",
+  "application_link": "https://agri.dadraandnagarhavelianddamananddiu.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Dadra and Nagar Haveli and Daman and Diu and possess valid land or farmer registration record."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": 401,
+  "scheme_name": "Meghalaya On-Farm Crop Storage Godown Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Meghalaya",
+  "description": "Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Meghalaya.",
+  "benefit": "Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.",
+  "raw_eligibility_text": "All landholding farmers in Meghalaya possessing valid agricultural land records.",
+  "application_link": "https://agri.meghalaya.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Meghalaya",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Meghalaya and possess valid land or farmer registration record."
+  }
+}

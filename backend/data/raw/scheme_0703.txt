@@ -1,0 +1,6 @@
+Scheme Name: West Bengal Farm Pond & Water Harvesting Tank Scheme
+Department: Department of Agriculture, Government of West Bengal
+Description: Drought-proofing initiative assisting farmers in excavating farm ponds with plastic tarpaulin lining to harvest monsoon runoff. Operates across all agricultural zones of West Bengal.
+Benefit: Financial assistance of 50% to 80% (up to Rs 50,000 to Rs 1,05,000) directly credited to the beneficiary farmer's DBT account.
+Eligibility: Farmers in West Bengal holding at least 0.50 hectares of farmland with suitable rainwater catchment topography.
+Link: https://krishakbandhu.wb.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 737,
+  "scheme_name": "Jammu & Kashmir Soil Health & Micronutrient Distribution Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Jammu & Kashmir",
+  "description": "Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Jammu & Kashmir.",
+  "benefit": "Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.",
+  "raw_eligibility_text": "All landholding farmers in Jammu & Kashmir possessing agricultural land records.",
+  "application_link": "https://agri.jammukashmir.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Jammu & Kashmir",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Jammu & Kashmir and possess valid land or farmer registration record."
+  }
+}

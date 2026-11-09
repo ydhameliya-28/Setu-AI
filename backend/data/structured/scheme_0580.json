@@ -1,0 +1,20 @@
+{
+  "id": 580,
+  "scheme_name": "Tamil Nadu Farmer Accidental Insurance & Social Security Scheme",
+  "department": "Agriculture and Farmers Welfare Department, Government of Tamil Nadu",
+  "description": "100% state-sponsored social security net compensating farmer families in case of accidental demise or permanent disability. Operates across all agricultural zones of Tamil Nadu.",
+  "benefit": "Financial compensation of Rs 2,00,000 to Rs 5,00,000 to the legal nominee in case of accidental death, electrocution, or snakebite. Zero premium cost to farmer.",
+  "raw_eligibility_text": "All registered landholder farmers and their spouse/successors listed in state land records aged 10 to 75 years.",
+  "application_link": "https://www.tnagrisnet.tn.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Tamil Nadu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Tamil Nadu and possess valid land or farmer registration record."
+  }
+}

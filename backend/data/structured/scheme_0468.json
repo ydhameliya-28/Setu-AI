@@ -1,0 +1,20 @@
+{
+  "id": 468,
+  "scheme_name": "Nagaland Inland Aquaculture & Fish Pond Excavation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Nagaland",
+  "description": "Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Nagaland.",
+  "benefit": "40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.",
+  "raw_eligibility_text": "Fish farmers and agricultural landholders in Nagaland having suitable freshwater holding land.",
+  "application_link": "https://agri.nagaland.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Nagaland",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Nagaland and possess valid land or farmer registration record."
+  }
+}

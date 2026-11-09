@@ -1,0 +1,6 @@
+Scheme Name: Paramparagat Krishi Vikas Yojana (PKVY)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Sub-mission on organic and natural farming under NMSA promoting chemical-free sustainable agriculture, bio-fertilizers, organic seed production, and Participatory Guarantee System (PGS) certification.
+Benefit: Financial assistance of Rs 50,000 per hectare over 3 years, of which Rs 31,000 is directly provided as incentive for organic inputs, vermicompost, and bio-pesticides.
+Eligibility: Farmers forming organic farming clusters of 20 or more hectares or individual farmers willing to adopt chemical-free traditional natural farming.
+Link: https://pgsindia-ncof.gov.in/

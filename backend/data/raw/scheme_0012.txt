@@ -1,0 +1,6 @@
+Scheme Name: PM-KUSUM (Component C - Solarization of Grid-Connected Agricultural Pumps)
+Department: Ministry of New and Renewable Energy
+Description: Enables individual farmers having grid-connected agricultural pumps to solarize their existing pump and sell excess solar electricity back to the DISCOM.
+Benefit: Central financial assistance of 30% and State subsidy of 30%, enabling farmers to generate daytime irrigation and earn tariff income by selling surplus power.
+Eligibility: Farmers having operational grid-connected electric pump sets with valid DISCOM account.
+Link: https://pmkusum.mnre.gov.in/

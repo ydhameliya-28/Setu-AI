@@ -1,0 +1,20 @@
+{
+  "id": 868,
+  "scheme_name": "Andaman and Nicobar Islands Inland Aquaculture & Fish Pond Excavation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Andaman and Nicobar Islands",
+  "description": "Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Andaman and Nicobar Islands.",
+  "benefit": "40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.",
+  "raw_eligibility_text": "Fish farmers and agricultural landholders in Andaman and Nicobar Islands having suitable freshwater holding land.",
+  "application_link": "https://agri.andamanandnicobarislands.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Andaman and Nicobar Islands",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Andaman and Nicobar Islands and possess valid land or farmer registration record."
+  }
+}

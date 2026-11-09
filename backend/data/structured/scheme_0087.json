@@ -1,0 +1,20 @@
+{
+  "id": 87,
+  "scheme_name": "Assam Soil Health & Micronutrient Distribution Scheme",
+  "department": "Department of Agriculture, Government of Assam",
+  "description": "Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Assam.",
+  "benefit": "Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.",
+  "raw_eligibility_text": "All landholding farmers in Assam possessing agricultural land records.",
+  "application_link": "https://diragri.assam.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Assam",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Assam and possess valid land or farmer registration record."
+  }
+}

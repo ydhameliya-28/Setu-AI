@@ -1,0 +1,20 @@
+{
+  "id": 346,
+  "scheme_name": "Madhya Pradesh Underground Irrigation Pipeline Subsidy",
+  "department": "Department of Farmer Welfare and Agriculture, Government of Madhya Pradesh",
+  "description": "Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Madhya Pradesh.",
+  "benefit": "50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.",
+  "raw_eligibility_text": "Farmers in Madhya Pradesh holding operational irrigation borewells, open wells, or canal lift points.",
+  "application_link": "https://saara.mp.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Madhya Pradesh",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Madhya Pradesh and possess valid land or farmer registration record."
+  }
+}

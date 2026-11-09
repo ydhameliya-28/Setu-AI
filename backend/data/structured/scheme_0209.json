@@ -1,0 +1,20 @@
+{
+  "id": 209,
+  "scheme_name": "Haryana High-Tech Greenhouse Polyhouse & Shade Net Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Haryana",
+  "description": "Protected horticulture cultivation grant supporting climate-controlled farming of high-value off-season vegetables and flowers. Operates across all agricultural zones of Haryana.",
+  "benefit": "50% capital subsidy on tubular structure naturally ventilated polyhouses and anti-hail shade net structures up to 4,000 sq meters.",
+  "raw_eligibility_text": "Commercial and individual farmers in Haryana cultivating horticultural fruits, vegetables, or floriculture.",
+  "application_link": "https://fasal.haryana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Haryana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Haryana and possess valid land or farmer registration record."
+  }
+}

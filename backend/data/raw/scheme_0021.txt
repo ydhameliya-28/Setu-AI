@@ -1,0 +1,6 @@
+Scheme Name: National Mission on Edible Oils - Oil Palm (NMEO-OP)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: National mission providing direct planting material subsidies and price assurance viability gap funding for farmers adopting oil palm cultivation.
+Benefit: Planting material subsidy of Rs 29,000 per hectare for oil palm seedlings, maintenance assistance of Rs 5,000/ha for 4 years, and assured viability price support.
+Eligibility: Farmers owning cultivable land in notified oil palm potential districts across Andhra Pradesh, Telangana, Karnataka, Gujarat, and North-East.
+Link: https://nmeo.dac.gov.in/

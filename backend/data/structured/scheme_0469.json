@@ -1,0 +1,20 @@
+{
+  "id": 469,
+  "scheme_name": "Nagaland Agricultural Drone Precision Spraying Grant",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Nagaland",
+  "description": "Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Nagaland.",
+  "benefit": "50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.",
+  "raw_eligibility_text": "Progressive farmers, FPOs, and certified agricultural graduates residing in Nagaland.",
+  "application_link": "https://agri.nagaland.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Nagaland",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Nagaland and possess valid land or farmer registration record."
+  }
+}

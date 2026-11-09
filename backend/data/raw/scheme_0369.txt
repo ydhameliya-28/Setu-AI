@@ -1,0 +1,6 @@
+Scheme Name: Maharashtra Agricultural Drone Precision Spraying Grant
+Department: Department of Agriculture, Government of Maharashtra
+Description: Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Maharashtra.
+Benefit: 50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.
+Eligibility: Progressive farmers, FPOs, and certified agricultural graduates residing in Maharashtra.
+Link: https://mahadbt.maharashtra.gov.in/

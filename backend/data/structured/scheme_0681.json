@@ -1,0 +1,20 @@
+{
+  "id": 681,
+  "scheme_name": "Uttarakhand Direct Agricultural Input & Income Support Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Uttarakhand",
+  "description": "State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of Uttarakhand.",
+  "benefit": "Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.",
+  "raw_eligibility_text": "All landholding farmers and verified tenant cultivators recorded in Uttarakhand digital agricultural registers.",
+  "application_link": "https://agri.uttarakhand.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Uttarakhand",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Uttarakhand and possess valid land or farmer registration record."
+  }
+}

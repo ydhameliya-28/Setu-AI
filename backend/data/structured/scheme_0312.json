@@ -1,0 +1,20 @@
+{
+  "id": 312,
+  "scheme_name": "Kerala Soil Health & Micronutrient Distribution Scheme",
+  "department": "Department of Agriculture Development, Government of Kerala",
+  "description": "Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Kerala.",
+  "benefit": "Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.",
+  "raw_eligibility_text": "All landholding farmers in Kerala possessing agricultural land records.",
+  "application_link": "https://aims.kerala.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Kerala",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Kerala and possess valid land or farmer registration record."
+  }
+}

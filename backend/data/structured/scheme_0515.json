@@ -1,0 +1,20 @@
+{
+  "id": 515,
+  "scheme_name": "Punjab Indigenous Cow Rearing & Gau Palan Sahay Yojana",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Punjab",
+  "description": "Preservation grant providing monthly financial support to farmers rearing indigenous Desi cattle breeds for natural farming. Operates across all agricultural zones of Punjab.",
+  "benefit": "Direct monthly cash benefit of Rs 800 to Rs 1,000 per month (Rs 9,600 to Rs 12,000 per year) directly into the farmer's bank account.",
+  "raw_eligibility_text": "Farmers in Punjab rearing at least one ear-tagged indigenous breed cow and practicing chemical-free farming.",
+  "application_link": "https://agrimachinerypb.com/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Punjab",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Punjab and possess valid land or farmer registration record."
+  }
+}

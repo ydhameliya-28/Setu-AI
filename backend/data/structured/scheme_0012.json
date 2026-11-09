@@ -1,0 +1,20 @@
+{
+  "id": 12,
+  "scheme_name": "PM-KUSUM (Component C - Solarization of Grid-Connected Agricultural Pumps)",
+  "department": "Ministry of New and Renewable Energy",
+  "description": "Enables individual farmers having grid-connected agricultural pumps to solarize their existing pump and sell excess solar electricity back to the DISCOM.",
+  "benefit": "Central financial assistance of 30% and State subsidy of 30%, enabling farmers to generate daytime irrigation and earn tariff income by selling surplus power.",
+  "raw_eligibility_text": "Farmers having operational grid-connected electric pump sets with valid DISCOM account.",
+  "application_link": "https://pmkusum.mnre.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Requires operational electric pump connected to DISCOM feeder."
+  }
+}

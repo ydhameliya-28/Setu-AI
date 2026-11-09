@@ -1,0 +1,20 @@
+{
+  "id": 132,
+  "scheme_name": "Chhattisgarh Crop Calamity & Disaster Relief Assistance",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Chhattisgarh",
+  "description": "Immediate state disaster relief providing direct input assistance against crop losses caused by unseasonal rains, drought, or floods. Operates across all agricultural zones of Chhattisgarh.",
+  "benefit": "Assistance up to Rs 15,000 to Rs 25,000 per hectare for crop damage exceeding 33%, paid without requiring insurance premium.",
+  "raw_eligibility_text": "All farmers cultivating notified crops in disaster-affected talukas/districts of Chhattisgarh.",
+  "application_link": "https://agri.chhattisgarh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Chhattisgarh",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Chhattisgarh and possess valid land or farmer registration record."
+  }
+}

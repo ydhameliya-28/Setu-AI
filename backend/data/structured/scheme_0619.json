@@ -1,0 +1,20 @@
+{
+  "id": 619,
+  "scheme_name": "Telangana Agricultural Drone Precision Spraying Grant",
+  "department": "Department of Agriculture, Government of Telangana",
+  "description": "Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Telangana.",
+  "benefit": "50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.",
+  "raw_eligibility_text": "Progressive farmers, FPOs, and certified agricultural graduates residing in Telangana.",
+  "application_link": "https://rythubandhu.telangana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Telangana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Telangana and possess valid land or farmer registration record."
+  }
+}

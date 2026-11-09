@@ -1,0 +1,6 @@
+Scheme Name: Madhya Pradesh On-Farm Crop Storage Godown Subsidy
+Department: Department of Farmer Welfare and Agriculture, Government of Madhya Pradesh
+Description: Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Madhya Pradesh.
+Benefit: Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.
+Eligibility: All landholding farmers in Madhya Pradesh possessing valid agricultural land records.
+Link: https://saara.mp.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 316,
+  "scheme_name": "Kerala Custom Hiring Center (CHC) Farm Machinery Hub",
+  "department": "Department of Agriculture Development, Government of Kerala",
+  "description": "Village farm machinery hub program funding the establishment of equipment rental centers for tractors and modern implements. Operates across all agricultural zones of Kerala.",
+  "benefit": "40% capital grant on machinery project packages costing up to Rs 10 Lakh (up to Rs 4 Lakh subsidy) for farmer groups.",
+  "raw_eligibility_text": "Registered farmer producer groups, primary agricultural credit societies, and rural youth in Kerala.",
+  "application_link": "https://aims.kerala.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Kerala",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Kerala and possess valid land or farmer registration record."
+  }
+}

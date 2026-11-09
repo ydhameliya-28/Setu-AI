@@ -1,0 +1,20 @@
+{
+  "id": 22,
+  "scheme_name": "National Beekeeping & Honey Mission (NBHM)",
+  "department": "National Bee Board & Ministry of Agriculture",
+  "description": "Sweet Revolution mission promoting scientific apiculture, bee colony distribution, and honey processing units to augment farm income through pollination.",
+  "benefit": "80% to 85% subsidy on bee boxes with colonies (up to 50 bee hives per farmer) and 50% grant on honey extraction and testing kits.",
+  "raw_eligibility_text": "Small, marginal, and landless farmers, rural women, and youth willing to undertake scientific beekeeping.",
+  "application_link": "https://nbb.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must complete basic scientific beekeeping training at KVK or ICAR."
+  }
+}

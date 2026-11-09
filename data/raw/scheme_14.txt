@@ -1,6 +1,0 @@
-Scheme Name: Sub-Mission on Agricultural Mechanization (SMAM)
-Department: Ministry of Agriculture and Farmers Welfare
-Description: Aims to reach the unreached by bringing agricultural mechanization to small and marginal farmers.
-Benefit: Financial assistance (subsidy) for purchasing agricultural machinery and equipment.
-Eligibility: All farmers. Higher subsidy for small, marginal, SC/ST, and women farmers.
-Link: https://agrimachinery.nic.in/

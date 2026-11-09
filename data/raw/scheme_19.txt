@@ -1,6 +1,0 @@
-Scheme Name: Mukhya Mantri Pak Sangrah Yojana
-Department: Government of Gujarat
-Description: Provides financial assistance to farmers for constructing on-farm storage structures to prevent crop spoilage and enable holding produce for better prices.
-Benefit: Subsidy up to Rs 30,000 for constructing a godown on the farm.
-Eligibility: All farmers in Gujarat holding agricultural land.
-Link: https://ikhedut.gujarat.gov.in/

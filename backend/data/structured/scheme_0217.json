@@ -1,0 +1,20 @@
+{
+  "id": 217,
+  "scheme_name": "Haryana Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Haryana",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Haryana.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in Haryana owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://fasal.haryana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Haryana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Haryana and possess valid land or farmer registration record."
+  }
+}

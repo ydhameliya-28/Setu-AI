@@ -1,0 +1,20 @@
+{
+  "id": 856,
+  "scheme_name": "Andaman and Nicobar Islands Direct Agricultural Input & Income Support Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Andaman and Nicobar Islands",
+  "description": "State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of Andaman and Nicobar Islands.",
+  "benefit": "Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.",
+  "raw_eligibility_text": "All landholding farmers and verified tenant cultivators recorded in Andaman and Nicobar Islands digital agricultural registers.",
+  "application_link": "https://agri.andamanandnicobarislands.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Andaman and Nicobar Islands",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Andaman and Nicobar Islands and possess valid land or farmer registration record."
+  }
+}

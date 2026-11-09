@@ -1,0 +1,6 @@
+Scheme Name: Goa Fodder Development & Chaff Cutter Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Goa
+Description: Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of Goa.
+Benefit: 50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.
+Eligibility: Livestock owners and dairy farmers in Goa rearing 2 or more registered cattle.
+Link: https://agri.goa.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 482,
+  "scheme_name": "Odisha Crop Calamity & Disaster Relief Assistance",
+  "department": "Department of Agriculture & Farmers' Empowerment, Government of Odisha",
+  "description": "Immediate state disaster relief providing direct input assistance against crop losses caused by unseasonal rains, drought, or floods. Operates across all agricultural zones of Odisha.",
+  "benefit": "Assistance up to Rs 15,000 to Rs 25,000 per hectare for crop damage exceeding 33%, paid without requiring insurance premium.",
+  "raw_eligibility_text": "All farmers cultivating notified crops in disaster-affected talukas/districts of Odisha.",
+  "application_link": "https://kalia.odisha.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Odisha",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Odisha and possess valid land or farmer registration record."
+  }
+}

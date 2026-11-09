@@ -6,20 +6,33 @@ Scaffolds all API routes, database connections, CORS settings, error handlers, a
 import os
 import sys
 import logging
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from sqlalchemy.orm import Session
 
 # Ensure root directory is in sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from backend.config import settings
-from backend.database import check_db_connection, Base, get_engine
+from backend.database import check_db_connection, Base, get_engine, ensure_user_auth_schema
 from backend.models.schemas import HealthResponse
-from backend.routers import schemes_router, rag_router, eligibility_router, profile_router
+from backend.security import SecurityHeadersMiddleware, InMemoryRateLimiter, RateLimitMiddleware
+from backend.routers import (
+    schemes_router,
+    rag_router,
+    eligibility_router,
+    profile_router,
+    ocr_router,
+    whatsapp_router,
+    locator_router,
+    mandi_weather_router,
+    auth_router,
+)
 
 # Setup logging
 logging.basicConfig(
@@ -37,10 +50,11 @@ async def lifespan(app: FastAPI):
     """
     logger.info("Initializing Setu AI Backend API...")
     
-    # 1. Verify / Create database tables
+    # 1. Verify / Create database tables & auth schema
     try:
         engine = get_engine()
         Base.metadata.create_all(bind=engine)
+        ensure_user_auth_schema(engine)
         db_stat = check_db_connection()
         logger.info(f"Database readiness verified: {db_stat}")
     except Exception as e:
@@ -54,8 +68,30 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Vector store loading notice: {e}")
 
+    # 3. Launch automated government scheme watcher task (in production/live server mode)
+    watcher_task = None
+    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+    if not is_testing:
+        async def periodic_scheme_watcher():
+            """Monitors official government portals for newly introduced agricultural schemes."""
+            await asyncio.sleep(15)  # Initial scan 15s after startup
+            while True:
+                try:
+                    from backend.services.scheme_ingestion_service import SchemeIngestionService
+                    with Session(get_engine()) as db:
+                        SchemeIngestionService.sync_new_government_schemes(db)
+                except asyncio.CancelledError:
+                    break
+                except Exception as e:
+                    logger.warning(f"Automated scheme watcher check notice: {e}")
+                await asyncio.sleep(21600)  # Re-scan every 6 hours
+
+        watcher_task = asyncio.create_task(periodic_scheme_watcher())
+
     logger.info("Setu AI API is ready to serve farmer requests.")
     yield
+    if watcher_task is not None:
+        watcher_task.cancel()
     logger.info("Shutting down Setu AI Backend API.")
 
 
@@ -70,12 +106,26 @@ app = FastAPI(
     openapi_url="/openapi.json"
 )
 
+# Configure Security Headers Middleware (OWASP protection against sniffing, clickjacking, XSS)
+app.add_middleware(SecurityHeadersMiddleware)
+
+# Configure IP-based Sliding Window Rate Limiting (DoS and AI quota abuse prevention)
+rate_limiter = InMemoryRateLimiter(
+    default_limit_per_minute=settings.RATE_LIMIT_PER_MINUTE,
+    ai_limit_per_minute=settings.RATE_LIMIT_AI_PER_MINUTE
+)
+app.add_middleware(
+    RateLimitMiddleware,
+    limiter=rate_limiter,
+    enabled=settings.RATE_LIMIT_ENABLED
+)
+
 # Configure CORS Middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -91,6 +141,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         content={
             "status_code": exc.status_code,
             "error": exc.detail,
+            "detail": exc.detail,
             "path": request.url.path
         }
     )
@@ -117,12 +168,14 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled exception at {request.url.path}: {exc}", exc_info=True)
+    # Mask internal database / stack trace details in production to prevent information disclosure
+    details_msg = str(exc) if settings.ENVIRONMENT == "development" else "Internal server error. Please contact system administrator."
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
             "status_code": 500,
             "error": "Internal server error occurred.",
-            "details": str(exc),
+            "details": details_msg,
             "path": request.url.path
         }
     )
@@ -147,6 +200,18 @@ def api_root():
             "ask_rag": "/ask",
             "eligibility_check": "/eligibility-check",
             "profile": "/profile",
+            "ocr_scan": "/ocr/scan-document",
+            "whatsapp_webhook": "/whatsapp/webhook",
+            "center_locator": "/locator/centers",
+            "mandi_prices": "/mandi/prices",
+            "weather_advisory": "/weather/advisory",
+            "scheme_deadlines": "/schemes/deadlines",
+            "scheme_alerts": "/schemes/alerts/subscribe",
+            "auth_register": "/auth/register",
+            "auth_login": "/auth/login",
+            "auth_send_otp": "/auth/send-otp",
+            "auth_verify_otp": "/auth/verify-otp",
+            "auth_me": "/auth/me",
             "health": "/health"
         }
     }
@@ -183,13 +248,33 @@ def health_check():
 
 
 # ==========================================
-# Include Application Routers
+# Include Application Routers (Root & /api/v1)
 # ==========================================
 
+# Direct root routes
 app.include_router(schemes_router)
 app.include_router(rag_router)
 app.include_router(eligibility_router)
 app.include_router(profile_router)
+app.include_router(ocr_router)
+app.include_router(whatsapp_router)
+app.include_router(locator_router)
+app.include_router(mandi_weather_router)
+app.include_router(auth_router)
+
+# Versioned /api/v1 routes (for Vercel serverless / standard API proxies)
+from fastapi import APIRouter
+api_v1_router = APIRouter(prefix="/api/v1")
+api_v1_router.include_router(schemes_router)
+api_v1_router.include_router(rag_router)
+api_v1_router.include_router(eligibility_router)
+api_v1_router.include_router(profile_router)
+api_v1_router.include_router(ocr_router)
+api_v1_router.include_router(whatsapp_router)
+api_v1_router.include_router(locator_router)
+api_v1_router.include_router(mandi_weather_router)
+api_v1_router.include_router(auth_router)
+app.include_router(api_v1_router)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,0 @@
-Scheme Name: Mukhya Mantri Pashupalan Khadak Nidhi
-Department: Government of Gujarat
-Description: Provides financial support to cattle rearers for procuring fodder during scarcity situations and improving cattle health.
-Benefit: Subsidized fodder supply and veterinary support for livestock during droughts.
-Eligibility: Livestock owners and cattle rearers residing in Gujarat.
-Link: https://ikhedut.gujarat.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 565,
+  "scheme_name": "Sikkim Indigenous Cow Rearing & Gau Palan Sahay Yojana",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Sikkim",
+  "description": "Preservation grant providing monthly financial support to farmers rearing indigenous Desi cattle breeds for natural farming. Operates across all agricultural zones of Sikkim.",
+  "benefit": "Direct monthly cash benefit of Rs 800 to Rs 1,000 per month (Rs 9,600 to Rs 12,000 per year) directly into the farmer's bank account.",
+  "raw_eligibility_text": "Farmers in Sikkim rearing at least one ear-tagged indigenous breed cow and practicing chemical-free farming.",
+  "application_link": "https://agri.sikkim.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Sikkim",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Sikkim and possess valid land or farmer registration record."
+  }
+}

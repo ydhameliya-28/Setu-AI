@@ -1,6 +1,0 @@
-Scheme Name: Khedut Akasmat Vima Yojana
-Department: Government of Gujarat
-Description: Accidental insurance scheme for farmers to support the family in case of accidental death or permanent disability of the farmer.
-Benefit: Insurance cover of Rs 2,000,000 in case of death or permanent disability due to accident. Premium paid by the state government.
-Eligibility: All registered farmers holding agricultural land in Gujarat (Khatedar kheduts).
-Link: https://ikhedut.gujarat.gov.in/

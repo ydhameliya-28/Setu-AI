@@ -1,0 +1,20 @@
+{
+  "id": 861,
+  "scheme_name": "Andaman and Nicobar Islands Certified Seed Minikit & Hybrid Seed Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Andaman and Nicobar Islands",
+  "description": "Seed replacement mission distributing high-yielding certified seeds of pulses, oilseeds, millets, and cereals at subsidized rates. Operates across all agricultural zones of Andaman and Nicobar Islands.",
+  "benefit": "Free seed minikits or 50% to 75% subsidy on certified high-yielding hybrid seeds distributed through local agriculture extension centers.",
+  "raw_eligibility_text": "Small and marginal farmers holding cultivable agricultural land in Andaman and Nicobar Islands.",
+  "application_link": "https://agri.andamanandnicobarislands.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "Andaman and Nicobar Islands",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Andaman and Nicobar Islands and possess valid land or farmer registration record."
+  }
+}

@@ -1,0 +1,6 @@
+Scheme Name: Bihar Solar Agricultural Pump Subsidy Scheme
+Department: Department of Agriculture, Government of Bihar
+Description: State clean energy initiative supporting farmers in deploying standalone or grid-tied solar pump sets for daytime irrigation. Operates across all agricultural zones of Bihar.
+Benefit: Up to 60%–75% joint state and central capital subsidy on 3HP to 7.5HP AC/DC solar water pumping systems.
+Eligibility: Farmers in Bihar holding agricultural land with certified borewell or open well water source.
+Link: https://dbtagriculture.bihar.gov.in/

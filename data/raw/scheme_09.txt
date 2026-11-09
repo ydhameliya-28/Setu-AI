@@ -1,6 +1,0 @@
-Scheme Name: Livestock Insurance Scheme
-Department: Department of Animal Husbandry & Dairying
-Description: Designed to provide protection mechanism to the farmers and cattle rearers against any eventual loss of their animals due to death.
-Benefit: Insurance cover to cattle, subsidised premium payments (up to 50%).
-Eligibility: Farmers and cattle rearers having crossbred and high yielding cattle and buffaloes.
-Link: https://dahd.nic.in/

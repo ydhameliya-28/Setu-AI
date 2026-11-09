@@ -1,0 +1,20 @@
+{
+  "id": 492,
+  "scheme_name": "Odisha Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture & Farmers' Empowerment, Government of Odisha",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Odisha.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in Odisha owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://kalia.odisha.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Odisha",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Odisha and possess valid land or farmer registration record."
+  }
+}

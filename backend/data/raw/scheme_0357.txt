@@ -1,0 +1,6 @@
+Scheme Name: Maharashtra Crop Calamity & Disaster Relief Assistance
+Department: Department of Agriculture, Government of Maharashtra
+Description: Immediate state disaster relief providing direct input assistance against crop losses caused by unseasonal rains, drought, or floods. Operates across all agricultural zones of Maharashtra.
+Benefit: Assistance up to Rs 15,000 to Rs 25,000 per hectare for crop damage exceeding 33%, paid without requiring insurance premium.
+Eligibility: All farmers cultivating notified crops in disaster-affected talukas/districts of Maharashtra.
+Link: https://mahadbt.maharashtra.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 663,
+  "scheme_name": "Uttar Pradesh Milch Cow & Dairy Animal Induction Scheme",
+  "department": "Department of Agriculture, Government of Uttar Pradesh",
+  "description": "Livestock development grant supporting farmers in purchasing high-yielding indigenous or crossbred milch cows and buffaloes. Operates across all agricultural zones of Uttar Pradesh.",
+  "benefit": "25% to 50% capital subsidy (up to Rs 35,000–Rs 60,000 per animal unit) to establish 2-animal to 10-animal mini dairy units.",
+  "raw_eligibility_text": "Farmers, agricultural labourers, and rural dairy cooperative society members in Uttar Pradesh.",
+  "application_link": "https://upagriculture.com/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Uttar Pradesh",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Uttar Pradesh and possess valid land or farmer registration record."
+  }
+}

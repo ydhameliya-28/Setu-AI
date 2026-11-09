@@ -1,0 +1,6 @@
+Scheme Name: West Bengal Fodder Development & Chaff Cutter Subsidy
+Department: Department of Agriculture, Government of West Bengal
+Description: Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of West Bengal.
+Benefit: 50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.
+Eligibility: Livestock owners and dairy farmers in West Bengal rearing 2 or more registered cattle.
+Link: https://krishakbandhu.wb.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 486,
+  "scheme_name": "Odisha Certified Seed Minikit & Hybrid Seed Subsidy",
+  "department": "Department of Agriculture & Farmers' Empowerment, Government of Odisha",
+  "description": "Seed replacement mission distributing high-yielding certified seeds of pulses, oilseeds, millets, and cereals at subsidized rates. Operates across all agricultural zones of Odisha.",
+  "benefit": "Free seed minikits or 50% to 75% subsidy on certified high-yielding hybrid seeds distributed through local agriculture extension centers.",
+  "raw_eligibility_text": "Small and marginal farmers holding cultivable agricultural land in Odisha.",
+  "application_link": "https://kalia.odisha.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "Odisha",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Odisha and possess valid land or farmer registration record."
+  }
+}

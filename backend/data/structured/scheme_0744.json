@@ -1,0 +1,20 @@
+{
+  "id": 744,
+  "scheme_name": "Jammu & Kashmir Agricultural Drone Precision Spraying Grant",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Jammu & Kashmir",
+  "description": "Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Jammu & Kashmir.",
+  "benefit": "50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.",
+  "raw_eligibility_text": "Progressive farmers, FPOs, and certified agricultural graduates residing in Jammu & Kashmir.",
+  "application_link": "https://agri.jammukashmir.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Jammu & Kashmir",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Jammu & Kashmir and possess valid land or farmer registration record."
+  }
+}

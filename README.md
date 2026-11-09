@@ -1,350 +1,203 @@
 # 🌾 Setu AI — Multilingual Agritech Scheme Assistant
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14%20(App%20Router)-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React 18](https://img.shields.io/badge/React-18-blue?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4+-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.38+-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![LangChain](https://img.shields.io/badge/LangChain-RAG%20Pipeline-1C3C3C?logo=langchain&logoColor=white)](https://www.langchain.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-1.5%20Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-success)](#)
+[![Docker](https://img.shields.io/badge/Docker-Multi--Container-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Setu AI (સેતુ / सेतु)** bridges the critical information divide for India’s farmers by delivering a personalized, multilingual AI assistant that discovers, explains, and checks eligibility for Central and State (Gujarat) agricultural schemes in **English**, **ગુજરાતી (Gujarati)**, and **हिंदी (Hindi)**.
+> **Setu AI (સેતુ / सेतु)** bridges the critical information divide for India’s farmers by delivering a modern, accessible, multilingual Web application that discovers, explains, and checks eligibility for Central and State (Gujarat) agricultural schemes in **English**, **ગુજરાતી (Gujarati)**, and **हिंदी (Hindi)**.
 
 ---
 
-## 📽️ Interactive Demo Preview
+## 🏗️ Clean Two-Folder Architecture
 
-![Setu AI Demo Video](docs/screenshots/setu_demo_video.webp)
+The project is structured into two clean, self-contained, independent folders:
 
-*A recorded interactive walkthrough demonstrating farmer profile evaluation, real-time eligibility matching, and grounded multilingual Q&A with scheme citations.*
-
----
-
-## 📌 The Problem
-
-Over **140 million agricultural households** in India depend on government welfare and farming subsidies (PM-KISAN, Kisan Credit Card, Suryashakti Kisan Yojana, PMFBY, etc.). Despite over ₹2,00,000 Crore in annual allocations, small and marginal farmers face severe hurdles:
-
-1. **Information Fragmentation:** Schemes are scattered across Central ministries and state agriculture departments with disparate application portals (i-Khedut, PM-KISAN, Agrisnet).
-2. **Complex Bureaucratic Jargon:** Official guidelines use dense legal and administrative vocabulary that is difficult for rural farmers to parse.
-3. **Language Barriers:** Official notices are predominantly in English or formal Hindi, leaving regional language speakers (e.g., Gujarati) dependent on middlemen.
-4. **Disqualification Anxiety:** Farmers routinely spend time and money visiting cyber cafes and Taluka offices only to find they are disqualified due to land ceiling, age limits, or social category restrictions.
-
-### 💡 The Solution: Setu AI
-Setu AI combines **Retrieval-Augmented Generation (RAG)** with a **Deterministic Rule Engine** and a **Mobile-Optimized Interface**:
-- 🚜 **Tailored Eligibility Evaluation:** Farmers enter their landholding, income, state, category, age, and occupation to receive an instant, transparent breakdown of eligible schemes with percentage match scores and qualification reasons.
-- 💬 **Grounded Multilingual Chat:** RAG assistant answers questions strictly using verified scheme documents, citing official source departments and direct application portal links.
-- 🛡️ **Dual-Engine Resiliency:** Operates on cloud PostgreSQL (Supabase/Neon) with automatic fallback to local SQLite, and Google Gemini with an offline multilingual semantic matcher.
-
----
-
-## 🏛️ System Architecture
-
-```
-                       ┌──────────────────────────────────────────────┐
-                       │           Farmer / End User                  │
-                       │     (English / ગુજરાતી / हिंदी)               │
-                       └───────────────────────┬──────────────────────┘
-                                               │
-                                               ▼
-                       ┌──────────────────────────────────────────────┐
-                       │          Streamlit Web Interface             │
-                       │       (Streamlit Community Cloud / UI)       │
-                       └───────────────────────┬──────────────────────┘
-                                               │ HTTP / REST
-                                               ▼
-                       ┌──────────────────────────────────────────────┐
-                       │           FastAPI REST Backend               │
-                       │             (Render / Railway)               │
-                       └───┬───────────────┬──────────────────────┬───┘
-                           │               │                      │
-            ┌──────────────┴────┐   ┌──────┴──────────────┐   ┌───┴────────────────┐
-            │  Routers & Logic  │   │  RAG Engine         │   │  Eligibility Rule  │
-            │  /schemes, /health│   │  /ask               │   │  Engine            │
-            │  /profile         │   │                     │   │  /eligibility-check│
-            └──────────────┬────┘   └──────┬──────────────┘   └───┬────────────────┘
-                           │               │                      │
-                           │        ┌──────┴──────┐               │
-                           │        │ FAISS Index │               │
-                           │        │ (25 Chunks) │               │
-                           │        └──────┬──────┘               │
-                           │               │                      │
-                           ▼               ▼                      ▼
-    ┌───────────────────────────────┐  ┌───────────────────────────────────┐
-    │   PostgreSQL Database         │  │   Google Generative AI            │
-    │   (Supabase / Neon / Local)   │  │   • text-embedding-004            │
-    │   • schemes, rules, profiles  │  │   • gemini-1.5-flash              │
-    └───────────────────────────────┘  └───────────────────────────────────┘
-```
-
-### Mermaid Architecture Workflow
-
-```mermaid
-flowchart TD
-    subgraph UI ["User Layer (Frontend)"]
-        A["🌾 Streamlit Web UI (Mobile Responsive)"]
-        L["🌐 Language Selector (EN / GU / HI)"]
-        P["📋 Farmer Profile Input Form"]
-        C["💬 Conversational Assistant"]
-    end
-
-    subgraph API ["Application Layer (FastAPI)"]
-        GW["FastAPI Gateway (CORS / Lifespan / Health)"]
-        R_SCHEMES["/schemes/list & /{id}"]
-        R_ELIG["/eligibility-check"]
-        R_ASK["/ask (Multilingual RAG)"]
-        R_PROF["/profile (CRUD & Saved Matches)"]
-    end
-
-    subgraph AI ["Intelligence & Retrieval Layer"]
-        FAISS[("FAISS Vector Index")]
-        GEMINI["Google Gemini 1.5 Flash & text-embedding-004"]
-        OFFLINE["Offline Multilingual Fallback Engine"]
-    end
-
-    subgraph DATA ["Storage & Persistence Layer"]
-        PG[("PostgreSQL\n(Supabase / Neon / Render)")]
-        SQLITE[("Resilient SQLite Fallback\n(local_database.db)")]
-    end
-
-    A --> GW
-    GW --> R_SCHEMES & R_ELIG & R_ASK & R_PROF
-    R_SCHEMES --> PG
-    R_PROF --> PG
-    PG -.->|Failover| SQLITE
-    R_ELIG --> PG
-    R_ASK --> FAISS
-    FAISS --> GEMINI
-    GEMINI -.->|No API Key| OFFLINE
+```text
+Setu AI/
+├── backend/                  # 🐍 FastAPI REST Backend Service (Port 8000)
+│   ├── config.py             # Pydantic configuration & CORS settings
+│   ├── database.py           # PostgreSQL engine with SQLite fallback
+│   ├── main.py               # FastAPI gateway, routes & lifespan events
+│   ├── auth.py               # Cryptographic PBKDF2 hashing & JWT tokens
+│   ├── security.py           # OWASP headers, IP rate limiter & input sanitization
+│   ├── chunking.py           # Scheme text chunking & preprocessing
+│   ├── embeddings.py         # Gemini text-embedding-004 & local fallback
+│   ├── retriever.py          # Top-k FAISS vector similarity search
+│   ├── rag_chain.py          # Gemini RAG chain & offline prompt synthesis
+│   ├── vector_store.py       # FAISS index persistence & incremental loader
+│   ├── local_database.db     # Pre-seeded SQLite database
+│   ├── data/                 # Raw texts, structured JSONs & FAISS indices
+│   ├── docs/                 # Documentation, screenshots & roadmaps
+│   ├── models/               # Pydantic schemas & SQLAlchemy ORM models
+│   ├── routers/              # Modular API endpoints (schemes, ask, mandi, locator, etc.)
+│   ├── scripts/              # Ingestion, extraction & maintenance scripts
+│   ├── services/             # Mandi prices, weather advisory, locator services
+│   ├── streamlit_ui/         # Legacy Streamlit prototype
+│   ├── tests/                # Pytest test suite (61 tests)
+│   ├── .env.example          # Backend environment variable template
+│   ├── .gitignore            # Backend-specific ignore rules
+│   ├── Dockerfile            # Standalone backend container
+│   ├── pytest.ini            # Pytest test discovery configuration
+│   ├── README.md             # Backend architecture & API reference
+│   └── requirements.txt      # Python dependencies
+│
+├── frontend/                 # ⚡ Next.js 14 App Router (Port 3000)
+│   ├── public/               # Static assets & icons
+│   ├── src/
+│   │   ├── app/              # App Router (page.tsx, layout.tsx, globals.css)
+│   │   ├── components/       # Modular UI components
+│   │   │   ├── Navbar.tsx        # Top navigation, status pill & language selector
+│   │   │   ├── ProfileForm.tsx   # Farmer profile questionnaire & unit converters
+│   │   │   ├── ResultsView.tsx   # Eligible scheme cards, reasons & printable PDF kit
+│   │   │   ├── ChatView.tsx      # RAG assistant with STT dictation & TTS audio
+│   │   │   ├── MandiView.tsx     # APMC Mandi Bhav rates & PMFBY weather alerts
+│   │   │   ├── LocatorView.tsx   # KVK, CSC Jan Seva & equipment dealer finder
+│   │   │   └── SchemeExplorer.tsx# Searchable catalog of 25+ government schemes
+│   │   └── lib/
+│   │       ├── api.ts            # Resilient API client with timeout & offline fallback
+│   │       ├── fallbackData.ts   # Bundled offline dataset for zero-downtime UX
+│   │       ├── translations.ts   # Multilingual UI dictionary (EN, GU, HI)
+│   │       └── types.ts          # TypeScript domain models & interfaces
+│   ├── .env.example          # Frontend environment variable template
+│   ├── .gitignore            # Node.js & Next.js build exclusion rules
+│   ├── Dockerfile            # Multi-stage standalone production container
+│   ├── next.config.js        # Next.js configuration (standalone output)
+│   ├── package.json          # Node dependencies and scripts
+│   ├── postcss.config.js     # PostCSS styling pipeline
+│   ├── README.md             # Frontend guide & component overview
+│   ├── tailwind.config.js    # Tailwind CSS design system tokens
+│   └── tsconfig.json         # Strict TypeScript configuration
+│
+├── .dockerignore             # Global Docker build exclusions
+├── .gitignore                # Global Git ignore rules
+├── docker-compose.yml        # Multi-container orchestration (FastAPI + Next.js)
+├── README.md                 # Full project documentation & guide
+├── render.yaml               # Cloud deployment blueprint
+├── run_backend.bat           # 1-Click Windows launcher for FastAPI Backend (:8000)
+├── run_frontend.bat          # 1-Click Windows launcher for Next.js Frontend (:3000)
+└── run_project.bat           # 1-Click Windows launcher for Full Stack Stack
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## 🌟 Key Features
 
-| Domain | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Backend Framework** | **FastAPI 0.115+** | High-performance asynchronous REST API with automatic OpenAPI Swagger docs |
-| **Frontend Framework** | **Streamlit 1.38+** | Mobile-friendly, rural-accessible interactive web application |
-| **Database** | **PostgreSQL (15+) / SQLAlchemy 2.0** | Relational scheme storage, rule definitions, and user profile persistence |
-| **Vector Index** | **FAISS (CPU)** | Fast local similarity search across tokenized scheme documents |
-| **LLM & Embeddings** | **Google Gemini (`gemini-1.5-flash`)** | Multilingual answer generation & `text-embedding-004` semantic embeddings |
-| **Cloud Hosting (DB)** | **Supabase / Neon** | Free-tier managed serverless PostgreSQL with SSL connection pooling |
-| **Cloud Hosting (API)** | **Render / Railway** | Zero-downtime containerized FastAPI service with continuous deployment |
-| **Cloud Hosting (UI)** | **Streamlit Community Cloud** | 1-click Git-backed serverless UI deployment |
-| **Testing** | **Pytest 8.0+** | 31 comprehensive unit, integration, and live deployment verification tests |
+### 1. 🚜 Farmer Profile & Instant Eligibility Evaluator
+- **Flexible Landholdings**: Input land in **Acres, Hectares, Bigha, or Guntha** with automatic conversion to standard hectares.
+- **One-Click Demo Personas**: Quickly simulate profiles (Marginal Farmer, Cattle Rearer, Women Agri-Entrepreneur).
+- **Rule-Based Engine**: Transparent, deterministic matching against 25+ agricultural schemes with qualification reasons, required documents checklist, and direct official application links.
+
+### 2. 📄 1-Click Printable Application Kits
+- Farmers can generate and print an official application kit for eligible schemes directly from the browser.
+- Clean A4 print styling ready for physical submission at Taluka Panchayat, Jan Seva Kendras, or Bank branches.
+
+### 3. 💬 Multilingual AI Voice & Chat Assistant (RAG)
+- **Grounded Scheme Q&A**: Answers questions strictly using verified scheme guidelines, citing official government sources and circular numbers.
+- **Voice Dictation (Speech-to-Text)**: Speak queries aloud in Gujarati, Hindi, or English using browser speech recognition.
+- **Voice Narration (Text-to-Speech)**: Audio readback for farmers with limited literacy.
+
+### 4. 📈 APMC Mandi Bhav & Weather Advisory
+- Real-time commodity market prices across Gujarat and national APMC yards.
+- Daily price trend indicators (Rising, Stable, Falling).
+- PMFBY weather risk advisories tailored for crop protection.
+
+### 5. 📍 Resource Center & Dealer Locator
+- Instant lookup for nearest **Krishi Vigyan Kendras (KVK)**, **CSC Jan Seva Kendras**, and authorized farm equipment / solar pump dealers.
+- Direct phone call links and directions.
+
+### 6. 🌐 Indic Multilingualism & Offline Resilience
+- Native UI localization in **English**, **ગુજરાતી (Gujarati)**, and **हिंदी (Hindi)**.
+- **Graceful Offline Fallback**: Bundled fallback data allows the frontend to run smoothly even when the backend API is starting up or disconnected.
 
 ---
 
-## 📸 Screenshots
+## 🚀 Quickstart & Local Setup
 
-| Feature | Screenshot |
-| :--- | :--- |
-| **Home & Overview** | ![Setu AI Home](docs/screenshots/setu_ai_home.png) |
-| **Farmer Profile Form** | ![Farmer Profile Form](docs/screenshots/farmer_profile_form.png) |
-| **Grounded Multilingual Chat** | ![Chat Response with Sources](docs/screenshots/chat_response_sources.png) |
+### Option 1: 1-Click Windows Launchers (Recommended)
+
+Simply double-click:
+```text
+run_project.bat
+```
+This automatically launches both services in separate terminal windows:
+- **Next.js Web UI**: [http://localhost:3000](http://localhost:3000)
+- **FastAPI API & Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+To run services independently:
+- Backend: `run_backend.bat`
+- Frontend: `run_frontend.bat`
 
 ---
 
-## 🚀 How to Run Locally
+### Option 2: Docker Compose (All Platforms)
 
-### 1. Prerequisites
-- Python **3.10**, **3.11**, or **3.12**
-- Git
-- (Optional) Free Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/app/apikey)
-- (Optional) Local PostgreSQL instance or free cloud database (Neon/Supabase)
-
-### 2. Clone and Setup Environment
+Ensure Docker Desktop is running, then execute:
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/setu-ai.git
-cd setu-ai
+docker-compose up --build
+```
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- Backend: [http://localhost:8000](http://localhost:8000)
+- Swagger Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
-# Create and activate a virtual environment
+---
+
+### Option 3: Manual Terminal Setup
+
+#### 1. Backend (FastAPI)
+```bash
+cd backend
 python -m venv venv
-
-# On Windows (PowerShell):
-.\venv\Scripts\Activate.ps1
-# On macOS / Linux:
+# Windows:
+venv\Scripts\activate
+# Linux/macOS:
 source venv/bin/activate
 
-# Install all production dependencies
-pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-### 3. Configure Environment Variables
-Create a `.env` file in the project root:
-```ini
-# Google Gemini API Key (optional - Setu AI works offline if blank!)
-GOOGLE_API_KEY=your_gemini_api_key_here
-
-# PostgreSQL Database (optional - automatically uses local SQLite if not provided!)
-DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres
-
-# Streamlit Backend Connection
-SETU_BACKEND_URL=http://localhost:8000
-```
-
-### 4. Initialize Data & Database
-```bash
-# 1. Chunk scheme knowledge base (~500 tokens with overlap)
-python scripts/chunk_schemes.py
-
-# 2. Build local FAISS vector store
-python scripts/build_vector_store.py
-
-# 3. Seed schemes and eligibility rules into the database
-python scripts/setup_and_load_db.py
-```
-
-### 5. Start Backend and Frontend
-In **Terminal 1** (Start FastAPI):
-```bash
+cp .env.example .env
 uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-Interactive API docs available at:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
 
-In **Terminal 2** (Start Streamlit UI):
+#### 2. Frontend (Next.js)
 ```bash
-streamlit run frontend/app.py
+cd frontend
+npm install
+npm run dev
 ```
-Open your browser at `http://localhost:8501`.
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
 ## 🧪 Testing & Verification
 
-Setu AI includes a comprehensive test suite with 100% pass rate.
-
-### 1. Run Backend Unit & Integration Tests:
+### Backend Automated Test Suite
+The backend contains 61 comprehensive tests covering authentication, eligibility logic, RAG retrieval, security headers, rate limiting, and OCR endpoints:
 ```bash
+# From project root:
 pytest backend/tests -v
-```
-*Executes 31 automated tests verifying RAG multilingual queries, rule engine boundary conditions, persona scenarios, profile persistence, and translations.*
 
-### 2. Run Live Deployment End-to-End Test Suite:
+# Or from backend directory:
+cd backend
+pytest -v
+```
+**Status: 61 passed in ~6 seconds.**
+
+### Frontend Production Build
+To verify the Next.js production build:
 ```bash
-python scripts/test_live_deployment.py --backend-url http://localhost:8000 --frontend-url http://localhost:8501
+cd frontend
+npm run build
 ```
-*Tests live HTTP endpoints (/health, /schemes/list, /schemes/{id}, /ask in English/Gujarati/Hindi, /eligibility-check, /profile, and frontend accessibility) and outputs diagnostic timing.*
+**Status: Compiled successfully with zero errors.**
 
 ---
 
-## ☁️ Step-by-Step Cloud Deployment Guide
+## 📜 License
 
-Setu AI is designed for free-tier cloud deployment using **Render/Railway** (Backend), **Supabase/Neon** (Database), and **Streamlit Community Cloud** (Frontend).
-
-### Phase 1: Deploy Hosted PostgreSQL (Neon or Supabase)
-
-1. **Option A: Neon (Recommended — Serverless Postgres)**
-   - Go to [neon.tech](https://neon.tech) and create a free account.
-   - Click **Create Project** (Name: `setu-ai-db`, Region: Singapore `ap-southeast-1` or closest).
-   - In the project dashboard, copy the connection string:
-     ```
-     postgresql://alex:password@ep-cool-dawn-123456.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
-     ```
-2. **Option B: Supabase**
-   - Go to [supabase.com](https://supabase.com) and create a free project.
-   - Go to **Project Settings** -> **Database** -> **Connection string** (URI).
-3. **Seed Database Schema & Schemes in 1 Command:**
-   ```bash
-   # Set your cloud database URL in terminal and run the seeder:
-   DATABASE_URL="postgresql://user:pass@ep-xyz.neon.tech/neondb?sslmode=require" python scripts/setup_and_load_db.py
-   ```
-   *The script automatically connects, creates all required tables (`schemes`, `eligibility_rules`, `users`, `user_profiles`), and loads 25 verified central and Gujarat schemes.*
-
----
-
-### Phase 2: Deploy FastAPI Backend (Render)
-
-1. **Push your code to GitHub:**
-   ```bash
-   git add .
-   git commit -m "Deploy Setu AI"
-   git push origin main
-   ```
-2. **Deploy on Render ([render.com](https://render.com)):**
-   - Click **New** -> **Web Service**.
-   - Connect your GitHub repository.
-   - Configure the service:
-     - **Name:** `setu-ai-backend`
-     - **Region:** Singapore / Oregon / Frankfurt
-     - **Runtime:** `Python 3`
-     - **Build Command:** `pip install --upgrade pip && pip install -r requirements.txt && python scripts/setup_and_load_db.py`
-     - **Start Command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
-     - **Plan:** Free
-   - Add Environment Variables:
-     - `DATABASE_URL` = Your Neon/Supabase connection string
-     - `GOOGLE_API_KEY` = Your Gemini API key
-     - `PYTHON_VERSION` = `3.11.9`
-3. Click **Deploy Web Service**.
-4. Once deployed, test your live health endpoint:
-   ```bash
-   curl https://setu-ai-backend.onrender.com/health
-   ```
-
-*(Alternatively, use `render.yaml` with Render Blueprints for 1-click infrastructure deployment).*
-
----
-
-### Phase 3: Deploy Streamlit Frontend (Streamlit Community Cloud)
-
-1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
-2. Click **New app**.
-3. Select your repository, Branch: `main`, Main file path: `frontend/app.py`.
-4. Click **Advanced settings** -> **Secrets**:
-   ```toml
-   SETU_BACKEND_URL = "https://setu-ai-backend.onrender.com"
-   ```
-5. Click **Deploy!**
-   Your live application will be available at `https://<your-app-name>.streamlit.app`.
-
----
-
-### Phase 4: Full Live Deployment Test
-
-Run the automated live verification script against your deployed URLs:
-```bash
-python scripts/test_live_deployment.py \
-  --backend-url https://setu-ai-backend.onrender.com \
-  --frontend-url https://setu-ai.streamlit.app
-```
-All 10 checks will validate connectivity, vector retrieval, translation, rule matching, and database health with zero local dependencies.
-
----
-
-## 📡 API Endpoints Reference
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Root API metadata and route directory |
-| `GET` | `/health` | Live system health (PostgreSQL, FAISS index, Gemini status) |
-| `GET` | `/schemes/list` | List schemes with pagination, search, state, and department filters |
-| `GET` | `/schemes/{id}` | Detailed scheme metadata, benefits, and eligibility rules |
-| `POST` | `/ask` | Grounded multilingual RAG Q&A (English, Gujarati, Hindi) |
-| `POST` | `/eligibility-check` | Real-time rule-based qualification matching with match scores |
-| `POST` | `/profile` | Create or update farmer profile in PostgreSQL |
-| `GET` | `/profile/{phone_number}` | Retrieve saved farmer profile by phone number |
-| `GET` | `/profile/{phone_number}/eligible-schemes` | Fetch pre-evaluated eligible schemes for saved profile |
-
----
-
-## 👥 Evaluated Farmer Personas
-
-Setu AI was validated against 8 realistic rural farmer personas:
-
-1. **Ramesh Patel (Smallholder - Mehsana, Gujarat):** 1.2 Ha, OBC, ₹90,000 income -> Qualified for PM-KISAN, Suryashakti Kisan, KCC, Soil Health Card.
-2. **Kavita Ben (Marginal Tribal Woman Farmer - Dahod, Gujarat):** 0.8 Ha, ST, ₹45,000 income -> Qualified for PM-KISAN, NFSM, Gujarat tribal seed assistance.
-3. **Devji Bhai (Cattle Rearer & Dairy - Anand, Gujarat):** 0 Ha (Landless), Cattle Rearer -> Successfully matched with Animal Husbandry credit, KCC Animal Husbandry, DEDS.
-4. **Mohan Lal (Mixed Farmer & Cattle Rearer - Rajkot, Gujarat):** 2.5 Ha, General, Farmer + Cattle Rearer -> Matched crop loan subsidies and cattle feed assistance.
-5. **Shanti Devi (Elderly Pensioner Farmer - Junagadh, Gujarat):** 62 yrs, Marginal farmer -> Successfully matched PM-KMY (Kisan Maandhan) and social safety net.
-6. **Suresh Kumar (Out-of-State Applicant - Rajasthan):** Filtered out Gujarat-specific state subsidies; preserved all Central Government schemes.
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

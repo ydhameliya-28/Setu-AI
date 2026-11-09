@@ -1,0 +1,6 @@
+Scheme Name: West Bengal Crop Residue Management (CRM) & Zero Stubble Burning Subsidy
+Department: Department of Agriculture, Government of West Bengal
+Description: Environmental crop protection scheme providing subsidies on straw choppers, happy seeders, mulchers, and balers. Operates across all agricultural zones of West Bengal.
+Benefit: 50% individual subsidy and 80% community subsidy on specialized in-situ crop residue management machinery.
+Eligibility: Farmers in West Bengal cultivating paddy and wheat committing to zero crop residue burning.
+Link: https://krishakbandhu.wb.gov.in/

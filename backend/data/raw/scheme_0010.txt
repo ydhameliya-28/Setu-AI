@@ -1,0 +1,6 @@
+Scheme Name: Dairy Entrepreneurship Development Scheme (DEDS)
+Department: Department of Animal Husbandry & Dairying
+Description: Back-ended capital subsidy scheme channeled through NABARD to encourage modern small dairy farms, milk processing, and calf rearing units.
+Benefit: Capital subsidy of 25% of project outlay (up to Rs 1.75 lakh for a 10-animal dairy unit) for general category and 33.33% (up to Rs 2.33 lakh) for SC/ST beneficiaries.
+Eligibility: Farmers, individual dairy entrepreneurs, agricultural labourers, women self-help groups, and dairy cooperative societies.
+Link: https://www.nabard.org/

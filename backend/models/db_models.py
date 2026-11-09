@@ -3,7 +3,7 @@ backend/models/db_models.py - SQLAlchemy ORM models mapping to PostgreSQL tables
 """
 
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, Text, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Float, Text, ForeignKey, DateTime, Boolean
 from sqlalchemy.orm import relationship
 from backend.database import Base
 
@@ -63,11 +63,20 @@ class EligibilityRule(Base):
 class User(Base):
     """
     Farmer / User entity identified by phone number.
+    Supports secure authentication via password/PIN and mobile OTP.
     """
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
     phone_number = Column(String(20), unique=True, nullable=False, index=True)
+    full_name = Column(String(150), nullable=True)
+    email = Column(String(150), nullable=True)
+    password_hash = Column(String(255), nullable=True)
+    state = Column(String(100), nullable=True, default="Gujarat")
+    district = Column(String(100), nullable=True, default="Rajkot")
+    role = Column(String(50), default="farmer")
+    is_active = Column(Boolean, default=True)
+    last_login = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     # 1-to-1 relationship with UserProfile
@@ -80,7 +89,7 @@ class User(Base):
     )
 
     def __repr__(self):
-        return f"<User(id={self.id}, phone='{self.phone_number}')>"
+        return f"<User(id={self.id}, phone='{self.phone_number}', name='{self.full_name}')>"
 
 
 class UserProfile(Base):
@@ -104,3 +113,33 @@ class UserProfile(Base):
 
     def __repr__(self):
         return f"<UserProfile(id={self.id}, user_id={self.user_id}, state='{self.state}')>"
+
+
+class SchemeApplication(Base):
+    """
+    Farmer online scheme applications filed through Setu AI.
+    """
+    __tablename__ = "scheme_applications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    application_id = Column(String(50), unique=True, index=True, nullable=False)
+    scheme_id = Column(Integer, nullable=True)
+    scheme_name = Column(String(255), nullable=False)
+    farmer_name = Column(String(150), nullable=False)
+    phone_number = Column(String(20), nullable=False, index=True)
+    aadhaar_number = Column(String(20), nullable=True)
+    state = Column(String(100), nullable=True, default="Gujarat")
+    district = Column(String(100), nullable=True, default="Rajkot")
+    taluka = Column(String(100), nullable=True)
+    village = Column(String(100), nullable=True)
+    land_size = Column(Float, nullable=True)
+    survey_number = Column(String(50), nullable=True)
+    bank_account = Column(String(50), nullable=True)
+    ifsc_code = Column(String(20), nullable=True)
+    documents_json = Column(Text, nullable=True)
+    status = Column(String(50), default="Submitted")
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def __repr__(self):
+        return f"<SchemeApplication(id={self.id}, app_id='{self.application_id}', scheme='{self.scheme_name}')>"
+

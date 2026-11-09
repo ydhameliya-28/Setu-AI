@@ -1,0 +1,6 @@
+Scheme Name: Goa Certified Seed Minikit & Hybrid Seed Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Goa
+Description: Seed replacement mission distributing high-yielding certified seeds of pulses, oilseeds, millets, and cereals at subsidized rates. Operates across all agricultural zones of Goa.
+Benefit: Free seed minikits or 50% to 75% subsidy on certified high-yielding hybrid seeds distributed through local agriculture extension centers.
+Eligibility: Small and marginal farmers holding cultivable agricultural land in Goa.
+Link: https://agri.goa.gov.in/

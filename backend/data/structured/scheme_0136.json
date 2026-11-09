@@ -1,0 +1,20 @@
+{
+  "id": 136,
+  "scheme_name": "Chhattisgarh Certified Seed Minikit & Hybrid Seed Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Chhattisgarh",
+  "description": "Seed replacement mission distributing high-yielding certified seeds of pulses, oilseeds, millets, and cereals at subsidized rates. Operates across all agricultural zones of Chhattisgarh.",
+  "benefit": "Free seed minikits or 50% to 75% subsidy on certified high-yielding hybrid seeds distributed through local agriculture extension centers.",
+  "raw_eligibility_text": "Small and marginal farmers holding cultivable agricultural land in Chhattisgarh.",
+  "application_link": "https://agri.chhattisgarh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "Chhattisgarh",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Chhattisgarh and possess valid land or farmer registration record."
+  }
+}

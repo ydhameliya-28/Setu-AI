@@ -1,0 +1,6 @@
+Scheme Name: Manipur Agricultural Drone Precision Spraying Grant
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Manipur
+Description: Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Manipur.
+Benefit: 50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.
+Eligibility: Progressive farmers, FPOs, and certified agricultural graduates residing in Manipur.
+Link: https://agri.manipur.gov.in/

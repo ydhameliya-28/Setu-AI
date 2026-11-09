@@ -1,0 +1,6 @@
+Scheme Name: Livestock Insurance Scheme
+Department: Department of Animal Husbandry & Dairying
+Description: Centrally sponsored livestock safety net providing insurance protection to farmers and cattle rearers against loss of animals due to death, disease, and natural accidents.
+Benefit: Government subsidizes up to 50% of the insurance premium for General category and up to 70% for BPL, SC, and ST farmers for up to 5 milch cattle or 50 sheep/goats.
+Eligibility: All farmers, dairy owners, and cattle rearers owning indigenous, crossbred, or exotic cattle, buffaloes, goats, or camels.
+Link: https://dahd.nic.in/

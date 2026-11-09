@@ -1,0 +1,20 @@
+{
+  "id": 103,
+  "scheme_name": "Bihar Farm Pond & Water Harvesting Tank Scheme",
+  "department": "Department of Agriculture, Government of Bihar",
+  "description": "Drought-proofing initiative assisting farmers in excavating farm ponds with plastic tarpaulin lining to harvest monsoon runoff. Operates across all agricultural zones of Bihar.",
+  "benefit": "Financial assistance of 50% to 80% (up to Rs 50,000 to Rs 1,05,000) directly credited to the beneficiary farmer's DBT account.",
+  "raw_eligibility_text": "Farmers in Bihar holding at least 0.50 hectares of farmland with suitable rainwater catchment topography.",
+  "application_link": "https://dbtagriculture.bihar.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Bihar",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Bihar and possess valid land or farmer registration record."
+  }
+}

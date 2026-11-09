@@ -1,0 +1,20 @@
+{
+  "id": 896,
+  "scheme_name": "Dadra and Nagar Haveli and Daman and Diu Underground Irrigation Pipeline Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Dadra and Nagar Haveli and Daman and Diu",
+  "description": "Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Dadra and Nagar Haveli and Daman and Diu.",
+  "benefit": "50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.",
+  "raw_eligibility_text": "Farmers in Dadra and Nagar Haveli and Daman and Diu holding operational irrigation borewells, open wells, or canal lift points.",
+  "application_link": "https://agri.dadraandnagarhavelianddamananddiu.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Dadra and Nagar Haveli and Daman and Diu and possess valid land or farmer registration record."
+  }
+}

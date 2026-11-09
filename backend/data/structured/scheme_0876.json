@@ -1,0 +1,20 @@
+{
+  "id": 876,
+  "scheme_name": "Dadra and Nagar Haveli and Daman and Diu On-Farm Crop Storage Godown Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Dadra and Nagar Haveli and Daman and Diu",
+  "description": "Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Dadra and Nagar Haveli and Daman and Diu.",
+  "benefit": "Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.",
+  "raw_eligibility_text": "All landholding farmers in Dadra and Nagar Haveli and Daman and Diu possessing valid agricultural land records.",
+  "application_link": "https://agri.dadraandnagarhavelianddamananddiu.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Dadra and Nagar Haveli and Daman and Diu and possess valid land or farmer registration record."
+  }
+}

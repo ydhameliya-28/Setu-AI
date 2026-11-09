@@ -1,0 +1,20 @@
+{
+  "id": 711,
+  "scheme_name": "West Bengal Certified Seed Minikit & Hybrid Seed Subsidy",
+  "department": "Department of Agriculture, Government of West Bengal",
+  "description": "Seed replacement mission distributing high-yielding certified seeds of pulses, oilseeds, millets, and cereals at subsidized rates. Operates across all agricultural zones of West Bengal.",
+  "benefit": "Free seed minikits or 50% to 75% subsidy on certified high-yielding hybrid seeds distributed through local agriculture extension centers.",
+  "raw_eligibility_text": "Small and marginal farmers holding cultivable agricultural land in West Bengal.",
+  "application_link": "https://krishakbandhu.wb.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "West Bengal",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in West Bengal and possess valid land or farmer registration record."
+  }
+}

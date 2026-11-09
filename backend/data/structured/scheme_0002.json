@@ -1,0 +1,20 @@
+{
+  "id": 2,
+  "scheme_name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "Comprehensive yield-based and weather-based crop insurance scheme protecting farmers against unforeseen crop losses caused by droughts, floods, hailstorms, pests, and unseasonal weather.",
+  "benefit": "Comprehensive financial insurance coverage with ultra-low premium rates: 2% for Kharif crops, 1.5% for Rabi crops, and 5% for annual commercial/horticultural crops. Balance premium paid 100% by government.",
+  "raw_eligibility_text": "All farmers growing notified crops in notified areas including owner farmers, tenant farmers, and sharecroppers with insurable interest in the cultivated crop.",
+  "application_link": "https://pmfby.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Available to all farmers cultivating notified foodgrains, oilseeds, or horticultural crops."
+  }
+}

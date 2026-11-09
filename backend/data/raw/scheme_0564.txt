@@ -1,0 +1,6 @@
+Scheme Name: Sikkim Fodder Development & Chaff Cutter Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Sikkim
+Description: Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of Sikkim.
+Benefit: 50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.
+Eligibility: Livestock owners and dairy farmers in Sikkim rearing 2 or more registered cattle.
+Link: https://agri.sikkim.gov.in/

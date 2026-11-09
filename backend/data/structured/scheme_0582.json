@@ -1,0 +1,20 @@
+{
+  "id": 582,
+  "scheme_name": "Tamil Nadu Crop Calamity & Disaster Relief Assistance",
+  "department": "Agriculture and Farmers Welfare Department, Government of Tamil Nadu",
+  "description": "Immediate state disaster relief providing direct input assistance against crop losses caused by unseasonal rains, drought, or floods. Operates across all agricultural zones of Tamil Nadu.",
+  "benefit": "Assistance up to Rs 15,000 to Rs 25,000 per hectare for crop damage exceeding 33%, paid without requiring insurance premium.",
+  "raw_eligibility_text": "All farmers cultivating notified crops in disaster-affected talukas/districts of Tamil Nadu.",
+  "application_link": "https://www.tnagrisnet.tn.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Tamil Nadu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Tamil Nadu and possess valid land or farmer registration record."
+  }
+}

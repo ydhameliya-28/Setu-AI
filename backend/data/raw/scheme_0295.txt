@@ -1,0 +1,6 @@
+Scheme Name: Karnataka Millet Cultivation & Shree Anna Incentive Scheme
+Department: Department of Agriculture, Government of Karnataka
+Description: Nutritious grain incentive rewarding farmers for cultivating climate-resilient coarse grains like Ragi, Jowar, Bajra, and Kodo. Operates across all agricultural zones of Karnataka.
+Benefit: Direct incentive of Rs 3,000 to Rs 10,000 per hectare deposited directly into the bank account upon crop registration.
+Eligibility: Farmers cultivating notified millets on rainfed or irrigated lands in Karnataka.
+Link: https://fruits.karnataka.gov.in/

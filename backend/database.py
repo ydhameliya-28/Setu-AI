@@ -3,6 +3,8 @@ backend/database.py - Database connection, engine initialization, and session de
 Supports primary PostgreSQL with automatic fallback to SQLite for local resilient operation.
 """
 
+import os
+import sys
 import logging
 from typing import Generator
 from sqlalchemy import create_engine, text
@@ -16,11 +18,22 @@ Base = declarative_base()
 
 # Attempt to configure engine: Primary PostgreSQL, fallback to SQLite
 _engine = None
+_session_factory = None
 _using_fallback = False
 
 def get_engine():
     global _engine, _using_fallback
     if _engine is not None:
+        return _engine
+
+    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+    if is_testing or not settings.DATABASE_URL.startswith("postgresql"):
+        sqlite_engine = create_engine(
+            settings.SQLITE_URL,
+            connect_args={"check_same_thread": False}
+        )
+        _engine = sqlite_engine
+        _using_fallback = True
         return _engine
 
     try:
@@ -29,7 +42,7 @@ def get_engine():
             settings.DATABASE_URL,
             pool_pre_ping=True,
             pool_recycle=3600,
-            connect_args={"connect_timeout": 10}
+            connect_args={"connect_timeout": 3}
         )
         # Test connection immediately
         with pg_engine.connect() as conn:
@@ -53,8 +66,11 @@ def get_engine():
 
 # Initialize sessionmaker factory
 def get_session_factory():
-    engine = get_engine()
-    return sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    global _session_factory
+    if _session_factory is None:
+        engine = get_engine()
+        _session_factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    return _session_factory
 
 def get_db() -> Generator[Session, None, None]:
     """
@@ -96,3 +112,44 @@ def check_db_connection() -> dict:
             "dialect": dialect,
             "error": str(exc)
         }
+
+
+def ensure_user_auth_schema(engine=None):
+    """
+    Ensures that the users table has all required authentication columns.
+    Safely executes on both PostgreSQL and SQLite.
+    """
+    if engine is None:
+        engine = get_engine()
+
+    try:
+        from sqlalchemy import inspect
+        insp = inspect(engine)
+        if "users" not in insp.get_table_names():
+            Base.metadata.create_all(bind=engine)
+            return
+
+        existing_cols = {c["name"] for c in insp.get_columns("users")}
+        dialect = engine.dialect.name
+
+        columns_to_add = [
+            ("full_name", "VARCHAR(150)"),
+            ("email", "VARCHAR(150)"),
+            ("password_hash", "VARCHAR(255)"),
+            ("state", "VARCHAR(100)"),
+            ("district", "VARCHAR(100)"),
+            ("role", "VARCHAR(50) DEFAULT 'farmer'"),
+            ("is_active", "BOOLEAN DEFAULT TRUE" if dialect == "postgresql" else "INTEGER DEFAULT 1"),
+            ("last_login", "TIMESTAMP" if dialect == "postgresql" else "DATETIME"),
+        ]
+
+        with engine.begin() as conn:
+            for col_name, col_type in columns_to_add:
+                if col_name not in existing_cols:
+                    if dialect == "postgresql":
+                        conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {col_name} {col_type}"))
+                    else:
+                        conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
+                    logger.info(f"Added column '{col_name}' to users table.")
+    except Exception as e:
+        logger.warning(f"ensure_user_auth_schema notice: {e}")

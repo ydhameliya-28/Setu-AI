@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Direct Agricultural Input & Income Support Scheme
+Department: Department of Agriculture, Government of Rajasthan
+Description: State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of Rajasthan.
+Benefit: Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.
+Eligibility: All landholding farmers and verified tenant cultivators recorded in Rajasthan digital agricultural registers.
+Link: https://rajkisan.rajasthan.gov.in/

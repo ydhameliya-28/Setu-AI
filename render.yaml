@@ -1,6 +1,6 @@
 # ==============================================================================
 # Setu AI - Render Blueprint Specification
-# Deploys FastAPI Backend and Streamlit Frontend
+# Deploys FastAPI Backend (Python) and Next.js Frontend (Node.js)
 # ==============================================================================
 
 services:
@@ -13,7 +13,7 @@ services:
     region: oregon
     plan: free
     branch: main
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && python scripts/setup_and_load_db.py
+    buildCommand: cd backend && pip install --upgrade pip && pip install -r requirements.txt && python scripts/setup_and_load_db.py
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -21,27 +21,24 @@ services:
         value: 3.11.9
       - key: DATABASE_URL
         sync: false
-        # Paste your Supabase or Neon connection string:
-        # postgresql://user:password@ep-xyz.neon.tech/neondb?sslmode=require
       - key: GOOGLE_API_KEY
         sync: false
-        # Paste your Google Gemini API Key
 
   # ----------------------------------------------------------------------------
-  # 2. Streamlit UI Frontend Service (Alternative to Streamlit Community Cloud)
+  # 2. Next.js Frontend Service
   # ----------------------------------------------------------------------------
   - type: web
     name: setu-ai-frontend
-    runtime: python
+    runtime: node
     region: oregon
     plan: free
     branch: main
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: streamlit run frontend/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    buildCommand: cd frontend && npm install && npm run build
+    startCommand: cd frontend && npm run start
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
-      - key: SETU_BACKEND_URL
+      - key: NODE_VERSION
+        value: 20.x
+      - key: NEXT_PUBLIC_API_URL
         fromService:
           name: setu-ai-backend
           type: web

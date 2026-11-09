@@ -1,0 +1,6 @@
+Scheme Name: Soil Health Card Scheme
+Department: Department of Agriculture, Cooperation & Farmers Welfare
+Description: National farm soil testing mission issuing periodic soil health status reports containing ratings on 12 physical, chemical, and biological soil parameters.
+Benefit: Free customized soil health cards with precise recommendations on optimal fertilizer dosage, micro-nutrients (Zinc, Boron, Iron), organic manure, and soil amendments to maximize crop yields.
+Eligibility: All farmers holding cultivable agricultural land across all states and Union Territories of India.
+Link: https://soilhealth.dac.gov.in/

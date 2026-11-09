@@ -1,0 +1,6 @@
+Scheme Name: National Beekeeping & Honey Mission (NBHM)
+Department: National Bee Board & Ministry of Agriculture
+Description: Sweet Revolution mission promoting scientific apiculture, bee colony distribution, and honey processing units to augment farm income through pollination.
+Benefit: 80% to 85% subsidy on bee boxes with colonies (up to 50 bee hives per farmer) and 50% grant on honey extraction and testing kits.
+Eligibility: Small, marginal, and landless farmers, rural women, and youth willing to undertake scientific beekeeping.
+Link: https://nbb.gov.in/

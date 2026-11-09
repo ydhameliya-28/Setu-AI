@@ -1,0 +1,20 @@
+{
+  "id": 814,
+  "scheme_name": "Chandigarh Fodder Development & Chaff Cutter Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Chandigarh",
+  "description": "Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of Chandigarh.",
+  "benefit": "50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.",
+  "raw_eligibility_text": "Livestock owners and dairy farmers in Chandigarh rearing 2 or more registered cattle.",
+  "application_link": "https://agri.chandigarh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Chandigarh",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Chandigarh and possess valid land or farmer registration record."
+  }
+}

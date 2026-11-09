@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1045,
+    "scheme_name": "Digital Agriculture Mission (AgriStack & Krishi-DSS)",
+    "state": "All India",
+    "department": "Ministry of Agriculture and Farmers Welfare (Government of India)",
+    "source": "Union Cabinet Approval & PIB Government Release",
+    "timestamp": "2026-11-03 10:59:21 UTC"
+  },
+  {
+    "id": 1046,
+    "scheme_name": "National Mission on Edible Oils - Oilseeds (NMEO-Oilseeds 2024–2031)",
+    "state": "All India",
+    "department": "Department of Agriculture & Farmers Welfare",
+    "source": "Cabinet Committee on Economic Affairs (CCEA)",
+    "timestamp": "2026-11-03 10:59:22 UTC"
+  },
+  {
+    "id": 1047,
+    "scheme_name": "PM-AASHA Enhanced Pulses & Oilseeds Price Deficiency Scheme",
+    "state": "All India",
+    "department": "Ministry of Consumer Affairs, Food & Public Distribution and MoAFW",
+    "source": "PIB MoAFW Press Release",
+    "timestamp": "2026-11-03 10:59:23 UTC"
+  },
+  {
+    "id": 1048,
+    "scheme_name": "Mukhya Mantri Balasaheb Thackeray Harit Krishi Kranti Yojana",
+    "state": "Maharashtra",
+    "department": "Department of Agriculture, Government of Maharashtra",
+    "source": "Maharashtra State Agriculture Department Circular",
+    "timestamp": "2026-11-03 10:59:23 UTC"
+  },
+  {
+    "id": 1049,
+    "scheme_name": "Gujarat Mukhya Mantri Natural Farming Certification & Input Subsidy",
+    "state": "Gujarat",
+    "department": "Agriculture, Farmers Welfare & Co-operation Department, Gujarat",
+    "source": "i-Khedut Gujarat Official Circular",
+    "timestamp": "2026-11-03 10:59:24 UTC"
+  }
+]

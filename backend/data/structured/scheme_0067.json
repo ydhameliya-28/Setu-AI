@@ -1,0 +1,20 @@
+{
+  "id": 67,
+  "scheme_name": "Arunachal Pradesh Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Arunachal Pradesh",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Arunachal Pradesh.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in Arunachal Pradesh owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://agri.arunachalpradesh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Arunachal Pradesh",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Arunachal Pradesh and possess valid land or farmer registration record."
+  }
+}

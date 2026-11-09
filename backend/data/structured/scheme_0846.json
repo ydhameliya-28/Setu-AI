@@ -1,0 +1,20 @@
+{
+  "id": 846,
+  "scheme_name": "Puducherry Underground Irrigation Pipeline Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Puducherry",
+  "description": "Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Puducherry.",
+  "benefit": "50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.",
+  "raw_eligibility_text": "Farmers in Puducherry holding operational irrigation borewells, open wells, or canal lift points.",
+  "application_link": "https://agri.puducherry.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Puducherry",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Puducherry and possess valid land or farmer registration record."
+  }
+}

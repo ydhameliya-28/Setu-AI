@@ -1,0 +1,20 @@
+{
+  "id": 719,
+  "scheme_name": "West Bengal Agricultural Drone Precision Spraying Grant",
+  "department": "Department of Agriculture, Government of West Bengal",
+  "description": "Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of West Bengal.",
+  "benefit": "50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.",
+  "raw_eligibility_text": "Progressive farmers, FPOs, and certified agricultural graduates residing in West Bengal.",
+  "application_link": "https://krishakbandhu.wb.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "West Bengal",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in West Bengal and possess valid land or farmer registration record."
+  }
+}

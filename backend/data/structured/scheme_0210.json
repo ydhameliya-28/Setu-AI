@@ -1,0 +1,20 @@
+{
+  "id": 210,
+  "scheme_name": "Haryana Organic & Natural Farming Cluster Incentive",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Haryana",
+  "description": "Bio-farming support assisting farmers in adopting chemical-free sustainable agriculture, vermicompost, and organic certification. Operates across all agricultural zones of Haryana.",
+  "benefit": "Direct incentive of Rs 25,000 to Rs 31,000 per hectare over 3 years for organic bio-inputs, liquid bio-fertilizers, and green manure.",
+  "raw_eligibility_text": "Farmers in Haryana participating in organic clusters or practicing traditional natural farming on their land.",
+  "application_link": "https://fasal.haryana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": 2.0,
+    "income_max": null,
+    "state": "Haryana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Haryana and possess valid land or farmer registration record."
+  }
+}

@@ -1,0 +1,6 @@
+Scheme Name: Delhi Direct Agricultural Input & Income Support Scheme
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Delhi
+Description: State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of Delhi.
+Benefit: Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.
+Eligibility: All landholding farmers and verified tenant cultivators recorded in Delhi digital agricultural registers.
+Link: https://agri.delhi.gov.in/

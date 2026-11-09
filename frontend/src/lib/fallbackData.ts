@@ -1,0 +1,301 @@
+import { MandiData, WeatherAdvisory, CenterInfo, SchemeInfo } from './types';
+
+export const INDIAN_STATES: string[] = [
+  "Gujarat",
+  "Maharashtra",
+  "Rajasthan",
+  "Madhya Pradesh",
+  "Punjab",
+  "Haryana",
+  "Uttar Pradesh",
+  "Bihar",
+  "Karnataka",
+  "Tamil Nadu",
+  "Telangana",
+  "Andhra Pradesh",
+  "West Bengal",
+  "Odisha",
+  "Kerala",
+  "Assam",
+  "Jharkhand",
+  "Chhattisgarh",
+  "Uttarakhand",
+  "Himachal Pradesh",
+  "Tripura",
+  "Meghalaya",
+  "Manipur",
+  "Nagaland",
+  "Goa",
+  "Arunachal Pradesh",
+  "Mizoram",
+  "Sikkim",
+  "Delhi",
+  "Jammu & Kashmir",
+  "Ladakh",
+  "Puducherry",
+  "Chandigarh",
+  "Andaman and Nicobar Islands",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Lakshadweep"
+];
+
+export const GUJARAT_DISTRICTS: string[] = [
+  "Rajkot", "Ahmedabad", "Surat", "Vadodara", "Bhavnagar", "Jamnagar",
+  "Junagadh", "Gandhinagar", "Amreli", "Anand", "Aravalli", "Banaskantha",
+  "Bharuch", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhumi Dwarka",
+  "Gir Somnath", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi",
+  "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Sabarkantha",
+  "Surendranagar", "Tapi", "Valsad"
+];
+
+export const FALLBACK_SCHEMES: SchemeInfo[] = [
+  {
+    scheme_id: 1,
+    scheme_name: "PM-KISAN Samman Nidhi Yojana",
+    department: "Ministry of Agriculture & Farmers Welfare, Government of India",
+    state: "All India",
+    benefit: "₹6,000 annually paid in three equal installments of ₹2,000 directly into Aadhaar-seeded bank accounts.",
+    application_link: "https://pmkisan.gov.in/RegistrationFormNew.aspx",
+    brief: "Direct income support for all cultivable landholding farmer families across India.",
+    is_eligible: true,
+    reasons: [
+      "Applicant is an active farmer residing in India.",
+      "Cultivable landholding registered under family name.",
+      "Aadhaar-linked active bank account ready for DBT transfer."
+    ],
+    documents_needed: [
+      "Aadhaar Card of Applicant",
+      "Land Ownership Document (7/12 & 8-A in Gujarat / RoR / Khatauni)",
+      "Bank Account Passbook photocopy with active DBT",
+      "Mobile number registered with Aadhaar"
+    ],
+    days_left: 365,
+    deadline_status: "year_round"
+  },
+  {
+    scheme_id: 2,
+    scheme_name: "i-Khedut Tractor Sahay & Mechanization Scheme (SMAM)",
+    department: "Department of Agriculture, Farmers Welfare & Co-operation, Gujarat",
+    state: "Gujarat",
+    benefit: "Up to ₹45,000 to ₹60,000 direct subsidy on purchase of new agricultural tractors.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Financial subsidy assisting small and marginal farmers to modernize field tillage.",
+    is_eligible: true,
+    reasons: [
+      "Applicant is a bona fide farmer in Gujarat.",
+      "Landholding satisfies small/marginal criteria (up to 2.0 hectares).",
+      "Not claimed tractor subsidy in the preceding 7 years."
+    ],
+    documents_needed: [
+      "Gujarat 7/12 and 8-A land record computer printout (e-Dhara)",
+      "Aadhaar Card copy",
+      "Cancelled bank cheque or passbook copy",
+      "Quotation from authorized tractor dealer"
+    ],
+    days_left: 14,
+    deadline_status: "closing_soon"
+  },
+  {
+    scheme_id: 3,
+    scheme_name: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    department: "Ministry of Agriculture & Farmers Welfare",
+    state: "All India",
+    benefit: "Comprehensive crop loss insurance coverage with minimal premium (1.5% Rabi, 2% Kharif).",
+    application_link: "https://pmfby.gov.in/farmerRegistrationForm",
+    brief: "Shields farmers against non-preventable natural risks like drought, flood, pests, and unseasonal storms.",
+    is_eligible: true,
+    reasons: [
+      "Notified crops cultivated in recognized district/taluka.",
+      "Both loanee and non-loanee farmers eligible.",
+      "Coverage available for sowing/planting risks and post-harvest losses."
+    ],
+    documents_needed: [
+      "Sowing Certificate (Vavetar Dakhlo) from Talati / Gram Sevak",
+      "7/12 & 8-A Land Record extract",
+      "Aadhaar Card",
+      "Bank Account details"
+    ],
+    days_left: 18,
+    deadline_status: "closing_soon"
+  },
+  {
+    scheme_id: 4,
+    scheme_name: "PM-KUSUM Solar Agriculture Pump Scheme (Component B)",
+    department: "Ministry of New and Renewable Energy (MNRE) & GUVNL",
+    state: "All India",
+    benefit: "60% government subsidy (30% Central + 30% State) for standalone off-grid solar irrigation pumps.",
+    application_link: "https://pmkusum.mnre.gov.in/landing-page/",
+    brief: "Replaces diesel water pumps with clean solar power, ensuring daytime reliable irrigation.",
+    is_eligible: true,
+    reasons: [
+      "Applicant owns cultivable agricultural land with boring / water source.",
+      "No prior grid electricity connection on the targeted survey number.",
+      "Satisfies state renewable energy policy criteria."
+    ],
+    documents_needed: [
+      "Land Ownership Documents (7/12, 8-A)",
+      "Source of water certificate (Well/Borewell verification)",
+      "Aadhaar Card & Bank Passbook",
+      "Farmer passport size photograph"
+    ],
+    days_left: 22,
+    deadline_status: "active"
+  },
+  {
+    scheme_id: 5,
+    scheme_name: "Kisan Credit Card (KCC) Scheme",
+    department: "NABARD & Reserve Bank of India",
+    state: "All India",
+    benefit: "Low-interest institutional credit at an effective 4% interest rate (with prompt repayment incentive).",
+    application_link: "https://eseva.csc.gov.in/kcc/",
+    brief: "Flexible credit limit for crop cultivation, livestock maintenance, and farm asset upgrades.",
+    is_eligible: true,
+    reasons: [
+      "All farmers, tenant cultivators, and dairy/animal husbandry rearers eligible.",
+      "No collateral required for loans up to ₹1.60 Lakh.",
+      "Flexible revolving cash credit limit."
+    ],
+    documents_needed: [
+      "Duly completed KCC Application Form",
+      "Land record certificate or Animal Husbandry holding proof",
+      "Aadhaar Card & Voter ID / PAN Card",
+      "Passport size photographs"
+    ],
+    days_left: 365,
+    deadline_status: "year_round"
+  }
+];
+
+export function getFallbackMandiData(district: string = "Rajkot"): MandiData {
+  return {
+    district,
+    apmc_name: `${district} Main APMC Yard`,
+    date: "Today (Live)",
+    commodities: [
+      {
+        crop_en: "Cotton (Kapas - Shankar 6)",
+        crop_gu: "કપાસ (શંકર-૬)",
+        crop_hi: "कपास (शंकर 6)",
+        min_price_20kg: 1420,
+        max_price_20kg: 1640,
+        modal_price_20kg: 1540,
+        price_per_quintal: 7700,
+        change: "+25",
+        trend: "up",
+        arrivals_quintal: 4200
+      },
+      {
+        crop_en: "Groundnut (Mungfali - G-20)",
+        crop_gu: "મગફળી (જી-૨૦)",
+        crop_hi: "मूंगफली",
+        min_price_20kg: 1260,
+        max_price_20kg: 1460,
+        modal_price_20kg: 1375,
+        price_per_quintal: 6875,
+        change: "+15",
+        trend: "up",
+        arrivals_quintal: 3100
+      },
+      {
+        crop_en: "Wheat (Lokwan / Tukdi)",
+        crop_gu: "ઘઉં (લોકવન / ટુકડી)",
+        crop_hi: "गेहूं",
+        min_price_20kg: 520,
+        max_price_20kg: 620,
+        modal_price_20kg: 580,
+        price_per_quintal: 2900,
+        change: "+5",
+        trend: "up",
+        arrivals_quintal: 5400
+      },
+      {
+        crop_en: "Cumin (Jeera)",
+        crop_gu: "જીરું",
+        crop_hi: "जीरा",
+        min_price_20kg: 4700,
+        max_price_20kg: 5600,
+        modal_price_20kg: 5150,
+        price_per_quintal: 25750,
+        change: "+120",
+        trend: "up",
+        arrivals_quintal: 1900
+      },
+      {
+        crop_en: "Castor Seed (Divela)",
+        crop_gu: "દિવેલા (એરંડા)",
+        crop_hi: "अरण्डी",
+        min_price_20kg: 1140,
+        max_price_20kg: 1240,
+        modal_price_20kg: 1195,
+        price_per_quintal: 5975,
+        change: "-10",
+        trend: "down",
+        arrivals_quintal: 1650
+      }
+    ]
+  };
+}
+
+export function getFallbackWeather(district: string = "Rajkot"): WeatherAdvisory {
+  return {
+    district,
+    temp_c: 32,
+    condition: "Partly Cloudy",
+    humidity_pct: 54,
+    wind_kmh: 14,
+    rain_probability_pct: 15,
+    alert_level: "low",
+    pmfby_advisory_en: `Favorable agricultural weather in ${district}. Maintain regular irrigation for standing crops. Keep field drainage clear.`,
+    pmfby_advisory_gu: `${district} જિલ્લામાં કૃષિ કાર્ય માટે હવામાન અનુકૂળ છે. નિયમિત પિયત આપો અને જમીનમાં ભેજ જાળવી રાખો.`,
+    pmfby_advisory_hi: `${district} जिले में मौसम अनुकूल बना हुआ है। फसलों में आवश्यकतानुसार हल्की सिंचाई करें।`
+  };
+}
+
+export function getFallbackCenters(district: string = "Rajkot", pincode?: string): CenterInfo {
+  return {
+    district,
+    pincode_searched: pincode,
+    kvk: {
+      name: `ICAR - Krishi Vigyan Kendra (${district})`,
+      institution: "Indian Council of Agricultural Research (ICAR)",
+      address: `District Agriculture Extension Center, Highway Road, ${district}`,
+      contact_person: "Senior Scientist & Head",
+      phone: "0281-2784242 / 1800-180-1551",
+      email: `kvk.${district.toLowerCase()}@icar.gov.in`
+    },
+    csc_centers: [
+      {
+        name: `${district} Taluka Jan Seva Kendra / e-Gram`,
+        type: "Jan Seva Kendra / CSC Digital Seva",
+        address: `Taluka Panchayat Campus, Station Road, ${district}`,
+        services: "i-Khedut Application, 7/12 & 8-A RoR, PM-KISAN e-KYC, KCC Registration",
+        phone: "1800-180-1551"
+      },
+      {
+        name: `${district} Main Digital Seva Hub`,
+        type: "Common Service Center (CSC)",
+        address: `Collectorate Office Road, ${district}`,
+        services: "PMFBY Crop Insurance, Aadhaar Linking, DBT Scheme Portal Assistance",
+        phone: "0281-2473800"
+      }
+    ],
+    authorized_dealers: [
+      {
+        name: `${district} Tractor & Agri Mechanization Hub`,
+        type: "Tractor & Machinery Dealer (Mahindra, Swaraj, Tafe)",
+        scheme_covered: "i-Khedut Tractor Sahay & Sub-Mission on Agricultural Mechanization (SMAM)",
+        address: `National Highway Bypass, ${district}`,
+        phone: "+91 98250 12345"
+      },
+      {
+        name: `Saurashtra Solar Irrigation Solutions`,
+        type: "Solar Pump Authorized Agency",
+        scheme_covered: "PM-KUSUM Scheme (Component B & C) & Suryashakti Kisan Yojana",
+        address: `GIDC Phase 2, Industrial Area, ${district}`,
+        phone: "+91 98980 54321"
+      }
+    ],
+    kisan_helpline: "1800-180-1551"
+  };
+}
+

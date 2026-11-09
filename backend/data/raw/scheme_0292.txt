@@ -1,0 +1,6 @@
+Scheme Name: Karnataka Horticultural Fruit Orchard Plantation Subsidy
+Department: Department of Agriculture, Government of Karnataka
+Description: Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Karnataka.
+Benefit: Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.
+Eligibility: Farmers in Karnataka owning cultivable land suitable for perennial fruit tree cultivation.
+Link: https://fruits.karnataka.gov.in/

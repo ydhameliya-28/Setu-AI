@@ -60,3 +60,26 @@ def test_get_scheme_by_id_not_found(client):
     response = client.get("/schemes/999999")
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert "not found" in response.json()["error"].lower()
+
+
+def test_apply_scheme_submission(client):
+    payload = {
+        "scheme_id": 1,
+        "scheme_name": "PM-KISAN Samman Nidhi Yojana",
+        "farmer_name": "Rameshbhai Patel",
+        "phone_number": "9876543210",
+        "state": "Gujarat",
+        "district": "Rajkot",
+        "taluka": "Gondal",
+        "village": "Moti Paneli",
+        "land_size": 1.5,
+        "documents_submitted": ["7/12 extract", "Aadhaar copy"]
+    }
+    response = client.post("/schemes/apply", json=payload)
+    assert response.status_code == status.HTTP_200_OK
+    data = response.json()
+    assert data["success"] is True
+    assert "SETU-2026-APP-" in data["application_id"]
+    assert data["scheme_name"] == payload["scheme_name"]
+    assert data["status"] == "Submitted"
+

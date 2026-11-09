@@ -1,0 +1,20 @@
+{
+  "id": 818,
+  "scheme_name": "Chandigarh Inland Aquaculture & Fish Pond Excavation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Chandigarh",
+  "description": "Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Chandigarh.",
+  "benefit": "40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.",
+  "raw_eligibility_text": "Fish farmers and agricultural landholders in Chandigarh having suitable freshwater holding land.",
+  "application_link": "https://agri.chandigarh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Chandigarh",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Chandigarh and possess valid land or farmer registration record."
+  }
+}

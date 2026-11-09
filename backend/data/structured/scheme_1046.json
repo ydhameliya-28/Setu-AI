@@ -1,0 +1,23 @@
+{
+  "id": 1046,
+  "scheme_name": "National Mission on Edible Oils - Oilseeds (NMEO-Oilseeds 2024–2031)",
+  "department": "Department of Agriculture & Farmers Welfare",
+  "description": "Central flagship mission to enhance domestic oilseed production (Mustard, Groundnut, Soybean, Sunflower, Sesame) to achieve self-reliance (Aatmanirbharta) in edible oils.",
+  "benefit": "100% certified high-yielding hybrid seed kits, mini-kits for mustard, groundnut, soybean and sunflower, and ₹10,000 per hectare cluster demonstration subsidy.",
+  "raw_eligibility_text": "Farmers cultivating or transitioning to oilseed crops in identified major agro-climatic clusters across India.",
+  "application_link": "https://nmeo.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 90,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "General/OBC/SC/ST",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must allocate at least 0.2 hectare for certified oilseed crop cultivation."
+  },
+  "ingested_at": "2026-11-03T10:59:22.191390+00:00",
+  "source": "Cabinet Committee on Economic Affairs (CCEA)",
+  "is_newly_introduced": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": 742,
+  "scheme_name": "Jammu & Kashmir Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Jammu & Kashmir",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of Jammu & Kashmir.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in Jammu & Kashmir owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://agri.jammukashmir.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Jammu & Kashmir",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Jammu & Kashmir and possess valid land or farmer registration record."
+  }
+}

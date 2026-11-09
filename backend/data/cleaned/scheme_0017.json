@@ -1,0 +1,8 @@
+{
+  "scheme_name": "Pradhan Mantri Kisan Maan Dhan Yojana (PM-KMY)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "Voluntary and contributory old-age pension social security scheme specifically curated for small and marginal landholding farmers of India.",
+  "benefit": "Guaranteed minimum monthly pension of Rs 3,000 on reaching the age of 60 years. 50% contribution paid by farmer (Rs 55 to Rs 200/mo) and matching 50% by Central Government.",
+  "raw_eligibility_text": "Small and marginal farmers owning cultivable land up to 2 hectares (5 acres) between the ages of 18 and 40 years.",
+  "application_link": "https://maandhan.in/"
+}

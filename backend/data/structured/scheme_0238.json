@@ -1,0 +1,20 @@
+{
+  "id": 238,
+  "scheme_name": "Himachal Pradesh Milch Cow & Dairy Animal Induction Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Himachal Pradesh",
+  "description": "Livestock development grant supporting farmers in purchasing high-yielding indigenous or crossbred milch cows and buffaloes. Operates across all agricultural zones of Himachal Pradesh.",
+  "benefit": "25% to 50% capital subsidy (up to Rs 35,000–Rs 60,000 per animal unit) to establish 2-animal to 10-animal mini dairy units.",
+  "raw_eligibility_text": "Farmers, agricultural labourers, and rural dairy cooperative society members in Himachal Pradesh.",
+  "application_link": "https://agri.himachalpradesh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Himachal Pradesh",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Himachal Pradesh and possess valid land or farmer registration record."
+  }
+}

@@ -1,0 +1,6 @@
+Scheme Name: Tamil Nadu Agricultural Drone Precision Spraying Grant
+Department: Agriculture and Farmers Welfare Department, Government of Tamil Nadu
+Description: Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Tamil Nadu.
+Benefit: 50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.
+Eligibility: Progressive farmers, FPOs, and certified agricultural graduates residing in Tamil Nadu.
+Link: https://www.tnagrisnet.tn.gov.in/

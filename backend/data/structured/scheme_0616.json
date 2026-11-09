@@ -1,0 +1,20 @@
+{
+  "id": 616,
+  "scheme_name": "Telangana Custom Hiring Center (CHC) Farm Machinery Hub",
+  "department": "Department of Agriculture, Government of Telangana",
+  "description": "Village farm machinery hub program funding the establishment of equipment rental centers for tractors and modern implements. Operates across all agricultural zones of Telangana.",
+  "benefit": "40% capital grant on machinery project packages costing up to Rs 10 Lakh (up to Rs 4 Lakh subsidy) for farmer groups.",
+  "raw_eligibility_text": "Registered farmer producer groups, primary agricultural credit societies, and rural youth in Telangana.",
+  "application_link": "https://rythubandhu.telangana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Telangana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Telangana and possess valid land or farmer registration record."
+  }
+}

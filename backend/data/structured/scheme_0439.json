@@ -1,0 +1,20 @@
+{
+  "id": 439,
+  "scheme_name": "Mizoram Fodder Development & Chaff Cutter Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Mizoram",
+  "description": "Animal nutrition assistance providing subsidized mechanical chaff cutters, silage pits, and certified fodder seed kits. Operates across all agricultural zones of Mizoram.",
+  "benefit": "50% to 75% subsidy (up to Rs 15,000 to Rs 20,000) on power-operated chaff cutters and silage balers.",
+  "raw_eligibility_text": "Livestock owners and dairy farmers in Mizoram rearing 2 or more registered cattle.",
+  "application_link": "https://agri.mizoram.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Mizoram",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Mizoram and possess valid land or farmer registration record."
+  }
+}

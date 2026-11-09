@@ -1,0 +1,20 @@
+{
+  "id": 219,
+  "scheme_name": "Haryana Agricultural Drone Precision Spraying Grant",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Haryana",
+  "description": "Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Haryana.",
+  "benefit": "50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.",
+  "raw_eligibility_text": "Progressive farmers, FPOs, and certified agricultural graduates residing in Haryana.",
+  "application_link": "https://fasal.haryana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Haryana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Haryana and possess valid land or farmer registration record."
+  }
+}

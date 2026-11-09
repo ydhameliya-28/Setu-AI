@@ -1,6 +1,0 @@
-Scheme Name: i-Khedut Tractor Sahay
-Department: Government of Gujarat
-Description: Financial assistance scheme to promote mechanization among farmers by subsidizing the purchase of tractors.
-Benefit: Financial assistance ranging from Rs 45,000 to Rs 60,000 based on tractor horsepower and farmer category.
-Eligibility: Farmers holding agricultural land in Gujarat. Priority to small/marginal farmers.
-Link: https://ikhedut.gujarat.gov.in/

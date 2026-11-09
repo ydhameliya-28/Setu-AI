@@ -1,0 +1,20 @@
+{
+  "id": 15,
+  "scheme_name": "Sub-Mission on Agricultural Mechanization (SMAM - Individual Farmers)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "National farm machinery mission increasing the reach of farm mechanization to small and marginal farmers and regions where power availability is low.",
+  "benefit": "40% to 50% capital subsidy on purchase of tractors, power tillers, rotavators, laser land levelers, multi-crop threshers, and combine harvesters.",
+  "raw_eligibility_text": "All farmers with priority given to small and marginal farmers, SC, ST, and women farmers holding valid land records.",
+  "application_link": "https://agrimachinery.nic.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Applicant must have valid agricultural land records and driving license where required."
+  }
+}

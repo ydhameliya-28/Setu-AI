@@ -1,0 +1,20 @@
+{
+  "id": 862,
+  "scheme_name": "Andaman and Nicobar Islands Soil Health & Micronutrient Distribution Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Andaman and Nicobar Islands",
+  "description": "Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Andaman and Nicobar Islands.",
+  "benefit": "Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.",
+  "raw_eligibility_text": "All landholding farmers in Andaman and Nicobar Islands possessing agricultural land records.",
+  "application_link": "https://agri.andamanandnicobarislands.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Andaman and Nicobar Islands",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Andaman and Nicobar Islands and possess valid land or farmer registration record."
+  }
+}

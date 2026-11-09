@@ -1,0 +1,6 @@
+Scheme Name: Maharashtra Soil Health & Micronutrient Distribution Scheme
+Department: Department of Agriculture, Government of Maharashtra
+Description: Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Maharashtra.
+Benefit: Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.
+Eligibility: All landholding farmers in Maharashtra possessing agricultural land records.
+Link: https://mahadbt.maharashtra.gov.in/

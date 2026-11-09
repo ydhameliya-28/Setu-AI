@@ -1,0 +1,6 @@
+Scheme Name: Pradhan Mantri Matsya Sampada Yojana (PMMSY - Fish Pond Construction)
+Department: Department of Fisheries, Ministry of Fisheries, Animal Husbandry & Dairying
+Description: Pioneering scheme dedicated to aquaculture and fish farmers to expand freshwater fish farming, shrimp farming, biofloc units, and fingerling distribution.
+Benefit: Capital subsidy of 40% for General category and 60% for SC/ST and Women farmers for constructing farm ponds, biofloc systems, recirculating aquaculture (RAS), and feed mills.
+Eligibility: Fishers, fish farmers, fish workers, traditional aquaculture operators, and agricultural farmers with farm ponds or aquaculture land title.
+Link: https://pmmsy.dof.gov.in/

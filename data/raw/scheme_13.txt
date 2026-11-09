@@ -1,6 +1,0 @@
-Scheme Name: Agriculture Infrastructure Fund (AIF)
-Department: Ministry of Agriculture and Farmers Welfare
-Description: A medium-long term debt financing facility for investment in viable projects for post-harvest management Infrastructure and community farming assets.
-Benefit: Interest subvention of 3% per annum up to a limit of Rs. 2 crore. Credit guarantee coverage.
-Eligibility: Primary Agricultural Credit Societies (PACS), Marketing Cooperative Societies, FPOs, SHGs, Farmers, Joint Liability Groups.
-Link: https://agriinfra.dac.gov.in/

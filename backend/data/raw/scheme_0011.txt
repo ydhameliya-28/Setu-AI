@@ -1,0 +1,6 @@
+Scheme Name: PM-KUSUM (Component B - Standalone Solar Agriculture Pumps)
+Department: Ministry of New and Renewable Energy
+Description: Flagship scheme providing energy and water security to farmers through standalone solar agricultural pumps in off-grid farmlands.
+Benefit: 60% total government capital subsidy (30% Central + 30% State), 30% bank loan, leaving only 10% farmer contribution for 3HP to 10HP solar water pumping systems.
+Eligibility: Individual farmers, water user associations, and farmer producer groups having cultivable land and requiring irrigation pumping solutions.
+Link: https://pmkusum.mnre.gov.in/

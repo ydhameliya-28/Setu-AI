@@ -1,0 +1,6 @@
+Scheme Name: Mission for Integrated Development of Horticulture (MIDH - Protected Cultivation)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Comprehensive development mission for horticulture farmers cultivating fruits, vegetables, spices, mushrooms, flowers, medicinal plants, and plantation crops.
+Benefit: 40% to 50% capital subsidy for erecting greenhouse polyhouses, shade net structures, pack houses, cold storage units, and high-density fruit orchards.
+Eligibility: Farmers cultivating fruits, vegetables, flowers, or spices holding certified agricultural land.
+Link: https://midh.gov.in/

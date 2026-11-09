@@ -1,0 +1,20 @@
+{
+  "id": 859,
+  "scheme_name": "Andaman and Nicobar Islands High-Tech Greenhouse Polyhouse & Shade Net Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Andaman and Nicobar Islands",
+  "description": "Protected horticulture cultivation grant supporting climate-controlled farming of high-value off-season vegetables and flowers. Operates across all agricultural zones of Andaman and Nicobar Islands.",
+  "benefit": "50% capital subsidy on tubular structure naturally ventilated polyhouses and anti-hail shade net structures up to 4,000 sq meters.",
+  "raw_eligibility_text": "Commercial and individual farmers in Andaman and Nicobar Islands cultivating horticultural fruits, vegetables, or floriculture.",
+  "application_link": "https://agri.andamanandnicobarislands.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Andaman and Nicobar Islands",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Andaman and Nicobar Islands and possess valid land or farmer registration record."
+  }
+}

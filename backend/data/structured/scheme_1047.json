@@ -1,0 +1,23 @@
+{
+  "id": 1047,
+  "scheme_name": "PM-AASHA Enhanced Pulses & Oilseeds Price Deficiency Scheme",
+  "department": "Ministry of Consumer Affairs, Food & Public Distribution and MoAFW",
+  "description": "Government of India revamped PM-AASHA umbrella scheme ensuring farmers who produce pulses receive 100% price protection against market volatility through direct e-procurement on e-Samridhi portal.",
+  "benefit": "Guaranteed procurement of 100% Tur (Arhar), Urad, and Masur produced by farmers at Minimum Support Price (MSP) with direct DBT payment within 72 hours.",
+  "raw_eligibility_text": "All pulse-producing farmers registered on the e-Samridhi NAFED/NCCF portal before the sowing season.",
+  "application_link": "https://esamiridhi.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 95,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "General/OBC/SC/ST",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Crop pre-registration on e-Samridhi portal required before harvest."
+  },
+  "ingested_at": "2026-11-03T10:59:22.813083+00:00",
+  "source": "PIB MoAFW Press Release",
+  "is_newly_introduced": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": 1045,
+  "scheme_name": "Digital Agriculture Mission (AgriStack & Krishi-DSS)",
+  "department": "Ministry of Agriculture and Farmers Welfare (Government of India)",
+  "description": "Launched with a budget outlay of ₹2,817 Crore by the Union Cabinet to build digital public infrastructure for agriculture including AgriStack, Farmer Registry, and satellite-based Krishi Decision Support System (Krishi-DSS).",
+  "benefit": "Digital Farmer ID, crop survey mapping, direct farm-gate advisory, and instant DBT credit disbursement without bank paperwork.",
+  "raw_eligibility_text": "Open to all verified Indian landholding farmers and registered tenant cultivators across all 28 States and 8 Union Territories.",
+  "application_link": "https://agristack.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": 90,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "General/OBC/SC/ST",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Applicant farmer must possess an active Aadhaar card linked with land records (RoR/7-12/Khasra)."
+  },
+  "ingested_at": "2026-11-03T10:59:21.625285+00:00",
+  "source": "Union Cabinet Approval & PIB Government Release",
+  "is_newly_introduced": true
+}

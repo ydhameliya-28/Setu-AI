@@ -1,0 +1,20 @@
+{
+  "id": 393,
+  "scheme_name": "Manipur Inland Aquaculture & Fish Pond Excavation Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Manipur",
+  "description": "Fisheries development scheme supporting farmers in converting low-lying waterlogged farmlands into productive aquaculture ponds. Operates across all agricultural zones of Manipur.",
+  "benefit": "40% subsidy for General farmers and 60% for SC/ST/Women on fish pond construction, fingerlings, and aerators.",
+  "raw_eligibility_text": "Fish farmers and agricultural landholders in Manipur having suitable freshwater holding land.",
+  "application_link": "https://agri.manipur.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Manipur",
+    "category": "Any",
+    "occupation": "Farmer & Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Manipur and possess valid land or farmer registration record."
+  }
+}

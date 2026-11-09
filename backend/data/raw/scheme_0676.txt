@@ -1,0 +1,6 @@
+Scheme Name: Uttarakhand On-Farm Crop Storage Godown Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Uttarakhand
+Description: Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Uttarakhand.
+Benefit: Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.
+Eligibility: All landholding farmers in Uttarakhand possessing valid agricultural land records.
+Link: https://agri.uttarakhand.gov.in/

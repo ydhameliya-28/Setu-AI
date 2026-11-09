@@ -1,0 +1,8 @@
+{
+  "scheme_name": "Bihar Direct Agricultural Input & Income Support Scheme",
+  "department": "Department of Agriculture, Government of Bihar",
+  "description": "State direct income grant supplementing seasonal input expenditures for procuring certified seeds, fertilizers, and field labor. Operates across all agricultural zones of Bihar.",
+  "benefit": "Direct benefit transfer of Rs 5,000 to Rs 10,000 per acre/year deposited straight into the farmer's bank account.",
+  "raw_eligibility_text": "All landholding farmers and verified tenant cultivators recorded in Bihar digital agricultural registers.",
+  "application_link": "https://dbtagriculture.bihar.gov.in/"
+}

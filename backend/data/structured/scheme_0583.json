@@ -1,0 +1,20 @@
+{
+  "id": 583,
+  "scheme_name": "Tamil Nadu Barbed Wire & Solar Shock Fencing Subsidy (Tarbandi)",
+  "department": "Agriculture and Farmers Welfare Department, Government of Tamil Nadu",
+  "description": "Crop protection grant assisting farmers in erecting perimeter fences around agricultural holdings to prevent wild animal damage. Operates across all agricultural zones of Tamil Nadu.",
+  "benefit": "50% to 60% capital subsidy (up to Rs 40,000 to Rs 48,000 per beneficiary) for 400 meters of certified fencing.",
+  "raw_eligibility_text": "Farmers holding at least 1.0 to 1.5 hectares of cultivable land in Tamil Nadu (individual or group joint applications).",
+  "application_link": "https://www.tnagrisnet.tn.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Tamil Nadu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Tamil Nadu and possess valid land or farmer registration record."
+  }
+}

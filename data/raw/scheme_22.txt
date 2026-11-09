@@ -1,6 +1,0 @@
-Scheme Name: Sardar Patel Krushi Puraskar
-Department: Government of Gujarat
-Description: State level awards recognizing progressive farmers for their outstanding contribution and innovation in agriculture.
-Benefit: Cash prize, citation, and shawl to recognize exceptional agricultural achievements.
-Eligibility: Progressive farmers of Gujarat implementing innovative and successful farming practices.
-Link: https://agri.gujarat.gov.in/

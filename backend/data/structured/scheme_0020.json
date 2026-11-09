@@ -1,0 +1,20 @@
+{
+  "id": 20,
+  "scheme_name": "Kisan Drone Subsidy Scheme (SMAM)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "National technology initiative providing financial grants for the acquisition and custom hiring of agricultural drones for precision spraying of nano-urea, pesticides, and crop monitoring.",
+  "benefit": "Up to 100% subsidy (up to Rs 10 lakh) for ICAR/KVKs, 75% for FPOs, and 50% subsidy (up to Rs 5 lakh) for SC/ST, small, marginal, and women farmers purchasing Kisan Drones.",
+  "raw_eligibility_text": "Individual farmers, Farmer Producer Organizations (FPOs), custom hiring centers, and agricultural graduates holding valid farmland records.",
+  "application_link": "https://agrimachinery.nic.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Drone pilot training certification required before operation."
+  }
+}

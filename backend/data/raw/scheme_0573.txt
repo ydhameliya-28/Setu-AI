@@ -1,0 +1,6 @@
+Scheme Name: Sikkim Small & Marginal Farmer Agricultural Pension Scheme
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Sikkim
+Description: State old-age financial security program ensuring dignified livelihood for aging farmers who have dedicated their lives to agriculture. Operates across all agricultural zones of Sikkim.
+Benefit: Direct monthly pension of Rs 1,500 to Rs 3,000 per month deposited directly into the elder farmer's bank account upon reaching age 60.
+Eligibility: Small and marginal farmers residing in Sikkim holding up to 2 hectares of land aged 60 years and above.
+Link: https://agri.sikkim.gov.in/

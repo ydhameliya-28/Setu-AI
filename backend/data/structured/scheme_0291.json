@@ -1,0 +1,20 @@
+{
+  "id": 291,
+  "scheme_name": "Karnataka Custom Hiring Center (CHC) Farm Machinery Hub",
+  "department": "Department of Agriculture, Government of Karnataka",
+  "description": "Village farm machinery hub program funding the establishment of equipment rental centers for tractors and modern implements. Operates across all agricultural zones of Karnataka.",
+  "benefit": "40% capital grant on machinery project packages costing up to Rs 10 Lakh (up to Rs 4 Lakh subsidy) for farmer groups.",
+  "raw_eligibility_text": "Registered farmer producer groups, primary agricultural credit societies, and rural youth in Karnataka.",
+  "application_link": "https://fruits.karnataka.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Karnataka",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Karnataka and possess valid land or farmer registration record."
+  }
+}

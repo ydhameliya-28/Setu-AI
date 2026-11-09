@@ -1,0 +1,20 @@
+{
+  "id": 717,
+  "scheme_name": "West Bengal Horticultural Fruit Orchard Plantation Subsidy",
+  "department": "Department of Agriculture, Government of West Bengal",
+  "description": "Commercial horticulture expansion assisting farmers in establishing high-density fruit orchards (Mango, Guava, Citrus, Pomegranate). Operates across all agricultural zones of West Bengal.",
+  "benefit": "Assistance of 40% to 50% on planting material, pit digging, drip installation, and maintenance for the first 3 years.",
+  "raw_eligibility_text": "Farmers in West Bengal owning cultivable land suitable for perennial fruit tree cultivation.",
+  "application_link": "https://krishakbandhu.wb.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "West Bengal",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in West Bengal and possess valid land or farmer registration record."
+  }
+}

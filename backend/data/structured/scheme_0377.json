@@ -1,0 +1,20 @@
+{
+  "id": 377,
+  "scheme_name": "Manipur Drip & Micro-Irrigation Assistance Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Manipur",
+  "description": "Water conservation mission providing subsidized precision drip and sprinkler irrigation systems for water-saving agriculture. Operates across all agricultural zones of Manipur.",
+  "benefit": "Subsidy of 70% for General farmers and up to 85%–90% for SC/ST and small/marginal farmers on certified micro-irrigation sets.",
+  "raw_eligibility_text": "Farmers in Manipur owning agricultural land with a functioning tube-well, open well, or community water source.",
+  "application_link": "https://agri.manipur.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Manipur",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Manipur and possess valid land or farmer registration record."
+  }
+}

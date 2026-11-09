@@ -22,6 +22,8 @@ router = APIRouter(tags=["Eligibility"])
         "against structured rules in PostgreSQL and returns all matching schemes with detailed reasons."
     )
 )
+@router.post("/eligibility/check", response_model=EligibilityCheckResponse, include_in_schema=False)
+@router.post("/eligibility", response_model=EligibilityCheckResponse, include_in_schema=False)
 def check_eligibility(
     payload: EligibilityCheckRequest,
     db: Session = Depends(get_db)

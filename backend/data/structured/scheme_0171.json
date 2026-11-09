@@ -1,0 +1,20 @@
+{
+  "id": 171,
+  "scheme_name": "Goa Underground Irrigation Pipeline Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Goa",
+  "description": "Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Goa.",
+  "benefit": "50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.",
+  "raw_eligibility_text": "Farmers in Goa holding operational irrigation borewells, open wells, or canal lift points.",
+  "application_link": "https://agri.goa.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Goa",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Goa and possess valid land or farmer registration record."
+  }
+}

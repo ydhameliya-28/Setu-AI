@@ -1,0 +1,20 @@
+{
+  "id": 724,
+  "scheme_name": "West Bengal Progressive Farmer Excellence Award & Research Grant",
+  "department": "Department of Agriculture, Government of West Bengal",
+  "description": "State recognition program honoring farmers who pioneer water conservation, organic yields, high productivity, and agri-innovations. Operates across all agricultural zones of West Bengal.",
+  "benefit": "Cash awards ranging from Rs 11,000 to Rs 2,51,000 at block, district, and state levels with citation and agricultural tour grant.",
+  "raw_eligibility_text": "Farmers residing in West Bengal with documented achievements in agricultural productivity and innovation.",
+  "application_link": "https://krishakbandhu.wb.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "West Bengal",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in West Bengal and possess valid land or farmer registration record."
+  }
+}

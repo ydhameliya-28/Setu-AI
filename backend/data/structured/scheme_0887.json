@@ -1,0 +1,20 @@
+{
+  "id": 887,
+  "scheme_name": "Dadra and Nagar Haveli and Daman and Diu Soil Health & Micronutrient Distribution Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Dadra and Nagar Haveli and Daman and Diu",
+  "description": "Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Dadra and Nagar Haveli and Daman and Diu.",
+  "benefit": "Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.",
+  "raw_eligibility_text": "All landholding farmers in Dadra and Nagar Haveli and Daman and Diu possessing agricultural land records.",
+  "application_link": "https://agri.dadraandnagarhavelianddamananddiu.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Dadra and Nagar Haveli and Daman and Diu and possess valid land or farmer registration record."
+  }
+}

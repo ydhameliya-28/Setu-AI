@@ -233,3 +233,250 @@ class ErrorDetail(BaseModel):
     detail: str
     status_code: int
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+# ==========================================
+# 6. OCR Document Scanner Schemas
+# ==========================================
+
+class DocScanResponse(BaseModel):
+    success: bool = True
+    document_type: str = Field(
+        "gujarat_7_12",
+        description="'gujarat_7_12', 'aadhaar', or 'other'"
+    )
+    farmer_name: Optional[str] = None
+    land_size_ha: Optional[float] = None
+    land_size_guntha: Optional[float] = None
+    district: Optional[str] = None
+    taluka: Optional[str] = None
+    village: Optional[str] = None
+    survey_number: Optional[str] = None
+    category: Optional[str] = None
+    age: Optional[int] = None
+    gender: Optional[str] = None
+    state: str = "Gujarat"
+    confidence_score: float = 0.95
+    extracted_summary: str = ""
+    raw_ocr_text: Optional[str] = None
+
+
+# ==========================================
+# 7. WhatsApp Webhook Schemas
+# ==========================================
+
+class WhatsAppIncomingMessage(BaseModel):
+    from_number: str
+    message: str
+    sender_name: Optional[str] = None
+
+
+class WhatsAppReplyResponse(BaseModel):
+    to_number: str
+    reply_text: str
+    detected_intent: str = "rag_query"
+    language: str = "English"
+
+
+# ==========================================
+# 8. Center Locator Schemas
+# ==========================================
+
+class LocatorResponse(BaseModel):
+    district: str
+    pincode_searched: Optional[str] = None
+    kvk: Optional[Dict[str, Any]] = None
+    csc_centers: List[Dict[str, Any]] = Field(default_factory=list)
+    authorized_dealers: List[Dict[str, Any]] = Field(default_factory=list)
+    all_districts: List[str] = Field(default_factory=list)
+    kisan_helpline: str = "1800-180-1551"
+
+
+# ==========================================
+# 9. Mandi & Weather Schemas
+# ==========================================
+
+class MandiPricesResponse(BaseModel):
+    apmc_name: str
+    arrival_date: str = "Today"
+    commodities: List[Dict[str, Any]] = Field(default_factory=list)
+    market_status: Optional[str] = "LIVE"
+    last_updated: Optional[str] = ""
+    market_session: Optional[str] = "Live Trading Session"
+    trading_date: Optional[str] = ""
+    benchmark_source: Optional[str] = "AGMARKNET / e-NAM Live APMC Gateway"
+    live_indices: Optional[Dict[str, Any]] = None
+    is_live_feed: Optional[bool] = False
+    data_source: Optional[str] = "AGMARKNET"
+
+
+class WeatherAdvisoryResponse(BaseModel):
+    district: str
+    temp_c: int
+    condition: str
+    humidity_pct: int
+    wind_kmh: int
+    rain_probability_pct: int
+    alert_level: str = "low"
+    pmfby_advisory_en: str
+    pmfby_advisory_gu: str
+    pmfby_advisory_hi: str
+    is_live_sensor: Optional[bool] = False
+    source: Optional[str] = "Open-Meteo Live Satellite/Station"
+    last_updated: Optional[str] = ""
+
+
+# ==========================================
+# 10. Scheme Alert Subscription Schemas
+# ==========================================
+
+class AlertSubscribeRequest(BaseModel):
+    phone_number: str = Field(..., pattern=r"^\+?[0-9]{10,15}$")
+    scheme_name: str
+    alert_type: str = "portal_window"
+    whatsapp_number: Optional[str] = None
+
+
+class AlertSubscribeResponse(BaseModel):
+    success: bool = True
+    phone_number: str
+    scheme_name: str
+    message: str
+    whatsapp_sent: bool = True
+    direct_whatsapp_url: Optional[str] = None
+    greeting_preview: Optional[str] = None
+
+
+class SchemeApplicationRequest(BaseModel):
+    scheme_id: Optional[int] = None
+    scheme_name: str
+    farmer_name: str
+    phone_number: str
+    aadhaar_number: Optional[str] = None
+    state: str = "Gujarat"
+    district: str = "Rajkot"
+    taluka: Optional[str] = None
+    village: Optional[str] = None
+    land_size: Optional[float] = None
+    survey_number: Optional[str] = None
+    bank_account: Optional[str] = None
+    ifsc_code: Optional[str] = None
+    documents_submitted: Optional[List[str]] = None
+
+
+class SchemeApplicationResponse(BaseModel):
+    success: bool = True
+    application_id: str
+    scheme_name: str
+    farmer_name: str
+    submission_date: str
+    status: str = "Submitted"
+    message: str
+    direct_whatsapp_url: Optional[str] = None
+
+
+# ==========================================
+# 11. Authentication Schemas
+# ==========================================
+
+class CaptchaResponse(BaseModel):
+    captcha_id: str = Field(..., description="Signed cryptographic token containing expiration and salted hash")
+    question: str = Field(..., description="Human challenge text (e.g. '12 + 7 = ?')")
+    image_svg: Optional[str] = Field(None, description="Distorted SVG visual challenge for anti-bot detection")
+    expires_in: int = Field(180, description="Token validity in seconds (3 minutes)")
+    message: str = "Solve the security challenge to verify you are a genuine human."
+
+
+class UserRegisterRequest(BaseModel):
+    phone_number: str = Field(
+        ...,
+        pattern=r"^\+?[0-9]{10,15}$",
+        description="Farmer's 10-digit mobile number",
+        examples=["9876543210"]
+    )
+    full_name: str = Field(..., min_length=2, max_length=150, examples=["Rameshbhai Patel"])
+    email: Optional[str] = Field(None, description="Optional farmer email address for OTP and scheme updates")
+    password: Optional[str] = Field(None, min_length=4, max_length=128, description="Farmer PIN or password")
+    state: Optional[str] = Field("Gujarat", examples=["Gujarat"])
+    district: Optional[str] = Field("Rajkot", examples=["Rajkot"])
+    otp_code: Optional[str] = Field(
+        None,
+        min_length=4,
+        max_length=8,
+        description="4-digit verification OTP sent to mobile number to prevent dummy accounts",
+        examples=["1234"]
+    )
+    captcha_id: Optional[str] = Field(None, description="Cryptographic CAPTCHA token")
+    captcha_solution: Optional[str] = Field(None, description="User's answer to the security challenge")
+    bot_trap: Optional[str] = Field(None, description="Hidden honeypot field. Must remain empty.")
+
+
+class UserLoginRequest(BaseModel):
+    phone_number: str = Field(..., pattern=r"^\+?[0-9]{10,15}$", examples=["9876543210"])
+    password: str = Field(..., min_length=4, examples=["1234"])
+    bot_trap: Optional[str] = Field(None, description="Hidden honeypot field. Must remain empty.")
+
+
+class SendOtpRequest(BaseModel):
+    phone_number: str = Field(..., pattern=r"^\+?[0-9]{10,15}$", examples=["9876543210"])
+    email: Optional[str] = Field(None, description="Optional email address to also receive OTP")
+    captcha_id: Optional[str] = Field(None, description="Optional CAPTCHA token to verify human before OTP dispatch")
+    captcha_solution: Optional[str] = Field(None, description="User's answer to the security challenge")
+    bot_trap: Optional[str] = Field(None, description="Hidden honeypot field. Must remain empty.")
+
+
+class VerifyOtpRequest(BaseModel):
+    phone_number: str = Field(..., pattern=r"^\+?[0-9]{10,15}$", examples=["9876543210"])
+    otp_code: str = Field(..., min_length=4, max_length=8, examples=["123456"])
+    full_name: Optional[str] = None
+    state: Optional[str] = "Gujarat"
+    district: Optional[str] = "Rajkot"
+    bot_trap: Optional[str] = Field(None, description="Hidden honeypot field. Must remain empty.")
+    district: Optional[str] = "Rajkot"
+
+
+class GoogleAuthRequest(BaseModel):
+    email: str = Field(..., description="Google Account email", examples=["khedut.patel@gmail.com"])
+    full_name: Optional[str] = Field("Google Farmer", description="User's full name from Google")
+    google_id: Optional[str] = Field(None, description="Google OAuth subject ID")
+    avatar_url: Optional[str] = None
+    state: Optional[str] = "Gujarat"
+    district: Optional[str] = "Rajkot"
+
+
+class EmailLoginRequest(BaseModel):
+    email: str = Field(..., description="Farmer email address", examples=["khedut.patel@gmail.com"])
+    password: Optional[str] = Field(None, description="Password or PIN")
+    otp_code: Optional[str] = Field(None, description="4-digit verification code")
+    full_name: Optional[str] = None
+    state: Optional[str] = "Gujarat"
+    district: Optional[str] = "Rajkot"
+
+
+class SendEmailOtpRequest(BaseModel):
+    email: str = Field(..., description="Farmer email address to receive 4-digit OTP", examples=["khedut.patel@gmail.com"])
+    farmer_name: Optional[str] = "Farmer"
+
+
+class UserInfo(BaseModel):
+    id: int
+    phone_number: str
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    state: Optional[str] = None
+    district: Optional[str] = None
+    role: str = "farmer"
+    is_active: bool = True
+    created_at: Optional[datetime] = None
+
+
+class AuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserInfo
+    message: str = "Authentication successful"
+
+
+class UserMeResponse(BaseModel):
+    user: UserInfo
+    profile: Optional[Dict[str, Any]] = None

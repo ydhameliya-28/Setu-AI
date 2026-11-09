@@ -1,0 +1,6 @@
+Scheme Name: Agricultural Marketing Infrastructure (AMI) / Gramin Bhandaran Yojana
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Capital investment subsidy scheme for creating scientific agricultural storage, rural godowns, and marketing infrastructure to prevent distress sales by farmers.
+Benefit: Back-ended capital investment subsidy of 25% (up to Rs 50 lakh) for general farmers, and 33.33% (up to Rs 83.33 lakh) for SC/ST, women, and hilly state farmers.
+Eligibility: Individual farmers, groups of farmers, registered FPOs, agricultural cooperatives, and rural entrepreneurs.
+Link: https://dmi.gov.in/

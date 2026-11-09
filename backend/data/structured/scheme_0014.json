@@ -1,0 +1,20 @@
+{
+  "id": 14,
+  "scheme_name": "Agriculture Infrastructure Fund (AIF)",
+  "department": "Ministry of Agriculture and Farmers Welfare",
+  "description": "Medium-to-long term debt financing facility for investment in viable projects for post-harvest management infrastructure and community farming assets.",
+  "benefit": "3% annual interest subvention on bank loans up to Rs 2 Crore for a maximum tenure of 7 years, along with Credit Guarantee coverage under CGTMSE.",
+  "raw_eligibility_text": "Farmers, Primary Agricultural Credit Societies (PACS), FPOs, Agri-entrepreneurs, and Self Help Groups.",
+  "application_link": "https://agriinfra.dac.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "All India",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "For viable post-harvest farm gate and community agriculture infrastructure."
+  }
+}

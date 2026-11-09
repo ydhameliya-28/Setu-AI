@@ -56,3 +56,25 @@ def test_ask_empty_question_validation(client):
     response = client.post("/ask", json=payload)
     assert response.status_code == 422
     assert "validation" in response.json()["error"].lower()
+
+
+def test_ask_language_code_normalization(client):
+    # Test 'gu' normalization
+    resp_gu = client.post("/ask", json={
+        "question": "ગુજરાતના ખેડૂતો માટે કઈ સહાય યોજના છે?",
+        "language": "gu"
+    })
+    assert resp_gu.status_code == status.HTTP_200_OK
+    data_gu = resp_gu.json()
+    assert data_gu["language"] == "Gujarati"
+    assert "નમસ્તે ખેડૂત મિત્ર" in data_gu["answer"]
+
+    # Test 'hi' normalization
+    resp_hi = client.post("/ask", json={
+        "question": "किसान क्रेडिट कार्ड कैसे मिलता है?",
+        "language": "hi"
+    })
+    assert resp_hi.status_code == status.HTTP_200_OK
+    data_hi = resp_hi.json()
+    assert data_hi["language"] == "Hindi"
+    assert "नमस्ते किसान भाई" in data_hi["answer"]

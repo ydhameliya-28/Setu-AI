@@ -1,0 +1,20 @@
+{
+  "id": 454,
+  "scheme_name": "Nagaland Solar Agricultural Pump Subsidy Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Nagaland",
+  "description": "State clean energy initiative supporting farmers in deploying standalone or grid-tied solar pump sets for daytime irrigation. Operates across all agricultural zones of Nagaland.",
+  "benefit": "Up to 60%–75% joint state and central capital subsidy on 3HP to 7.5HP AC/DC solar water pumping systems.",
+  "raw_eligibility_text": "Farmers in Nagaland holding agricultural land with certified borewell or open well water source.",
+  "application_link": "https://agri.nagaland.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Nagaland",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Nagaland and possess valid land or farmer registration record."
+  }
+}

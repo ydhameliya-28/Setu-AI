@@ -1,0 +1,6 @@
+Scheme Name: Mizoram Agricultural Drone Precision Spraying Grant
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Mizoram
+Description: Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Mizoram.
+Benefit: 50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.
+Eligibility: Progressive farmers, FPOs, and certified agricultural graduates residing in Mizoram.
+Link: https://agri.mizoram.gov.in/

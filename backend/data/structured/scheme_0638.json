@@ -1,0 +1,20 @@
+{
+  "id": 638,
+  "scheme_name": "Tripura Milch Cow & Dairy Animal Induction Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Tripura",
+  "description": "Livestock development grant supporting farmers in purchasing high-yielding indigenous or crossbred milch cows and buffaloes. Operates across all agricultural zones of Tripura.",
+  "benefit": "25% to 50% capital subsidy (up to Rs 35,000–Rs 60,000 per animal unit) to establish 2-animal to 10-animal mini dairy units.",
+  "raw_eligibility_text": "Farmers, agricultural labourers, and rural dairy cooperative society members in Tripura.",
+  "application_link": "https://agri.tripura.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Tripura",
+    "category": "Any",
+    "occupation": "Cattle Rearer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Tripura and possess valid land or farmer registration record."
+  }
+}

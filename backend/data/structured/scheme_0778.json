@@ -1,0 +1,20 @@
+{
+  "id": 778,
+  "scheme_name": "Delhi Farm Pond & Water Harvesting Tank Scheme",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Delhi",
+  "description": "Drought-proofing initiative assisting farmers in excavating farm ponds with plastic tarpaulin lining to harvest monsoon runoff. Operates across all agricultural zones of Delhi.",
+  "benefit": "Financial assistance of 50% to 80% (up to Rs 50,000 to Rs 1,05,000) directly credited to the beneficiary farmer's DBT account.",
+  "raw_eligibility_text": "Farmers in Delhi holding at least 0.50 hectares of farmland with suitable rainwater catchment topography.",
+  "application_link": "https://agri.delhi.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Delhi",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Delhi and possess valid land or farmer registration record."
+  }
+}

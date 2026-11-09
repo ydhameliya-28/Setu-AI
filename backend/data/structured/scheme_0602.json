@@ -1,0 +1,20 @@
+{
+  "id": 602,
+  "scheme_name": "Telangana Drip & Micro-Irrigation Assistance Scheme",
+  "department": "Department of Agriculture, Government of Telangana",
+  "description": "Water conservation mission providing subsidized precision drip and sprinkler irrigation systems for water-saving agriculture. Operates across all agricultural zones of Telangana.",
+  "benefit": "Subsidy of 70% for General farmers and up to 85%–90% for SC/ST and small/marginal farmers on certified micro-irrigation sets.",
+  "raw_eligibility_text": "Farmers in Telangana owning agricultural land with a functioning tube-well, open well, or community water source.",
+  "application_link": "https://rythubandhu.telangana.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Telangana",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Telangana and possess valid land or farmer registration record."
+  }
+}

@@ -1,0 +1,6 @@
+Scheme Name: Pradhan Mantri Fasal Bima Yojana (PMFBY)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Comprehensive yield-based and weather-based crop insurance scheme protecting farmers against unforeseen crop losses caused by droughts, floods, hailstorms, pests, and unseasonal weather.
+Benefit: Comprehensive financial insurance coverage with ultra-low premium rates: 2% for Kharif crops, 1.5% for Rabi crops, and 5% for annual commercial/horticultural crops. Balance premium paid 100% by government.
+Eligibility: All farmers growing notified crops in notified areas including owner farmers, tenant farmers, and sharecroppers with insurable interest in the cultivated crop.
+Link: https://pmfby.gov.in/

@@ -1,0 +1,20 @@
+{
+  "id": 741,
+  "scheme_name": "Jammu & Kashmir Custom Hiring Center (CHC) Farm Machinery Hub",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Jammu & Kashmir",
+  "description": "Village farm machinery hub program funding the establishment of equipment rental centers for tractors and modern implements. Operates across all agricultural zones of Jammu & Kashmir.",
+  "benefit": "40% capital grant on machinery project packages costing up to Rs 10 Lakh (up to Rs 4 Lakh subsidy) for farmer groups.",
+  "raw_eligibility_text": "Registered farmer producer groups, primary agricultural credit societies, and rural youth in Jammu & Kashmir.",
+  "application_link": "https://agri.jammukashmir.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Jammu & Kashmir",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Jammu & Kashmir and possess valid land or farmer registration record."
+  }
+}

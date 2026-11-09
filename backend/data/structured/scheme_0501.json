@@ -1,0 +1,20 @@
+{
+  "id": 501,
+  "scheme_name": "Punjab On-Farm Crop Storage Godown Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government of Punjab",
+  "description": "Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Punjab.",
+  "benefit": "Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.",
+  "raw_eligibility_text": "All landholding farmers in Punjab possessing valid agricultural land records.",
+  "application_link": "https://agrimachinerypb.com/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Punjab",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Punjab and possess valid land or farmer registration record."
+  }
+}

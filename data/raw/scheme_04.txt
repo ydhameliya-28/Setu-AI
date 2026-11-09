@@ -1,6 +1,0 @@
-Scheme Name: Soil Health Card Scheme
-Department: Department of Agriculture, Cooperation & Farmers Welfare
-Description: Scheme to provide every farmer a Soil Health Card containing the status of his soil with respect to 12 parameters.
-Benefit: Helps farmers understand soil health, gives recommendations on appropriate dosage of nutrients and fertilizers, improving crop yield and saving costs.
-Eligibility: All farmers are eligible. The card is issued after soil testing of their land.
-Link: https://soilhealth.dac.gov.in/

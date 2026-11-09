@@ -1,0 +1,6 @@
+Scheme Name: Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Central sector scheme providing assured income support to all landholding farmer families across India to supplement agricultural input procurement and household needs.
+Benefit: Direct financial transfer of Rs 6,000 per year paid in three equal four-monthly installments of Rs 2,000 directly into Aadhaar-seeded bank accounts.
+Eligibility: All landholding farmer families having cultivable agricultural land title in their names. Exclusions apply to institutional landholders, constitutional post holders, serving/retired government employees, and income tax payees.
+Link: https://pmkisan.gov.in/

@@ -1,0 +1,6 @@
+Scheme Name: Uttar Pradesh Tractor & Farm Mechanization Subsidy
+Department: Department of Agriculture, Government of Uttar Pradesh
+Description: State farm mechanization initiative offering capital subsidies on new agricultural tractors, power tillers, and rotavators. Operates across all agricultural zones of Uttar Pradesh.
+Benefit: Direct capital subsidy of 40% for General category (up to Rs 45,000–Rs 75,000) and 50% for SC/ST, women, and small/marginal farmers (up to Rs 60,000–Rs 1,00,000).
+Eligibility: Farmers owning cultivable land in Uttar Pradesh with valid land revenue title who have not availed tractor subsidy in the last 5 years.
+Link: https://upagriculture.com/

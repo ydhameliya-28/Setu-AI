@@ -1,0 +1,6 @@
+Scheme Name: Gujarat Soil Health & Micronutrient Distribution Scheme
+Department: Department of Agriculture, Government of Gujarat
+Description: Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Gujarat.
+Benefit: Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.
+Eligibility: All landholding farmers in Gujarat possessing agricultural land records.
+Link: https://ikhedut.gujarat.gov.in/

@@ -1,0 +1,6 @@
+Scheme Name: Bihar Soil Health & Micronutrient Distribution Scheme
+Department: Department of Agriculture, Government of Bihar
+Description: Balanced plant nutrition mission supplying soil testing reports, gypsum, bio-fertilizers, and essential micronutrients like Zinc and Boron. Operates across all agricultural zones of Bihar.
+Benefit: Free soil testing and 50% subsidy on soil ameliorants (Gypsum/Lime) and micronutrient fertilizer kits.
+Eligibility: All landholding farmers in Bihar possessing agricultural land records.
+Link: https://dbtagriculture.bihar.gov.in/

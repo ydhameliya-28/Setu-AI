@@ -1,0 +1,6 @@
+Scheme Name: Andhra Pradesh Agricultural Drone Precision Spraying Grant
+Department: Department of Agriculture, Government of Andhra Pradesh
+Description: Technology adoption incentive providing subsidized custom drone spraying services and equipment for spraying bio-fertilizers and pesticides. Operates across all agricultural zones of Andhra Pradesh.
+Benefit: 50% capital subsidy (up to Rs 5 Lakh) on drone purchase or subsidized per-acre drone spraying vouchers.
+Eligibility: Progressive farmers, FPOs, and certified agricultural graduates residing in Andhra Pradesh.
+Link: https://ysrrythubharosa.ap.gov.in/

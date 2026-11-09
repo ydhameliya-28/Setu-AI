@@ -78,12 +78,12 @@ def test_eligibility_state_restriction(client):
     data = response.json()
 
     ineligible_names = [s["scheme_name"] for s in data["ineligible_schemes"]]
-    # i-Khedut Tractor Sahay is Gujarat-only
-    assert any("Tractor Sahay" in name or "Kisan Sahay" in name for name in ineligible_names)
+    # Gujarat tractor mechanization subsidy (or i-Khedut Tractor Sahay) is Gujarat-only
+    assert any(("Tractor" in name and "Gujarat" in name) or "Tractor Sahay" in name or "Kisan Sahay" in name for name in ineligible_names)
 
-    tractor_scheme = next((s for s in data["ineligible_schemes"] if "Tractor Sahay" in s["scheme_name"]), None)
-    if tractor_scheme:
-        assert any("Punjab" in r for r in tractor_scheme["disqualification_reasons"])
+    tractor_scheme = next((s for s in data["ineligible_schemes"] if ("Tractor" in s["scheme_name"] and "Gujarat" in s["scheme_name"]) or "Tractor Sahay" in s["scheme_name"]), None)
+    assert tractor_scheme is not None
+    assert any("Punjab" in r for r in tractor_scheme["disqualification_reasons"])
 
 
 def test_eligibility_cattle_rearer_occupation(client):

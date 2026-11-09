@@ -1,0 +1,6 @@
+Scheme Name: Kisan Credit Card (KCC)
+Department: Department of Financial Services
+Description: Institutional credit delivery mechanism ensuring timely, adequate, and simplified short-term credit for crop cultivation, post-harvest expenses, farm asset maintenance, and dairy/fisheries activities.
+Benefit: Revolving agricultural credit line up to Rs 3,00,000 at a concessional interest rate of 4% per annum (after 2% interest subvention and 3% prompt repayment incentive). Collateral-free limit up to Rs 1,60,000.
+Eligibility: Owner cultivators, tenant farmers, oral lessees, sharecroppers, Self Help Groups (SHGs), and Joint Liability Groups (JLGs) of farmers, dairy farmers, and fishers.
+Link: https://myscheme.gov.in/schemes/kcc

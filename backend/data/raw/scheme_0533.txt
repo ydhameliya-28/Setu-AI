@@ -1,0 +1,6 @@
+Scheme Name: Rajasthan Barbed Wire & Solar Shock Fencing Subsidy (Tarbandi)
+Department: Department of Agriculture, Government of Rajasthan
+Description: Crop protection grant assisting farmers in erecting perimeter fences around agricultural holdings to prevent wild animal damage. Operates across all agricultural zones of Rajasthan.
+Benefit: 50% to 60% capital subsidy (up to Rs 40,000 to Rs 48,000 per beneficiary) for 400 meters of certified fencing.
+Eligibility: Farmers holding at least 1.0 to 1.5 hectares of cultivable land in Rajasthan (individual or group joint applications).
+Link: https://rajkisan.rajasthan.gov.in/

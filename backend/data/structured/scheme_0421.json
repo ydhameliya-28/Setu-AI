@@ -1,0 +1,20 @@
+{
+  "id": 421,
+  "scheme_name": "Meghalaya Underground Irrigation Pipeline Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Meghalaya",
+  "description": "Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Meghalaya.",
+  "benefit": "50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.",
+  "raw_eligibility_text": "Farmers in Meghalaya holding operational irrigation borewells, open wells, or canal lift points.",
+  "application_link": "https://agri.meghalaya.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Meghalaya",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Meghalaya and possess valid land or farmer registration record."
+  }
+}

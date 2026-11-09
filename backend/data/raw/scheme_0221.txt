@@ -1,0 +1,6 @@
+Scheme Name: Haryana Underground Irrigation Pipeline Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government of Haryana
+Description: Water transit loss reduction grant financing the laying of PVC/HDPE underground pipelines from water sources to agricultural fields. Operates across all agricultural zones of Haryana.
+Benefit: 50% capital subsidy (up to Rs 35,000 to Rs 84,000 per beneficiary) on ISI-marked underground pipeline laying.
+Eligibility: Farmers in Haryana holding operational irrigation borewells, open wells, or canal lift points.
+Link: https://fasal.haryana.gov.in/

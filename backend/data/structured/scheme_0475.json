@@ -1,0 +1,20 @@
+{
+  "id": 475,
+  "scheme_name": "Odisha Tractor & Farm Mechanization Subsidy",
+  "department": "Department of Agriculture & Farmers' Empowerment, Government of Odisha",
+  "description": "State farm mechanization initiative offering capital subsidies on new agricultural tractors, power tillers, and rotavators. Operates across all agricultural zones of Odisha.",
+  "benefit": "Direct capital subsidy of 40% for General category (up to Rs 45,000–Rs 75,000) and 50% for SC/ST, women, and small/marginal farmers (up to Rs 60,000–Rs 1,00,000).",
+  "raw_eligibility_text": "Farmers owning cultivable land in Odisha with valid land revenue title who have not availed tractor subsidy in the last 5 years.",
+  "application_link": "https://kalia.odisha.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Odisha",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Odisha and possess valid land or farmer registration record."
+  }
+}

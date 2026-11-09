@@ -1,0 +1,6 @@
+Scheme Name: Rashtriya Krishi Vikas Yojana (RKVY - RAFTAAR)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Holistic agricultural infrastructure and agribusiness development mission empowering states to implement farmer-centric crop and mechanization projects.
+Benefit: Direct grants for setting up agri-startups, custom hiring centers, post-harvest farm equipment, seed processing units, and farmer training centers.
+Eligibility: Farmers, agricultural youth, women farmer groups, and Farmer Producer Organizations (FPOs).
+Link: https://rkvy.nic.in/

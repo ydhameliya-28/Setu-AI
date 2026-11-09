@@ -1,0 +1,383 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { MandiData, WeatherAdvisory } from '../lib/types';
+import { 
+  fetchMandiRates, 
+  fetchWeatherAdvisory, 
+  fetchMandiStates, 
+  fetchMandiDistricts 
+} from '../lib/api';
+import { getText } from '../lib/translations';
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  CloudRain, 
+  Thermometer, 
+  Droplets, 
+  ShieldAlert, 
+  RefreshCw,
+  Building,
+  Calendar,
+  MapPin,
+  Store,
+  Clock,
+  Sparkles
+} from 'lucide-react';
+
+interface MandiViewProps {
+  currentLang: string;
+}
+
+export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
+  // Cascading Selection: 1. State -> 2. City / APMC Yard
+  const [selectedState, setSelectedState] = useState<string>('Gujarat');
+  const [statesList, setStatesList] = useState<string[]>([
+    'Gujarat',
+    'Maharashtra',
+    'Rajasthan',
+    'Madhya Pradesh',
+    'Punjab',
+    'Haryana',
+    'Uttar Pradesh',
+    'Karnataka',
+    'Tamil Nadu',
+    'Andhra Pradesh',
+    'Telangana',
+    'West Bengal',
+    'Bihar',
+    'Odisha',
+    'Kerala'
+  ]);
+  
+  const [selectedCity, setSelectedCity] = useState<string>('Rajkot');
+  const [citiesList, setCitiesList] = useState<string[]>([
+    'Rajkot', 'Gondal', 'Ahmedabad', 'Surat', 'Vadodara', 'Amreli', 'Bhavnagar',
+    'Jamnagar', 'Junagadh', 'Mehsana', 'Unjha', 'Dahod', 'Anand', 'Patan'
+  ]);
+
+  const [mandiData, setMandiData] = useState<MandiData | null>(null);
+  const [weather, setWeather] = useState<WeatherAdvisory | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingCities, setIsLoadingCities] = useState<boolean>(false);
+
+  // 1. Load states on component mount
+  useEffect(() => {
+    fetchMandiStates().then((res) => {
+      if (res && res.length > 0) {
+        setStatesList(res);
+      }
+    });
+  }, []);
+
+  // 2. When selectedState changes, fetch cities for that State
+  useEffect(() => {
+    let isCancelled = false;
+    setIsLoadingCities(true);
+
+    fetchMandiDistricts(selectedState).then((districts) => {
+      if (isCancelled) return;
+      setIsLoadingCities(false);
+
+      if (districts && districts.length > 0) {
+        setCitiesList(districts);
+        // If current city is not in the new district list, pick the first one
+        const matchesCurrent = districts.some(
+          d => d.toLowerCase() === selectedCity.toLowerCase() ||
+               d.toLowerCase().startsWith(selectedCity.toLowerCase())
+        );
+
+        const nextCity = matchesCurrent ? selectedCity : districts[0];
+        setSelectedCity(nextCity);
+        loadMandiAndWeather(nextCity);
+      }
+    }).catch(() => {
+      if (!isCancelled) setIsLoadingCities(false);
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedState]);
+
+  // 3. Load Mandi rates & PMFBY Weather for the active city
+  const loadMandiAndWeather = async (targetCity: string) => {
+    setIsLoading(true);
+    try {
+      const [mandiRes, weatherRes] = await Promise.all([
+        fetchMandiRates(targetCity),
+        fetchWeatherAdvisory(targetCity)
+      ]);
+      setMandiData(mandiRes);
+      setWeather(weatherRes);
+    } catch (err) {
+      console.error("Error loading mandi/weather data:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCityChange = (newCity: string) => {
+    setSelectedCity(newCity);
+    loadMandiAndWeather(newCity);
+  };
+
+  const handleRefresh = () => {
+    loadMandiAndWeather(selectedCity);
+  };
+
+  // Helper to format clean city display without parentheses
+  const formatCityLabel = (cityName: string): string => {
+    // If string is "Pune (Maharashtra)", return "Pune APMC Yard"
+    const cleaned = cityName.replace(/\s*\([^)]*\)/g, '').trim();
+    return `${cleaned} APMC Yard`;
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header Card with State & City Selectors */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          {/* Title & Description */}
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                <Store className="w-5 h-5" />
+              </span>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                {getText('mandi_title', currentLang)}
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
+              Live APMC mandi auction rates connected directly with proactive PMFBY weather risk advisories across India.
+            </p>
+          </div>
+
+          {/* Cascading State & City Dropdowns */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {/* Step 1: Select State */}
+            <div className="relative min-w-[170px]">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+                1. Select State
+              </label>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3 top-3 pointer-events-none" />
+                <select
+                  value={selectedState}
+                  onChange={(e) => setSelectedState(e.target.value)}
+                  className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+                >
+                  {statesList.map((st) => (
+                    <option 
+                      key={st} 
+                      value={st}
+                      className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1"
+                    >
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Step 2: Select City / APMC Yard */}
+            <div className="relative min-w-[210px]">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 flex items-center justify-between">
+                <span>2. Select City / APMC</span>
+                {isLoadingCities && (
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 animate-pulse lowercase font-normal">
+                    loading...
+                  </span>
+                )}
+              </label>
+              <div className="relative">
+                <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3 top-3 pointer-events-none" />
+                <select
+                  value={selectedCity}
+                  onChange={(e) => handleCityChange(e.target.value)}
+                  disabled={isLoadingCities}
+                  className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer disabled:opacity-60"
+                >
+                  {citiesList.map((c) => (
+                    <option 
+                      key={c} 
+                      value={c}
+                      className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1"
+                    >
+                      {formatCityLabel(c)}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-500 dark:text-slate-400">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" fillRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Refresh Button */}
+            <div className="self-end pt-1 sm:pt-0">
+              <button
+                onClick={handleRefresh}
+                disabled={isLoading}
+                className="w-full sm:w-auto p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-xl border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-1.5"
+                title="Refresh Live Commodity Rates"
+              >
+                <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                <span className="sm:hidden text-xs font-semibold">Refresh Rates</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Active Yard Indicator Breadcrumb */}
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+          <div className="flex items-center space-x-2">
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+              📍 {selectedState}
+            </span>
+            <span className="text-slate-400">›</span>
+            <span className="font-bold text-slate-900 dark:text-white">
+              {mandiData?.apmc_name || formatCityLabel(selectedCity)}
+            </span>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <span className="flex items-center space-x-1 text-[11px]">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span>{mandiData?.date ? `Updated: ${mandiData.date}` : 'Today\'s Benchmark'}</span>
+            </span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+              e-NAM / AGMARKNET Connected
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Weather Risk Advisory Card */}
+      {weather && (
+        <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md overflow-hidden relative">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+            <div>
+              <div className="flex items-center space-x-2 text-xs font-bold text-blue-200 uppercase tracking-wider mb-2">
+                <ShieldAlert className="w-4 h-4 text-amber-400" />
+                <span>{getText('weather_title', currentLang)}</span>
+                <span>•</span>
+                <span>{weather.district} ({selectedState})</span>
+              </div>
+              <h3 className="text-xl font-bold mb-2">
+                {weather.condition} Conditions ({weather.temp_c}°C)
+              </h3>
+              <p className="text-sm text-blue-100 max-w-2xl leading-relaxed">
+                {currentLang === 'Gujarati'
+                  ? weather.pmfby_advisory_gu
+                  : currentLang === 'Hindi'
+                  ? weather.pmfby_advisory_hi
+                  : weather.pmfby_advisory_en}
+              </p>
+            </div>
+
+            {/* Weather Metrics Grid */}
+            <div className="grid grid-cols-3 gap-3 shrink-0">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
+                <Thermometer className="w-4 h-4 text-amber-300 mx-auto mb-1" />
+                <span className="block text-base font-bold">{weather.temp_c}°C</span>
+                <span className="text-[10px] text-white/70">Temp</span>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
+                <Droplets className="w-4 h-4 text-blue-300 mx-auto mb-1" />
+                <span className="block text-base font-bold">{weather.humidity_pct}%</span>
+                <span className="text-[10px] text-white/70">Humidity</span>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
+                <CloudRain className="w-4 h-4 text-teal-300 mx-auto mb-1" />
+                <span className="block text-base font-bold">{weather.rain_probability_pct}%</span>
+                <span className="text-[10px] text-white/70">Rain Prob</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Commodity Rates Table */}
+      {mandiData && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+              <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>{mandiData.apmc_name}</span>
+            </h3>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              Showing {mandiData.commodities?.length || 0} major agricultural commodities
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50/40 dark:bg-slate-800/30">
+                  <th className="py-3.5 px-4 sm:px-6">Commodity / Crop</th>
+                  <th className="py-3.5 px-4">Rate (20 Kg / મણ)</th>
+                  <th className="py-3.5 px-4">Quintal Rate</th>
+                  <th className="py-3.5 px-4">Market Trend</th>
+                  <th className="py-3.5 px-4 sm:px-6 text-right">Arrivals</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                {mandiData.commodities.map((item, idx) => {
+                  const isUp = item.trend === 'up';
+                  const cropName = currentLang === 'Gujarati' ? item.crop_gu : currentLang === 'Hindi' ? item.crop_hi : item.crop_en;
+
+                  return (
+                    <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                      <td className="py-4 px-4 sm:px-6 font-bold text-slate-900 dark:text-white">
+                        {cropName}
+                        <span className="block text-xs font-normal text-slate-400 dark:text-slate-500">
+                          {item.crop_en}
+                        </span>
+                      </td>
+
+                      <td className="py-4 px-4 font-bold text-emerald-900 dark:text-emerald-300">
+                        ₹{item.modal_price_20kg}
+                        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+                          Range: ₹{item.min_price_20kg} - ₹{item.max_price_20kg}
+                        </span>
+                      </td>
+
+                      <td className="py-4 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                        ₹{item.price_per_quintal.toLocaleString('en-IN')}
+                      </td>
+
+                      <td className="py-4 px-4">
+                        <span
+                          className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-bold ${
+                            isUp
+                              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
+                              : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                          }`}
+                        >
+                          {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                          <span>{item.change}</span>
+                        </span>
+                      </td>
+
+                      <td className="py-4 px-4 sm:px-6 text-right font-medium text-slate-600 dark:text-slate-400">
+                        {item.arrivals_quintal.toLocaleString('en-IN')} Qtl
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

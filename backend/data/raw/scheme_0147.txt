@@ -1,0 +1,6 @@
+Scheme Name: Chhattisgarh Crop Residue Management (CRM) & Zero Stubble Burning Subsidy
+Department: Department of Agriculture & Farmers Welfare, Government / Administration of Chhattisgarh
+Description: Environmental crop protection scheme providing subsidies on straw choppers, happy seeders, mulchers, and balers. Operates across all agricultural zones of Chhattisgarh.
+Benefit: 50% individual subsidy and 80% community subsidy on specialized in-situ crop residue management machinery.
+Eligibility: Farmers in Chhattisgarh cultivating paddy and wheat committing to zero crop residue burning.
+Link: https://agri.chhattisgarh.gov.in/

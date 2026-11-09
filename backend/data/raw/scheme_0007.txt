@@ -1,0 +1,6 @@
+Scheme Name: National Agriculture Market (e-NAM)
+Department: Ministry of Agriculture and Farmers Welfare
+Description: Pan-India electronic trading portal networking regulated APMC mandis to create a unified national digital marketplace for agricultural commodities.
+Benefit: Transparent digital price discovery, online bidding, assaying quality certification, and direct online bank payments without middleman commission deductions.
+Eligibility: All agricultural commodity producers, farmers, traders, and farmer producer organizations (FPOs) registered in regulated APMC mandis.
+Link: https://enam.gov.in/

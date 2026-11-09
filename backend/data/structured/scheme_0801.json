@@ -1,0 +1,20 @@
+{
+  "id": 801,
+  "scheme_name": "Chandigarh On-Farm Crop Storage Godown Subsidy",
+  "department": "Department of Agriculture & Farmers Welfare, Government / Administration of Chandigarh",
+  "description": "Assistance for constructing scientific farm storage structures to prevent post-harvest losses and prevent distress selling. Operates across all agricultural zones of Chandigarh.",
+  "benefit": "Direct capital grant of Rs 30,000 to Rs 75,000 deposited into the farmer's bank account upon completion of the certified storage structure.",
+  "raw_eligibility_text": "All landholding farmers in Chandigarh possessing valid agricultural land records.",
+  "application_link": "https://agri.chandigarh.gov.in/",
+  "eligibility_rules": {
+    "age_min": 18,
+    "age_max": null,
+    "land_size_max": null,
+    "income_max": null,
+    "state": "Chandigarh",
+    "category": "Any",
+    "occupation": "Farmer",
+    "gender": "Any",
+    "other_conditions": "Must reside in Chandigarh and possess valid land or farmer registration record."
+  }
+}
