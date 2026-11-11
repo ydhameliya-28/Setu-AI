@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { UserProfile, UserInfo } from '../lib/types';
 import { INDIAN_STATES, GUJARAT_DISTRICTS } from '../lib/fallbackData';
 import { getText } from '../lib/translations';
-import { Sparkles, Calculator, UserCheck, ShieldCheck } from 'lucide-react';
+import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink } from 'lucide-react';
 
 interface ProfileFormProps {
   currentLang: string;
@@ -148,6 +148,27 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Gujarat i-Khedut Connected Banner */}
+        {state === 'Gujarat' && (
+          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center space-x-2 text-emerald-900 dark:text-emerald-200">
+              <span className="text-base">🚜</span>
+              <span>
+                <strong>ગુજરાત i-Khedut પોર્ટલ જોડાણ સક્રિય:</strong> તમારા 7/12 અને 8-અ મુજબ ટ્રેક્ટર, વાડ, પાઇપલાઇન અને ગાય સહાય યોજનાઓ આપમેળે ચકાસાશે.
+              </span>
+            </div>
+            <a
+              href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
+            >
+              <span>i-Khedut પોર્ટલ</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* State Selection */}
           <div>

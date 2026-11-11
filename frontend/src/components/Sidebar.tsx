@@ -18,7 +18,8 @@ import {
   User, 
   ShieldCheck,
   X,
-  FileCheck
+  FileCheck,
+  ExternalLink
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
@@ -266,6 +267,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             );
           })}
+
+          {/* Dedicated Gujarat i-Khedut Portal Shortcut */}
+          <div className="pt-2">
+            <a
+              href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={isCollapsed ? "i-Khedut Portal (ગુજરાત)" : undefined}
+              className={`w-full flex items-center rounded-xl px-3 py-2 text-xs font-bold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/60 ${
+                isCollapsed ? 'justify-center' : 'justify-between'
+              }`}
+            >
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <span className="text-base shrink-0">🚜</span>
+                {!isCollapsed && (
+                  <span className="truncate">i-Khedut Portal (ગુજરાત)</span>
+                )}
+              </div>
+              {!isCollapsed && (
+                <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              )}
+            </a>
+          </div>
         </div>
 
         {/* Bottom Utility Controls */}

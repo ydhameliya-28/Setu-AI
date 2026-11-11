@@ -163,6 +163,121 @@ export const FALLBACK_SCHEMES: SchemeInfo[] = [
     ],
     days_left: 365,
     deadline_status: "year_round"
+  },
+  {
+    scheme_id: 6,
+    scheme_name: "i-Khedut Micro Irrigation Scheme (Drip & Sprinkler - GGRC)",
+    department: "Gujarat Green Revolution Company (GGRC) & Govt of Gujarat",
+    state: "Gujarat",
+    benefit: "70% to 80% direct financial assistance for Drip and Sprinkler irrigation system installation on fields.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Saves up to 50% water while maximizing crop yields through subsidized micro-irrigation systems.",
+    is_eligible: true,
+    reasons: [
+      "Applicant is a farmer in Gujarat possessing cultivable land.",
+      "Eligible for water-saving drip or sprinkler infrastructure.",
+      "Applicable for horticulture and commercial cash crops (Cotton, Groundnut, Cumin)."
+    ],
+    documents_needed: [
+      "Gujarat 7/12 & 8-A computerized land record printout",
+      "Aadhaar Card copy",
+      "Bank passbook / cancelled cheque",
+      "Source of water (Well / Borewell / Canal) certificate"
+    ],
+    days_left: 30,
+    deadline_status: "active"
+  },
+  {
+    scheme_id: 7,
+    scheme_name: "i-Khedut Wire Fencing Assistance Scheme (કાંટાળી તારની વાડ યોજના)",
+    department: "Department of Agriculture & Farmers Welfare, Gujarat",
+    state: "Gujarat",
+    benefit: "Subsidy of ₹200 per meter or up to ₹2,00,000 per farmer cluster for protective barbed wire fencing.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Protects standing agricultural crops from wild animals like blue bulls (Nilgai) and wild boars.",
+    is_eligible: true,
+    reasons: [
+      "Agricultural land located in Gujarat.",
+      "Cluster of neighboring farmers or individual farmer with required minimum land area.",
+      "Protection from wildlife damage prioritized."
+    ],
+    documents_needed: [
+      "7/12 & 8-A land record extract",
+      "Aadhaar card copies of participating farmers",
+      "Bank account details",
+      "Joint consent deed for group cluster fencing"
+    ],
+    days_left: 25,
+    deadline_status: "closing_soon"
+  },
+  {
+    scheme_id: 8,
+    scheme_name: "i-Khedut Desi Cow Based Natural Farming Assistance (દેશી ગાય નિભાવ ખર્ચ સહાય)",
+    department: "Directorate of Agriculture & GAU SEVA Ayog, Gujarat",
+    state: "Gujarat",
+    benefit: "₹900 per month (₹10,800 annually) direct DBT assistance per farmer for maintenance of one indigenous cow.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Encourages cow-based chemical-free natural farming (ZBNF / Jivamrut) across Gujarat.",
+    is_eligible: true,
+    reasons: [
+      "Possesses indigenous Desi Cow with identification tag.",
+      "Engaged in cow-dung based natural farming practices.",
+      "Applicant has agricultural land in Gujarat."
+    ],
+    documents_needed: [
+      "7/12 & 8-A land records",
+      "Aadhaar Card copy",
+      "Aadhaar-seeded Bank Passbook",
+      "Cow ear tag number photo & Veterinary certificate"
+    ],
+    days_left: 45,
+    deadline_status: "active"
+  },
+  {
+    scheme_id: 9,
+    scheme_name: "i-Khedut Agricultural Water Pipeline Subsidy (પાણીની પાઇપલાઇન સહાય)",
+    department: "Department of Agriculture, Govt of Gujarat",
+    state: "Gujarat",
+    benefit: "Up to ₹15,000 or 50% subsidy on purchase of PVC / HDPE underground water supply pipelines.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Prevents water seepage losses and carries water safely from well/borewell to distant fields.",
+    is_eligible: true,
+    reasons: [
+      "Cultivable agricultural landholding in Gujarat.",
+      "Active water source available on survey number.",
+      "Not availed pipeline subsidy in preceding 5 years."
+    ],
+    documents_needed: [
+      "7/12 & 8-A land records",
+      "Aadhaar Card",
+      "Quotation / Bill from authorized GST registered pipeline vendor",
+      "Bank passbook photocopy"
+    ],
+    days_left: 20,
+    deadline_status: "active"
+  },
+  {
+    scheme_id: 10,
+    scheme_name: "i-Khedut Farm Implements & Rotavator Subsidy (રોટાવેટર સહાય)",
+    department: "Department of Agriculture, Govt of Gujarat",
+    state: "Gujarat",
+    benefit: "Up to ₹40,000 to ₹50,000 subsidy on purchase of rotavators, power tillers, and threshers.",
+    application_link: "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx",
+    brief: "Assists farmers in procuring high-efficiency farm machinery for seedbed preparation and residue management.",
+    is_eligible: true,
+    reasons: [
+      "Applicant is an agricultural landholder in Gujarat.",
+      "Owns or has access to tractor for rotavator operation.",
+      "Priority given to Small/Marginal, SC/ST, and Women farmers."
+    ],
+    documents_needed: [
+      "7/12 & 8-A land record printout",
+      "Aadhaar Card copy",
+      "Tractor RC book (if applicable)",
+      "Bank Account details"
+    ],
+    days_left: 15,
+    deadline_status: "closing_soon"
   }
 ];
 

@@ -172,6 +172,19 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>Popular:</span>
           </span>
+          <button
+            onClick={() => {
+              setSelectedState('Gujarat');
+              setSearchTerm('');
+            }}
+            className={`text-xs px-3 py-1 rounded-full border transition font-bold ${
+              selectedState === 'Gujarat' && !searchTerm
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                : 'bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+            }`}
+          >
+            🚜 i-Khedut Gujarat
+          </button>
           {['Tractor', 'Solar', 'Kisan Credit', 'Insurance', 'Fertilizer', 'Dairy', 'Subsidy', 'Pumpset'].map(tag => (
             <button
               key={tag}
@@ -199,6 +212,35 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
         </div>
       </div>
 
+      {/* Gujarat i-Khedut Highlight Banner */}
+      {(selectedState === 'Gujarat' || searchTerm.toLowerCase().includes('khedut') || searchTerm.toLowerCase().includes('gujarat')) && (
+        <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white rounded-2xl p-5 border-2 border-emerald-500/50 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center space-x-2">
+              <span className="px-2.5 py-0.5 bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 rounded-full text-xs font-bold">
+                🚜 i-Khedut Portal Gujarat
+              </span>
+              <span className="text-xs text-emerald-300">ikhedut.gujarat.gov.in</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-white">
+              ગુજરાત રાજ્યની તમામ સરકારી કૃષિ સબસિડી યોજનાઓ
+            </h3>
+            <p className="text-xs text-emerald-100/90 max-w-xl">
+              ટ્રેક્ટર સહાય, કાંટાળી તારની વાડ, ડ્રીપ ઇરીગેશન (GGRC), દેશી ગાય નિભાવ અને પાણીની પાઇપલાઇન સહાય માટે સત્તાવાર પોર્ટલ.
+            </p>
+          </div>
+          <a
+            href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-2 shrink-0 self-start sm:self-auto"
+          >
+            <span>i-Khedut પોર્ટલ ખોલો 🚜</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
+
       {/* Schemes Grid */}
       {filteredSchemes.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
@@ -219,55 +261,70 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredSchemes.map((scheme) => (
-            <div
-              key={scheme.scheme_id}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
-                    📍 {scheme.state}
-                  </span>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[200px]">
-                    {scheme.department || 'Govt Department'}
-                  </span>
+          {filteredSchemes.map((scheme) => {
+            const isIkhedutScheme = scheme.state === 'Gujarat' || 
+              scheme.scheme_name.toLowerCase().includes('ikhedut') || 
+              scheme.scheme_name.toLowerCase().includes('i-khedut') ||
+              scheme.application_link?.toLowerCase().includes('ikhedut');
+            const directLink = getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state);
+
+            return (
+              <div
+                key={scheme.scheme_id}
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between text-xs gap-1.5 mb-2">
+                    <div className="flex items-center space-x-1.5">
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+                        📍 {scheme.state}
+                      </span>
+                      {isIkhedutScheme && (
+                        <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700">
+                          🚜 i-Khedut Portal
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">
+                      {scheme.department || 'Govt Department'}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 leading-snug">
+                    {scheme.scheme_name}
+                  </h3>
+
+                  {scheme.benefit && (
+                    <p className="text-xs text-emerald-950 dark:text-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-3 rounded-xl font-medium mb-3">
+                      <strong className="text-emerald-700 dark:text-emerald-400">Benefit:</strong> {scheme.benefit}
+                    </p>
+                  )}
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 leading-snug">
-                  {scheme.scheme_name}
-                </h3>
-
-                {scheme.benefit && (
-                  <p className="text-xs text-emerald-950 dark:text-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-3 rounded-xl font-medium mb-3">
-                    <strong className="text-emerald-700 dark:text-emerald-400">Benefit:</strong> {scheme.benefit}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-2">
-                <button
-                  onClick={() => setSelectedScheme(scheme)}
-                  className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>View Details & Guidelines</span>
-                </button>
-
-                {scheme.application_link && (
-                  <a
-                    href={scheme.application_link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-xs transition"
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-2">
+                  <button
+                    onClick={() => setSelectedScheme(scheme)}
+                    className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
                   >
-                    <span>Apply</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>View Details & Guidelines</span>
+                  </button>
+
+                  {directLink && (
+                    <a
+                      href={directLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-xs transition"
+                    >
+                      <span>{isIkhedutScheme ? 'Apply on i-Khedut 🚜' : 'Apply'}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

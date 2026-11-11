@@ -52,6 +52,20 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
 
   const documentsList: DocumentItem[] = [
     {
+      id: 'ikhedut',
+      title: 'i-Khedut Gujarat Portal (ખેડૂત સબસિડી પોર્ટલ)',
+      titleGu: 'આઈ-ખેડૂત પોર્ટલ (સત્તાવાર ઓનલાઇન અરજી ફોર્મ)',
+      titleHi: 'आई-खेड़ूत पोर्टल (गुजरात सरकारी कृषि सब्सिडी)',
+      purpose: 'Single window online application portal for all Gujarat agriculture, horticulture, dairy, and farm equipment subsidies.',
+      purposeGu: 'ગુજરાતના ખેડૂતો માટે ટ્રેક્ટર, વાડ, ડ્રીપ, ગાય સહાય અને પાઇપલાઇન સબસિડી માટે અરજી કરવાનું સત્તાવાર પોર્ટલ.',
+      howToGet: 'Apply online directly with 7/12 & Aadhaar or visit Gram Panchayat VCE (Computer Operator).',
+      howToGetGu: '7/12 અને આધાર કાર્ડ સાથે ઓનલાઇન અરજી કરો અથવા તમારા ગામના VCE (ગ્રામ પંચાયત કોમ્પ્યુટર ઓપરેટર) પાસે કરાવો.',
+      portalName: 'i-Khedut Gujarat Government Portal',
+      portalUrl: 'https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx',
+      mandatoryFor: 'All Gujarat State Farmer Subsidies (Tractor, Wire Fencing, Drip, Cow Sahay)',
+      tag: 'Gujarat Official / ગુજરાત'
+    },
+    {
       id: 'aadhaar',
       title: 'Aadhaar Card (UIDAI)',
       titleGu: 'આધાર કાર્ડ (મોબાઈલ નંબર લિંક થયેલું)',

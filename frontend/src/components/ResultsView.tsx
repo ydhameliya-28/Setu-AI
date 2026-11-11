@@ -77,6 +77,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   };
 
   const displayedSchemes = getFilteredSchemes();
+  const isGujaratRelevant = userProfile?.state === 'Gujarat' || activeFilter === 'gujarat' || displayedSchemes.some(s => s.state === 'Gujarat');
 
   // Voice narration helper using browser Web Speech API
   const speakText = (text: string) => {
@@ -263,11 +264,66 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         </div>
       </div>
 
+      {/* Gujarat i-Khedut Portal Dedicated Hub Card */}
+      {isGujaratRelevant && (
+        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 relative overflow-hidden">
+          <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5">
+                  <span>🚜</span>
+                  <span>ગુજરાત રાજ્ય પોર્ટલ એકીકરણ</span>
+                </span>
+                <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-md text-[11px] font-semibold">
+                  ikhedut.gujarat.gov.in
+                </span>
+              </div>
+              
+              <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center space-x-2">
+                <span>i-Khedut Portal Gujarat (આઈ-ખેડૂત સબસિડી પોર્ટલ)</span>
+              </h3>
+              
+              <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
+                ગુજરાત સરકાર દ્વારા ખેતી, બાગાયત, પશુપાલન અને ખેત ઓજારો (ટ્રેક્ટર સહાય, કાંટાળી તારની વાડ, ડ્રીપ-સ્પ્રિંકલર, દેશી ગાય નિભાવ, પાણીની પાઇપલાઇન) માટેની તમામ સબસિડી સહાય મેળવવા માટેનું સત્તાવાર પોર્ટલ.
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-emerald-200">
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ 7/12 & 8-અ કોમ્પ્યુટરાઈઝ્ડ નકલ</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ આધાર કાર્ડ</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ બેંક પાસબુક</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ ગ્રામ પંચાયત VCE / CSC કેન્દ્ર</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+              <a
+                href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-center"
+              >
+                <span>i-Khedut પોર્ટલ પર અરજી કરો 🚜</span>
+                <ExternalLink className="w-4 h-4 text-slate-950" />
+              </a>
+              <span className="text-[11px] text-emerald-300 text-center font-medium">
+                અધિકૃત સરકારી અરજી લિંક
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Scheme Cards Grid */}
       <div className="space-y-4">
         {displayedSchemes.map((scheme) => {
           const isEligible = scheme.is_eligible !== false && activeFilter !== 'ineligible';
           const isExpanded = expandedSchemeId === scheme.scheme_id;
+          const isIkhedutScheme = scheme.state === 'Gujarat' || 
+            scheme.scheme_name.toLowerCase().includes('ikhedut') || 
+            scheme.scheme_name.toLowerCase().includes('i-khedut') ||
+            scheme.application_link?.toLowerCase().includes('ikhedut');
 
           return (
             <div
@@ -284,6 +340,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     <span>{scheme.department || 'Department of Agriculture'}</span>
                     <span>•</span>
                     <span className="font-semibold text-agri-800 dark:text-emerald-400">{scheme.state}</span>
+                    {isIkhedutScheme && (
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[10px] font-bold">
+                        🚜 i-Khedut Verified
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center space-x-2">
@@ -375,7 +436,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       title={`Apply on Official Government Portal for ${scheme.scheme_name}`}
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>{getText('btn_apply', currentLang)}</span>
+                      <span>
+                        {isIkhedutScheme 
+                          ? (currentLang === 'Gujarati' ? 'i-Khedut પર અરજી કરો 🚜' : 'Apply on i-Khedut 🚜')
+                          : getText('btn_apply', currentLang)}
+                      </span>
                     </a>
 
                     {/* 1-Click PDF Kit Download */}

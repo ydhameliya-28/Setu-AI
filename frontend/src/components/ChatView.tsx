@@ -151,19 +151,22 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
   // Suggested Prompts
   const suggestedQueries = currentLang === 'Gujarati'
     ? [
-        "મને ટ્રેક્ટર સબસિડી યોજના વિશે જણાવો",
+        "i-Khedut પોર્ટલ પર ટ્રેક્ટર સહાય માટે અરજી કેવી રીતે કરવી?",
+        "ગુજરાત કાંટાળી તારની વાડ અને દેશી ગાય સહાય યોજના",
         "પીએમ કિસાન યોજના હેઠળ કેટલા રૂપિયા મળે છે?",
         "સોલાર પંપ યોજના (PM-KUSUM) માટે કોણ પાત્ર છે?",
         "કિસાન ક્રેડિટ કાર્ડ (KCC) ના વ્યાજ દર કેટલા છે?"
       ]
     : currentLang === 'Hindi'
     ? [
+        "गुजरात i-Khedut पोर्टल पर ट्रैक्टर सब्सिडी आवेदन कैसे करें?",
         "ट्रैक्टर सब्सिडी योजना के लिए क्या पात्रता है?",
         "प्रधानमंत्री किसान सम्मान निधि में कितने पैसे मिलते हैं?",
         "सोलर पंप योजना (PM-KUSUM) की जानकारी दीजिए",
         "किसान क्रेडिट कार्ड (KCC) कैसे बनवाएं?"
       ]
     : [
+        "How to apply for tractor and wire fencing subsidy on i-Khedut Gujarat?",
         "How much subsidy is provided for tractor purchase?",
         "How much financial support is given under PM-KISAN?",
         "Who is eligible for PM-KUSUM Solar Pump scheme?",
