@@ -19,7 +19,8 @@ import {
   ShieldCheck,
   X,
   FileCheck,
-  ExternalLink
+  ExternalLink,
+  BarChart3
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
@@ -134,6 +135,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         Malayalam: 'രേഖകളും സർക്കാർ നിയമങ്ങളും',
         Odia: 'ଦଲିଲ ଏବଂ ସରକାରୀ ନିୟମ',
       },
+      analytics: {
+        English: 'Users & Progress',
+        Gujarati: 'વપરાશકર્તાઓ અને પ્રગતિ',
+        Hindi: 'उपयोगकर्ता एवं प्रगति',
+        Marathi: 'वापरकर्ते आणि प्रगती',
+        Punjabi: 'ਵਰਤੋਂਕਾਰ ਅਤੇ ਤਰੱਕੀ',
+        Bengali: 'ব্যবহারকারী ও অগ্রগতি',
+        Telugu: 'వినియోగదారులు & పురోగతి',
+        Tamil: 'பயனர்கள் & முன்னேற்றம்',
+        Kannada: 'ಬಳಕೆದಾರರು & ಪ್ರಗತಿ',
+        Malayalam: 'ഉപയോക്താക്കളും പുരോഗതിയും',
+        Odia: 'ବ୍ୟବହାରକାରୀ ଏବଂ ପ୍ରଗତି',
+      },
     };
 
     return labels[id]?.[lang] || labels[id]?.['English'] || id;
@@ -174,6 +188,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: getNavLabel('documents', currentLang),
       icon: FileCheck,
       badge: 'Rules',
+    },
+    {
+      id: 'analytics',
+      label: getNavLabel('analytics', currentLang),
+      icon: BarChart3,
+      badge: 'Live',
     },
   ];
 
