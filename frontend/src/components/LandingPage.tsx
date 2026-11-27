@@ -267,7 +267,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <a
                 href="#how-to-use"
-                className="w-full sm:w-auto px-6 py-4 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-md transition flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-6 py-4 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-md transition flex items-center justify-center space-x-2"
               >
                 <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{isGujarati ? 'વેબસાઇટ માર્ગદર્શિકા વાંચો 📖' : 'Read Usage Guide 📖'}</span>
@@ -715,29 +715,46 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   ? 'તમે સેતુ AI માં કૃષિ સાથી AI સહાયકને તમારી ભાષામાં પૂછી શકો છો. ઉપરાંત, ભારત સરકારના કિસાન કોલ સેન્ટર ટોલ-ફ્રી નંબર ૧૮૦૦-૧૮૦-૧૫૫૧ (અથવા ૧૫૫૧) પર ૨૪x૭ નિઃશુલ્ક વાત કરી શકો છો.'
                   : 'You can ask our built-in Krishi Sathi AI assistant anytime in your mother tongue. Additionally, you can dial the Government of India Kisan Call Center toll-free helpline at 1800-180-1551 (or 1551), available 24x7 in 22 languages.'
               }
-            ].map((faq, idx) => (
-              <div 
-                key={idx}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs transition"
-              >
-                <button
-                  onClick={() => toggleFaq(idx)}
-                  className="w-full px-6 py-5 text-left font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center justify-between gap-4"
+            ].map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div 
+                  key={idx}
+                  className={`rounded-2xl transition-all duration-200 overflow-hidden ${
+                    isOpen 
+                      ? 'bg-white dark:bg-slate-900 border-2 border-emerald-500/70 dark:border-emerald-500/80 shadow-md ring-1 ring-emerald-500/20' 
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs'
+                  }`}
                 >
-                  <span>{faq.q}</span>
-                  {openFaq === idx ? (
-                    <ChevronDown className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transform rotate-180 transition-transform" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-slate-400 shrink-0 transition-transform" />
+                  <button
+                    type="button"
+                    onClick={() => toggleFaq(idx)}
+                    className="w-full px-6 py-5 text-left font-bold text-sm sm:text-base text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <span className={isOpen ? 'text-emerald-700 dark:text-emerald-400 font-extrabold' : ''}>
+                      {faq.q}
+                    </span>
+                    {isOpen ? (
+                      <ChevronDown className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transform rotate-180 transition-transform" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-slate-400 shrink-0 transition-transform" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 py-5 border-t border-slate-100 dark:border-slate-800/90 bg-emerald-50/30 dark:bg-slate-950 transition-colors">
+                      <div className="flex items-start space-x-3">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200 dark:border-emerald-800">
+                          A
+                        </span>
+                        <p className="text-sm sm:text-base text-slate-700 dark:text-slate-100 font-medium leading-relaxed">
+                          {faq.a}
+                        </p>
+                      </div>
+                    </div>
                   )}
-                </button>
-                {openFaq === idx && (
-                  <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/60 leading-relaxed bg-slate-50/50 dark:bg-slate-850/50">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -415,7 +415,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           </div>
 
           {otpSent && (
-            <div className="p-4 bg-emerald-50/70 dark:bg-slate-850 border border-emerald-200/80 dark:border-emerald-900/60 rounded-2xl space-y-3">
+            <div className="p-4 bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 rounded-2xl space-y-3">
               <div className="flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
                 <span className="font-semibold flex items-center space-x-1">
                   <Clock className="w-3.5 h-3.5" />

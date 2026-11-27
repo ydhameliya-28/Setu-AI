@@ -176,7 +176,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-agri-100 dark:border-slate-800 flex flex-col h-[calc(100vh-140px)] min-h-[480px] max-h-[720px] overflow-hidden transition-colors">
       {/* Header */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-slate-800 bg-gradient-to-r from-agri-50 to-emerald-50 dark:from-slate-900 dark:to-slate-850 flex items-center justify-between">
+      <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-slate-800 bg-gradient-to-r from-agri-50 to-emerald-50 dark:from-slate-900 dark:to-slate-900 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-agri-700 flex items-center justify-center text-white shadow-md">
             <Bot className="w-6 h-6 text-white" />

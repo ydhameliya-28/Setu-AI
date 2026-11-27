@@ -285,7 +285,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* 1. Vercel Web Analytics */}
-            <div className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-950/80 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
                   <Eye className="w-5 h-5" />
@@ -311,7 +311,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
             </div>
 
             {/* 2. Real-time Server Logs */}
-            <div className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                   <Server className="w-5 h-5" />
@@ -337,7 +337,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
             </div>
 
             {/* 3. Speed & Performance Insights */}
-            <div className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
                   <TrendingUp className="w-5 h-5" />
@@ -391,7 +391,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {recentFarmers.map((f, i) => (
-              <div key={i} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-850/50 px-2 rounded-xl transition">
+              <div key={i} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 px-2 rounded-xl transition">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-600 to-green-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
                     {f.name.charAt(0)}
@@ -499,7 +499,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
                 { name: 'દેશી ગાય નિભાવ ખર્ચ સહાય (₹10,800/year)', share: '18%', badge: 'Natural Farming' },
                 { name: 'PM-KUSUM Solar Irrigation Pumpset Subsidy', share: '15%', badge: '90% Subsidy' }
               ].map((s, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-850 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
+                <div key={idx} className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
                   <div className="min-w-0 pr-2">
                     <span className="font-bold text-slate-900 dark:text-white block truncate">
                       {s.name}
