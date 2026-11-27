@@ -520,3 +520,4 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
     </div>
   );
 };
+

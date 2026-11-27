@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, clearAuth } from '../lib/api';
 import { getText } from '../lib/translations';
+import { LandingPage } from '../components/LandingPage';
+import { LoginPage } from '../components/LoginPage';
+import { SignupPage } from '../components/SignupPage';
 import { AuthPage } from '../components/AuthPage';
 import { Sidebar } from '../components/Sidebar';
 import { ProfileForm } from '../components/ProfileForm';
@@ -27,6 +30,8 @@ import {
   Activity
 } from 'lucide-react';
 
+export type PageType = 'landing' | 'login' | 'signup' | 'dashboard' | 'auth';
+
 export default function Home() {
   const [currentLang, setCurrentLang] = useState<string>('English');
   const [activeTab, setActiveTab] = useState<string>('eligibility');
@@ -35,8 +40,8 @@ export default function Home() {
   const [userProfile, setUserProfile] = useState<UserProfile | undefined>(undefined);
   const [eligibilityResults, setEligibilityResults] = useState<EligibilityResponse | null>(null);
   
-  // Page stage state: 'auth' (Page 1) or 'dashboard' (Page 2)
-  const [currentPage, setCurrentPage] = useState<'auth' | 'dashboard'>('auth');
+  // Multi-page navigation state: Starting page is 'landing'
+  const [currentPage, setCurrentPage] = useState<PageType>('landing');
   const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
   const [isMounted, setIsMounted] = useState<boolean>(false);
 
@@ -64,19 +69,19 @@ export default function Home() {
       document.documentElement.classList.remove('dark');
     }
 
-    // Session check: if farmer was previously signed in or visited, load user
+    // Session check: if farmer was previously signed in, load user
     const { user } = getStoredAuth();
     if (user) {
       setCurrentUser(user);
-      setCurrentPage('dashboard');
-    } else {
-      // Check if guest previously explored
-      const guestSession = localStorage.getItem('setu_guest_mode');
-      if (guestSession === 'active') {
-        setCurrentPage('dashboard');
-      }
     }
   }, []);
+
+  const handleNavigate = (page: PageType, tab?: string) => {
+    setCurrentPage(page);
+    if (tab) {
+      setActiveTab(tab);
+    }
+  };
 
   // Sync theme changes to HTML document element
   const handleToggleDarkMode = () => {
@@ -124,7 +129,7 @@ export default function Home() {
     localStorage.setItem('setu_guest_pass_used', 'true');
     localStorage.removeItem('setu_guest_mode');
     setCurrentUser(null);
-    setCurrentPage('auth');
+    setCurrentPage('landing');
   };
 
   const handleEvaluate = async (profile: UserProfile, bypassAuthCheck: boolean = false) => {
@@ -167,23 +172,73 @@ export default function Home() {
   }
 
   // ==========================================
-  // PAGE 1: DEDICATED SIGNUP / LOGIN / WELCOME
+  // PAGE 1: CREATIVE STARTING MAIN HOMEPAGE
   // ==========================================
-  if (currentPage === 'auth') {
+  if (currentPage === 'landing') {
     return (
-      <AuthPage
+      <LandingPage
+        currentLang={currentLang}
+        onLanguageChange={setCurrentLang}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={handleToggleDarkMode}
+        currentUser={currentUser}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // ==========================================
+  // PAGE 2: DEDICATED FARMER LOGIN PAGE
+  // ==========================================
+  if (currentPage === 'login') {
+    return (
+      <LoginPage
         currentLang={currentLang}
         onLanguageChange={setCurrentLang}
         isDarkMode={isDarkMode}
         onToggleDarkMode={handleToggleDarkMode}
         onLoginSuccess={handleLoginSuccess}
+        onNavigate={handleNavigate}
         onContinueAsGuest={handleContinueAsGuest}
       />
     );
   }
 
   // ==========================================
-  // PAGE 2: CLASSIC DASHBOARD WITH SIDEBAR
+  // PAGE 3: DEDICATED FARMER SIGNUP / REGISTER
+  // ==========================================
+  if (currentPage === 'signup') {
+    return (
+      <SignupPage
+        currentLang={currentLang}
+        onLanguageChange={setCurrentLang}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={handleToggleDarkMode}
+        onLoginSuccess={handleLoginSuccess}
+        onNavigate={handleNavigate}
+        onContinueAsGuest={handleContinueAsGuest}
+      />
+    );
+  }
+
+  // Fallback for legacy 'auth' route
+  if (currentPage === 'auth') {
+    return (
+      <LoginPage
+        currentLang={currentLang}
+        onLanguageChange={setCurrentLang}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={handleToggleDarkMode}
+        onLoginSuccess={handleLoginSuccess}
+        onNavigate={handleNavigate}
+        onContinueAsGuest={handleContinueAsGuest}
+      />
+    );
+  }
+
+  // ==========================================
+  // PAGE 4: CLASSIC DASHBOARD WITH SIDEBAR
   // ==========================================
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -201,13 +256,14 @@ export default function Home() {
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onGoHome={() => setCurrentPage('landing')}
       />
 
       {/* Main App Container */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Top Navbar Header (Mobile & Desktop Status Bar) */}
         <header className="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2.5 sm:space-x-3">
             {/* Mobile Hamburger Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -217,8 +273,17 @@ export default function Home() {
               <Menu className="w-5 h-5" />
             </button>
 
+            {/* Home / Starting Page Return Button */}
+            <button
+              onClick={() => setCurrentPage('landing')}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-xs font-bold text-slate-700 dark:text-slate-300 transition shrink-0"
+              title="Return to Starting Main Page"
+            >
+              <span>🏠 Home (મુખ્ય પેજ)</span>
+            </button>
+
             {/* Current View Indicator Breadcrumb */}
-            <div className="flex items-center space-x-2">
+            <div className="hidden sm:flex items-center space-x-2">
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                 {activeTab === 'eligibility' && '🎯 Scheme Eligibility'}
                 {activeTab === 'chat' && '💬 Kisan AI Assistant'}
@@ -226,12 +291,28 @@ export default function Home() {
                 {activeTab === 'locator' && '📍 CSC Kendra Locator'}
                 {activeTab === 'schemes' && '📚 929 Direct Scheme Directory'}
                 {activeTab === 'documents' && '📜 Documents & Government Regulations'}
+                {activeTab === 'analytics' && '📈 Users & Progress'}
               </span>
             </div>
           </div>
 
           {/* Right Header Status Controls */}
           <div className="flex items-center space-x-3 sm:space-x-4">
+            {/* User status or login button */}
+            {currentUser ? (
+              <span className="hidden lg:inline-flex items-center space-x-1 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold">
+                <span>🌾</span>
+                <span>{currentUser.full_name || 'Verified Farmer'}</span>
+              </span>
+            ) : (
+              <button
+                onClick={() => setCurrentPage('login')}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1"
+              >
+                <span>Sign In 🔑</span>
+              </button>
+            )}
+
             {/* Backend Connectivity Status */}
             <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />

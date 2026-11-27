@@ -38,6 +38,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onGoHome?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -53,6 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  onGoHome,
 }) => {
   // Simple, human-friendly names that any user can easily understand
   const getNavLabel = (id: string, lang: string): string => {
@@ -217,7 +219,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         {/* Top Header / Branding */}
         <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center space-x-3 overflow-hidden">
+          <div 
+            onClick={onGoHome}
+            className="flex items-center space-x-3 overflow-hidden cursor-pointer hover:opacity-90 transition"
+            title="Go to Starting Main Page"
+          >
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-green-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
               <Sprout className="w-6 h-6 animate-pulse" />
             </div>
@@ -247,6 +253,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Navigation Items */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+          {/* Main Home Page Return Link */}
+          {onGoHome && (
+            <button
+              onClick={() => {
+                onGoHome();
+                onCloseMobile();
+              }}
+              title={isCollapsed ? "Main Home Page (મુખ્ય પેજ)" : undefined}
+              className={`w-full mb-2 flex items-center rounded-xl px-3 py-2 text-xs font-bold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:hover:bg-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/60 ${
+                isCollapsed ? 'justify-center' : 'justify-between'
+              }`}
+            >
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <span className="text-base shrink-0">🏠</span>
+                {!isCollapsed && (
+                  <span className="truncate">Main Home (મુખ્ય પેજ)</span>
+                )}
+              </div>
+            </button>
+          )}
+
           <div className={`px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${isCollapsed ? 'hidden' : 'block'}`}>
             Services & Features
           </div>
