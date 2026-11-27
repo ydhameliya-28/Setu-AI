@@ -7,42 +7,20 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   ArrowRight, 
-  Search, 
-  FileText, 
   PhoneCall, 
-  ExternalLink, 
   Globe, 
   Sun, 
   Moon, 
-  TrendingUp, 
-  MapPin, 
-  Users, 
-  Building2, 
-  Volume2, 
-  Download, 
-  Bell, 
-  Calendar, 
-  ChevronRight, 
   ChevronDown,
-  Star, 
-  Award, 
-  HelpCircle, 
   LogIn, 
   UserPlus, 
   LayoutDashboard,
-  Wheat,
-  Activity,
-  Layers,
-  FileCheck2,
-  Cpu,
-  Compass,
-  Headphones,
-  Check,
   BookOpen,
-  ArrowUpRight
+  ArrowUpRight,
+  Menu,
+  X
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
-import { getText } from '../lib/translations';
 
 interface LandingPageProps {
   currentLang: string;
@@ -64,6 +42,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onLogout,
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const toggleFaq = (index: number) => {
     setOpenFaq(prev => prev === index ? null : index);
@@ -72,36 +51,39 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const isGujarati = currentLang === 'Gujarati';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
       {/* ========================================================= */}
-      {/* 1. TOP CREATIVE NAVIGATION BAR                            */}
+      {/* 1. TOP RESPONSIVE NAVIGATION BAR (MOBILE / TABLET / PC)   */}
       {/* ========================================================= */}
-      <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-          {/* Logo & Brand Identity */}
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
+          {/* Logo & Brand Identity (Optimized for all viewports) */}
           <div 
-            onClick={() => onNavigate('landing')}
-            className="flex items-center space-x-3 cursor-pointer group"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onNavigate('landing');
+            }}
+            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer group shrink-0"
           >
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 via-green-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
-              <Sprout className="w-6 h-6 animate-pulse" />
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-emerald-600 via-green-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
+              <Sprout className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <span className="font-black text-xl tracking-tight text-slate-900 dark:text-white">
+              <div className="flex items-center space-x-1.5 sm:space-x-2">
+                <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">
                   Setu AI
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
                   સેતુ • सेतु
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="hidden md:block text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 National Agritech Welfare Intelligence Platform
               </p>
             </div>
           </div>
 
-          {/* Center Navigation Links (Desktop) */}
+          {/* Center Navigation Links (Desktop / Laptop >= lg) */}
           <nav className="hidden lg:flex items-center space-x-1 font-semibold text-xs text-slate-700 dark:text-slate-300">
             <a 
               href="#about-platform"
@@ -136,24 +118,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </nav>
 
-          {/* Right Action Controls: Lang + Theme + Auth */}
-          <div className="flex items-center space-x-2.5">
+          {/* Right Action Controls: Lang + Theme + Auth + Mobile Toggle */}
+          <div className="flex items-center space-x-1.5 sm:space-x-2.5">
             {/* Theme Toggle */}
             <button
               onClick={onToggleDarkMode}
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
             >
               {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
             </button>
 
             {/* Language Selector */}
-            <div className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold">
-              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-semibold">
+              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <select
                 value={currentLang}
                 onChange={(e) => onLanguageChange(e.target.value)}
-                className="bg-transparent text-slate-900 dark:text-slate-100 font-bold focus:outline-none cursor-pointer"
+                className="bg-transparent text-slate-900 dark:text-slate-100 font-bold focus:outline-none cursor-pointer max-w-[65px] sm:max-w-none text-xs"
               >
                 <option value="English" className="dark:bg-slate-800">English</option>
                 <option value="Gujarati" className="dark:bg-slate-800">ગુજરાતી</option>
@@ -165,83 +147,184 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <option value="Tamil" className="dark:bg-slate-800">தமிழ்</option>
                 <option value="Kannada" className="dark:bg-slate-800">ಕನ್ನಡ</option>
                 <option value="Malayalam" className="dark:bg-slate-800">മലയാളം</option>
-                <option value="Odia" className="dark:bg-slate-800">ଓଡ଼ିଆ</option>
+                <option value="Odia" className="dark:bg-slate-800">ଓડ଼િଆ</option>
               </select>
             </div>
 
-            {/* User Auth Buttons or Logged-In Profile Indicator */}
-            {currentUser ? (
-              <div className="flex items-center space-x-2">
+            {/* Desktop / Tablet Auth Buttons (hidden on small mobile, accessible via hamburger) */}
+            <div className="hidden sm:flex items-center space-x-2">
+              {currentUser ? (
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => onNavigate('dashboard')}
+                    className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-1.5"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    <span className="truncate max-w-[110px]">{currentUser.full_name || 'Farmer'}</span>
+                  </button>
+                  <button
+                    onClick={onLogout}
+                    className="p-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition"
+                    title="Sign Out"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-1.5 md:space-x-2">
+                  <button
+                    onClick={() => onNavigate('login')}
+                    className="px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex items-center space-x-1"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>Sign In</span>
+                  </button>
+                  <button
+                    onClick={() => onNavigate('signup')}
+                    className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-1.5 whitespace-nowrap"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Register 🌾</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Hamburger Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(prev => !prev)}
+              className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5 text-emerald-600" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Drawer / Dropdown */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-4 space-y-3 animate-fade-in shadow-xl">
+            <div className="grid grid-cols-2 gap-2 pb-2">
+              <a 
+                href="#about-platform"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
+              >
+                <span>💡</span>
+                <span>{isGujarati ? 'પ્લેટફોર્મ પરિચય' : 'About Platform'}</span>
+              </a>
+              <a 
+                href="#how-to-use"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
+              >
+                <span>📖</span>
+                <span>{isGujarati ? 'ઉપયોગ પદ્ધતિ' : 'How to Use'}</span>
+              </a>
+              <a 
+                href="#core-features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
+              >
+                <span>🎯</span>
+                <span>{isGujarati ? 'મુખ્ય સુવિધાઓ' : 'Capabilities'}</span>
+              </a>
+              <a 
+                href="#faq-section"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
+              >
+                <span>❓</span>
+                <span>{isGujarati ? 'વારંવાર પ્રશ્નો' : 'FAQ & Help'}</span>
+              </a>
+            </div>
+
+            {/* Mobile Actions */}
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('dashboard');
+                }}
+                className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center space-x-2"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>{isGujarati ? 'ડેશબોર્ડ ખોલો 🚀' : 'Launch Farm Dashboard 🚀'}</span>
+              </button>
+
+              {!currentUser ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate('login');
+                    }}
+                    className="py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl text-center flex items-center justify-center space-x-1.5"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Sign In</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate('signup');
+                    }}
+                    className="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl text-center flex items-center justify-center space-x-1.5"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Register Free 🌾</span>
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={() => onNavigate('dashboard')}
-                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/25 transition flex items-center space-x-1.5"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span>Dashboard ({currentUser.full_name || 'Farmer'})</span>
-                </button>
-                <button
-                  onClick={onLogout}
-                  className="p-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition"
-                  title="Sign Out"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onLogout();
+                  }}
+                  className="w-full py-2.5 bg-rose-50 dark:bg-rose-950/60 text-rose-600 font-bold text-xs rounded-xl text-center"
                 >
                   Sign Out
                 </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => onNavigate('login')}
-                  className="px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition flex items-center space-x-1"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Sign In</span>
-                </button>
-                <button
-                  onClick={() => onNavigate('signup')}
-                  className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/25 transition flex items-center space-x-1.5"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Register Free 🌾</span>
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       {/* ========================================================= */}
       {/* 2. HERO SECTION: INSPIRING INTRODUCTION & MISSION          */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden pt-12 pb-18 lg:pt-20 lg:pb-24">
+      <section className="relative overflow-hidden pt-8 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
         {/* Background Atmospheric Glows */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-emerald-500/10 via-green-500/5 to-transparent blur-3xl pointer-events-none" />
         <div className="absolute right-0 top-12 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-4xl mx-auto space-y-6">
+          <div className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6">
             {/* Top Innovation Pill Badge */}
-            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 text-xs font-bold border border-emerald-300/80 dark:border-emerald-700/60 shadow-xs backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>
+            <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-300/80 dark:border-emerald-700/60 shadow-xs backdrop-blur-sm max-w-full">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="truncate sm:whitespace-normal">
                 {isGujarati
                   ? 'સેતુ AI • ભારતીય ખેડૂતો માટે ડિજિટલ સબસિડી અને કૃષિ કલ્યાણ માર્ગદર્શક'
-                  : 'Setu AI • India\'s Digital Agriculture Welfare & Subsidy Intelligence Platform'}
+                  : 'Setu AI • India\'s Digital Agriculture Welfare & Subsidy Platform'}
               </span>
             </div>
 
             {/* Main Introduction Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15] text-slate-900 dark:text-white">
+            <h1 className="text-2.5xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.2] sm:leading-[1.15] text-slate-900 dark:text-white">
               {isGujarati ? (
                 <>
                   ખેડૂતો અને સરકારી સબસિડી વચ્ચેનો{' '}
-                  <span className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 bg-clip-text text-transparent block sm:inline">
                     વિશ્વસનીય ડિજિટલ સેતુ
                   </span>
                 </>
               ) : (
                 <>
                   Demystifying Government Welfare Subsidies for{' '}
-                  <span className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-500 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-500 bg-clip-text text-transparent block sm:inline">
                     Every Indian Farmer
                   </span>
                 </>
@@ -249,36 +332,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </h1>
 
             {/* Sub-headline Platform Overview */}
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed px-1 sm:px-0">
               {isGujarati
                 ? 'સેતુ AI એ ભારતનું અધિકૃત કૃષિ કલ્યાણ પ્લેટફોર્મ છે જે ખેડૂતોને તેમની જમીન, પાક અને શ્રેણી મુજબ મળવાપાત્ર તમામ કેન્દ્રીય અને રાજ્ય સબસિડીઓની સચોટ માહિતી, પાત્રતા ગણતરી, 1-ક્લિક પ્રિન્ટેબલ કિટ અને અધિકૃત અરજી પોર્ટલ માર્ગદર્શન 100% મફતમાં પૂરું પાડે છે.'
                 : 'Setu AI is an open, transparent welfare intelligence engine. We translate complex government gazettes and scheme guidelines into clear, actionable advice. Find eligible subsidies for your farmland, calculate exact financial benefits, and get official application kits with zero middlemen.'}
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 sm:pt-4 max-w-md sm:max-w-none mx-auto">
               <button
                 onClick={() => onNavigate('dashboard')}
-                className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 hover:from-emerald-700 hover:to-green-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-xl shadow-emerald-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 hover:from-emerald-700 hover:to-green-700 text-white font-black text-sm sm:text-base rounded-2xl shadow-xl shadow-emerald-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
               >
                 <span>{isGujarati ? 'ખેડૂત ડેશબોર્ડમાં પ્રવેશ કરો 🚀' : 'Launch Farm Dashboard 🚀'}</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-5 h-5 shrink-0" />
               </button>
 
               <a
                 href="#how-to-use"
-                className="w-full sm:w-auto px-6 py-4 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-md transition flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-md transition flex items-center justify-center space-x-2"
               >
-                <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{isGujarati ? 'વેબસાઇટ માર્ગદર્શિકા વાંચો 📖' : 'Read Usage Guide 📖'}</span>
               </a>
 
               {!currentUser && (
                 <button
                   onClick={() => onNavigate('signup')}
-                  className="w-full sm:w-auto px-6 py-4 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-900 dark:text-emerald-300 font-bold text-sm sm:text-base rounded-2xl border border-emerald-300 dark:border-emerald-700 transition flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-900 dark:text-emerald-300 font-bold text-sm sm:text-base rounded-2xl border border-emerald-300 dark:border-emerald-700 transition flex items-center justify-center space-x-2"
                 >
-                  <UserPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <UserPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{isGujarati ? 'મફત રજીસ્ટ્રેશન 🌾' : 'Create Farmer Profile 🌾'}</span>
                 </button>
               )}
@@ -288,33 +371,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================= */}
-      {/* 3. LIVE PLATFORM TRUST METRICS RIBBON                     */}
+      {/* 3. LIVE PLATFORM TRUST METRICS RIBBON (RESPONSIVE GRID)    */}
       {/* ========================================================= */}
       <section className="border-y border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-x divide-slate-200 dark:divide-slate-800">
-            <div>
-              <span className="block text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">929+</span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'ચકાસાયેલ સરકારી યોજનાઓ' : 'Central & State Schemes Indexed'}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center md:divide-x divide-slate-200 dark:divide-slate-800">
+            <div className="p-2 sm:p-0">
+              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-emerald-600 dark:text-emerald-400">929+</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
+                {isGujarati ? 'ચકાસાયેલ સરકારી યોજનાઓ' : 'Central & State Schemes'}
               </span>
             </div>
-            <div>
-              <span className="block text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">11 Languages</span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'સ્થાનિક ભારતીય ભાષાઓ' : 'Native Regional Indian Languages'}
+            <div className="p-2 sm:p-0">
+              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-blue-600 dark:text-blue-400">11 Languages</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
+                {isGujarati ? 'સ્થાનિક ભારતીય ભાષાઓ' : 'Native Regional Languages'}
               </span>
             </div>
-            <div>
-              <span className="block text-2xl sm:text-3xl font-black text-purple-600 dark:text-purple-400">0% Agent Fee</span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'કોઈ વચેટીયા કે દલાલી નહીં' : '100% Free & Direct Official Links'}
+            <div className="p-2 sm:p-0">
+              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-purple-600 dark:text-purple-400">0% Agent Fee</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
+                {isGujarati ? 'કોઈ વચેટીયા કે દલાલી નહીં' : '100% Free & Direct Links'}
               </span>
             </div>
-            <div>
-              <span className="block text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">Govt Grounded</span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'સત્તાવાર ગેઝેટ નિયમો પર આધારિત' : 'Official Gazette Rulebook Rules'}
+            <div className="p-2 sm:p-0">
+              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-amber-600 dark:text-amber-400">Govt Grounded</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
+                {isGujarati ? 'સત્તાવાર ગેઝેટ નિયમો' : 'Official Gazette Rulebook'}
               </span>
             </div>
           </div>
@@ -324,81 +407,81 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 4. PLATFORM INTRODUCTION: WHAT IS SETU AI & OUR PURPOSE    */}
       {/* ========================================================= */}
-      <section id="about-platform" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <section id="about-platform" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
             Platform Introduction
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-3">
             {isGujarati ? 'સેતુ AI શું છે અને ખેડૂતોને કઈ રીતે મદદ કરે છે?' : 'What is Setu AI & Why Was It Built?'}
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+          <p className="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             {isGujarati
               ? 'હજારો સરકારી યોજનાઓ હોવા છતાં, માહિતીના અભાવ અને વચેટીયાઓના કારણે લાખો ખેડૂતો તેમના હકની સબસિડી મેળવી શકતા નથી. સેતુ AI આ સમસ્યાનો કાયમી ડિજિટલ ઉકેલ છે.'
               : 'Despite hundreds of welfare programs, millions of farmers miss out on subsidies due to fragmented guidelines, lack of awareness, and predatory middlemen. Setu AI bridges this gap with transparent, automated intelligence.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {/* Pillar 1: Grounded Rules */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-2xl shadow-xs">
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
                 🏛️
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 {isGujarati ? 'અધિકૃત સરકારી નિયમો' : 'Official Gazette Grounded'}
               </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isGujarati
                   ? 'તમામ યોજનાઓની પાત્રતા અને શરતો કેન્દ્ર સરકાર અને રાજ્ય કૃષિ વિભાગના સત્તાવાર પરિપત્રો અને જી.આર. (G.R.) મુજબ ચકાસવામાં આવે છે.'
                   : 'Every eligibility formula and subsidy percentage is directly synchronized with verified gazette notifications and ministry portals (PM-KISAN, SMAM, PMFBY, NFSM, MIDH, state portals).'}
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
               <span>100% Verified Scheme Rules</span>
             </div>
           </div>
 
           {/* Pillar 2: Zero Middlemen */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-2xl shadow-xs">
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
                 🛡️
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 {isGujarati ? 'ઝીરો વચેટીયા અને દલાલી' : 'Zero Middleman Exploitation'}
               </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isGujarati
                   ? 'ખેડૂતોને કોઈ પણ એજન્ટને કમિશન ચૂકવવાની જરૂર નથી. સેતુ AI તમને સીધા સરકારી પોર્ટલ પર અરજી કરવાની લિંક અને જરૂરી કાગળોની કિટ આપે છે.'
                   : 'No commissions, hidden fees, or middlemen. Farmers receive direct verified links to official portals along with a complete pre-application document kit to submit directly.'}
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-blue-600 dark:text-blue-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-blue-600 dark:text-blue-400">
+              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
               <span>Direct DBT Benefit To Bank Account</span>
             </div>
           </div>
 
           {/* Pillar 3: Inclusive Regional Access */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-2xl shadow-xs">
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
+            <div className="space-y-3 sm:space-y-4">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
                 🗣️
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 {isGujarati ? 'માતૃભાષા અને વોઈસ સપોર્ટ' : 'Multilingual & Voice-First'}
               </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isGujarati
                   ? 'ગુજરાતી, હિન્દી સહિત ૧૧ ભારતીય ભાષાઓમાં ઉપલબ્ધ. ખેડૂતો બોલીને પ્રશ્નો પૂછી શકે છે અને સરળ ભાષામાં માર્ગદર્શન મેળવી શકે છે.'
                   : 'Engineered for rural India with voice assistance and 11 native languages so every farmer, regardless of digital literacy, can explore and apply with ease.'}
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-purple-600 dark:text-purple-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5" />
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
               <span>Accessible to Every Rural Citizen</span>
             </div>
           </div>
@@ -408,29 +491,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 5. WEBSITE USAGE GUIDE: STEP-BY-STEP WORKFLOW             */}
       {/* ========================================================= */}
-      <section id="how-to-use" className="py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800">
+      <section id="how-to-use" className="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-300 dark:border-emerald-800">
               Step-by-Step Guide
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-3">
               {isGujarati ? 'સેતુ AI નો ઉપયોગ કેવી રીતે કરવો?' : 'How to Use This Website: 4 Simple Steps'}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mt-2">
               {isGujarati
                 ? 'કોઈ જટિલ પ્રક્રિયા નથી. માત્ર થોડી મિનિટોમાં તમારી સબસિડી પાત્રતા ચકાસો અને અરજીની તૈયારી કરો.'
                 : 'Zero complicated paperwork. Here is how any farmer, village VCE, or agriculture officer can use Setu AI to discover subsidies.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {/* Step 1 */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-green-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-emerald-600/30">
+            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-green-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-emerald-600/30">
                 1
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {isGujarati ? '૧. ખેતીની વિગતો દાખલ કરો' : '1. Enter Farm Profile'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -446,11 +529,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Step 2 */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-blue-600/30">
+            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-blue-600/30">
                 2
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {isGujarati ? '૨. પાત્રતાનું AI વિશ્લેષણ' : '2. Instant AI Evaluation'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -466,11 +549,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Step 3 */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-purple-600/30">
+            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-purple-600/30">
                 3
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {isGujarati ? '૩. PDF કિટ ડાઉનલોડ કરો' : '3. Download 1-Click Kit'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -486,11 +569,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Step 4 */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-orange-600 text-white font-black text-lg flex items-center justify-center shadow-md shadow-amber-600/30">
+            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-orange-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-amber-600/30">
                 4
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {isGujarati ? '૪. સત્તાવાર પોર્ટલ પર અરજી' : '4. Direct Portal Submission'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -507,13 +590,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Quick CTA inside usage guide */}
-          <div className="text-center mt-12">
+          <div className="text-center mt-8 sm:mt-12">
             <button
               onClick={() => onNavigate('dashboard')}
-              className="px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-600/25 transition inline-flex items-center space-x-2"
+              className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-600/25 transition inline-flex items-center justify-center space-x-2"
             >
               <span>{isGujarati ? 'હમણાં જ શરૂ કરો (ડેશબોર્ડ ખોલો) 🌾' : 'Start Now (Open Dashboard) 🌾'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -522,33 +605,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 6. CORE CAPABILITIES: WHAT TOOLS ARE AVAILABLE             */}
       {/* ========================================================= */}
-      <section id="core-features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <section id="core-features" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
             Platform Capabilities
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-3">
             {isGujarati ? 'સેતુ AI માં ઉપલબ્ધ મુખ્ય ડિજિટલ સાધનો' : 'Comprehensive Tools for Farmers & Village Centers'}
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+          <p className="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mt-2">
             {isGujarati
               ? 'યોજના શોધવાથી લઈને મંડી ભાવ અને હવામાન સુધી, ખેડૂત માટે જરૂરી તમામ સાધનો એક જ સ્થળે.'
               : 'Everything an Indian agriculturalist needs in one unified dashboard.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Feature 1 */}
           <div 
             onClick={() => onNavigate('dashboard', 'eligibility')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               🎯
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? 'AI પાત્રતા કેલ્ક્યુલેટર' : 'AI Eligibility Calculator'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -560,14 +643,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Feature 2 */}
           <div 
             onClick={() => onNavigate('dashboard', 'schemes')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               📚
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? '૯૨૯+ યોજનાઓની ડિરેક્ટરી' : '929+ Scheme Directory'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -579,14 +662,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Feature 3 */}
           <div 
             onClick={() => onNavigate('dashboard', 'chat')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               💬
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? 'કૃષિ સાથી AI સહાયક' : 'Krishi Sathi AI Voice Assistant'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -598,14 +681,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Feature 4 */}
           <div 
             onClick={() => onNavigate('dashboard', 'mandi')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               📊
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? 'લાઈવ APMC મંડી ભાવ & હવામાન' : 'Live APMC Mandi Rates & Weather'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -617,14 +700,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Feature 5 */}
           <div 
             onClick={() => onNavigate('dashboard', 'centers')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               📍
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? 'કૃષિ કેન્દ્ર & CSC લોકેટર' : 'Agri Center & CSC Locator'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -636,14 +719,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Feature 6 */}
           <div 
             onClick={() => onNavigate('dashboard', 'eligibility')}
-            className="p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-xl mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
               📄
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
               <span>{isGujarati ? '૧-ક્લિક પ્રિન્ટેબલ કિટ' : '1-Click Printable Application Kits'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition shrink-0" />
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isGujarati
@@ -657,23 +740,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 7. FREQUENTLY ASKED QUESTIONS & WEBSITE USAGE FAQ         */}
       {/* ========================================================= */}
-      <section id="faq-section" className="py-20 bg-slate-100/60 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-800">
+      <section id="faq-section" className="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10 sm:mb-14">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-300 dark:border-emerald-800">
               Frequently Asked Questions
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-3">
               {isGujarati ? 'વારંવાર પૂછાતા પ્રશ્નો (FAQ)' : 'Frequently Asked Questions & Usage Guide'}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 mt-2">
               {isGujarati
                 ? 'સેતુ AI ના ઉપયોગ અને સબસિડી મેળવવા અંગેના સામાન્ય પ્રશ્નોના જવાબો'
                 : 'Clear answers about how Setu AI works, documents required, and application safety.'}
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {[
               {
                 q: isGujarati 
@@ -729,24 +812,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleFaq(idx)}
-                    className="w-full px-6 py-5 text-left font-bold text-sm sm:text-base text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                    className="w-full px-4 sm:px-6 py-4 sm:py-5 text-left font-bold text-xs sm:text-base text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center justify-between gap-3 sm:gap-4 cursor-pointer"
                   >
                     <span className={isOpen ? 'text-emerald-700 dark:text-emerald-400 font-extrabold' : ''}>
                       {faq.q}
                     </span>
                     {isOpen ? (
-                      <ChevronDown className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transform rotate-180 transition-transform" />
+                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transform rotate-180 transition-transform" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-slate-400 shrink-0 transition-transform" />
+                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 shrink-0 transition-transform" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-6 py-5 border-t border-slate-100 dark:border-slate-800/90 bg-emerald-50/30 dark:bg-slate-950 transition-colors">
-                      <div className="flex items-start space-x-3">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200 dark:border-emerald-800">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-slate-100 dark:border-slate-800/90 bg-emerald-50/30 dark:bg-slate-950 transition-colors">
+                      <div className="flex items-start space-x-2.5 sm:space-x-3">
+                        <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-xs font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200 dark:border-emerald-800">
                           A
                         </span>
-                        <p className="text-sm sm:text-base text-slate-700 dark:text-slate-100 font-medium leading-relaxed">
+                        <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-100 font-medium leading-relaxed">
                           {faq.a}
                         </p>
                       </div>
@@ -762,38 +845,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 8. BOTTOM HERO ACTION BANNER                              */}
       {/* ========================================================= */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-8 sm:p-14 text-white shadow-2xl relative overflow-hidden text-center space-y-6">
-          <div className="max-w-2xl mx-auto space-y-3">
-            <span className="px-3.5 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider inline-block">
+      <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/40 rounded-2xl sm:rounded-3xl p-6 sm:p-12 lg:p-14 text-white shadow-2xl relative overflow-hidden text-center space-y-4 sm:space-y-6">
+          <div className="max-w-2xl mx-auto space-y-2 sm:space-y-3">
+            <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider inline-block">
               🌾 National Agritech Welfare Engine
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
               {isGujarati
                 ? 'આજે જ તમારા ખેતર માટે મળવાપાત્ર સબસિડીઓ શોધો'
                 : 'Ready to Discover Your Eligible Farmland Subsidies?'}
             </h2>
-            <p className="text-emerald-100/80 text-sm sm:text-base">
+            <p className="text-emerald-100/80 text-xs sm:text-base">
               {isGujarati
                 ? 'ઝીરો ખર્ચ, કોઈ એજન્ટ નહીં. સેતુ AI ડેશબોર્ડ ખોલો અને સરકારી કલ્યાણ યોજનાઓનો લાભ મેળવો.'
                 : 'Zero fees, zero middlemen. Launch the Setu AI dashboard now and take full advantage of gazetted welfare subsidies.'}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2 max-w-md sm:max-w-none mx-auto">
             <button
               onClick={() => onNavigate('dashboard')}
-              className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-400 to-green-400 hover:from-emerald-300 hover:to-green-300 text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-emerald-400 to-green-400 hover:from-emerald-300 hover:to-green-300 text-slate-950 font-black text-xs sm:text-sm md:text-base rounded-2xl shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
             >
               <span>{isGujarati ? 'ખેડૂત ડેશબોર્ડ ખોલો 🚀' : 'Launch Farm Dashboard 🚀'}</span>
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             </button>
 
             <a
               href="tel:1551"
-              className="w-full sm:w-auto px-6 py-4 bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-2xl border border-white/20 transition flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm md:text-base rounded-2xl border border-white/20 transition flex items-center justify-center space-x-2"
             >
-              <PhoneCall className="w-4 h-4 text-emerald-400" />
+              <PhoneCall className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Kisan Helpline: 1551</span>
             </a>
           </div>
@@ -803,13 +886,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ========================================================= */}
       {/* 9. PLATFORM FOOTER                                        */}
       {/* ========================================================= */}
-      <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-slate-800 pb-8">
+      <footer className="bg-slate-900 text-slate-400 py-10 sm:py-12 border-t border-slate-800 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-slate-800 pb-6 sm:pb-8">
             <div className="space-y-2">
-              <div className="flex items-center space-x-2 text-white font-extrabold text-lg">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
-                  <Sprout className="w-5 h-5" />
+              <div className="flex items-center space-x-2 text-white font-extrabold text-base sm:text-lg">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
+                  <Sprout className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <span>Setu AI (સેતુ AI)</span>
               </div>
@@ -818,24 +901,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               <a
                 href="tel:1551"
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-white border border-slate-700 flex items-center space-x-2"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white border border-slate-700 flex items-center justify-center space-x-2 text-xs"
               >
-                <PhoneCall className="w-4 h-4 text-emerald-400" />
+                <PhoneCall className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Kisan Helpline: 1800-180-1551 (1551)</span>
               </a>
               <button
                 onClick={() => onNavigate('dashboard')}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs text-center"
               >
                 Launch Dashboard 🚀
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-center sm:text-left">
             <p>© 2026 Setu AI. Developed for Indian Farmers. All Scheme Data Grounded in Govt Gazettes.</p>
             <div className="flex items-center space-x-4">
               <a href="https://pmkisan.gov.in" target="_blank" rel="noreferrer" className="hover:text-white transition">PM-KISAN</a>
