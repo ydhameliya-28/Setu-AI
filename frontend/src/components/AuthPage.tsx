@@ -24,6 +24,7 @@ interface AuthPageProps {
   onToggleDarkMode: () => void;
   onLoginSuccess: (user: UserInfo) => void;
   onContinueAsGuest: () => void;
+  onGoHome?: () => void;
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
@@ -33,6 +34,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onToggleDarkMode,
   onLoginSuccess,
   onContinueAsGuest,
+  onGoHome,
 }) => {
   const [showRegulationsModal, setShowRegulationsModal] = useState<boolean>(false);
 
@@ -60,6 +62,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-3">
+          {onGoHome && (
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition"
+            >
+              <span>🏠 Main Home</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onContinueAsGuest}
+            className="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs transition"
+          >
+            <span>Dashboard 🚀</span>
+          </button>
+
           {/* Theme Toggle */}
           <button
             type="button"

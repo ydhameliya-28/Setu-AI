@@ -662,32 +662,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
       {/* Guest Mode Gate Option */}
       {onContinueAsGuest && (
-        <div className="p-4 bg-gray-50/70 dark:bg-slate-900/60 border-t border-gray-100 dark:border-slate-800 text-center">
-          {isGuestPassUsed ? (
-            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-300 text-left">
-              <span className="font-bold block mb-1">ℹ️ 1-Time Guest Pass Limit Reached</span>
-              <span>You have already completed your one-time guest preview. Please sign in or register above to continue exploring schemes, running calculations, and accessing verified services.</span>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="pt-1">
-                <SecurityCheckpoint
-                  currentLang={currentLang}
-                  onVerify={handleGuestVerify}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={onContinueAsGuest}
-                disabled={!isGuestRobotVerified}
-                className="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-emerald-400 dark:border-emerald-600 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
-              >
-                <span>Continue as 1-Time Guest 🌾</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
+        <div className="p-4 bg-gray-50/70 dark:bg-slate-900/60 border-t border-gray-100 dark:border-slate-800 text-center space-y-2">
+          <button
+            type="button"
+            onClick={onContinueAsGuest}
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"
+          >
+            <span>Explore Dashboard Directly 🌾</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+          <p className="text-[11px] text-slate-500">
+            Explore 929+ schemes, i-Khedut Gujarat portal, and live mandi rates without login.
+          </p>
         </div>
       )}
     </div>
