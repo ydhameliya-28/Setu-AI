@@ -126,8 +126,8 @@ export default function Home() {
 
   const handleLogout = () => {
     clearAuth();
-    localStorage.setItem('setu_guest_pass_used', 'true');
     localStorage.removeItem('setu_guest_mode');
+    localStorage.removeItem('setu_guest_pass_used');
     setCurrentUser(null);
     setCurrentPage('landing');
   };

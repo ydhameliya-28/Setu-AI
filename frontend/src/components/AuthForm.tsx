@@ -68,17 +68,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Anti-Bot Checkpoint & 1-Time Guest Pass State
+  // Anti-Bot Checkpoint
   const [isGuestRobotVerified, setIsGuestRobotVerified] = useState<boolean>(false);
   const [isRegisterRobotVerified, setIsRegisterRobotVerified] = useState<boolean>(false);
-  const [isGuestPassUsed, setIsGuestPassUsed] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const used = localStorage.getItem('setu_guest_pass_used') === 'true';
-      setIsGuestPassUsed(used);
-    }
-  }, []);
 
   // Cooldown timer tick for OTP resend
   useEffect(() => {
