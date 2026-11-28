@@ -14,6 +14,7 @@ import {
   CRED_COOKIE,
   LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
+import { isDatabaseConfigured, upsertVerifiedOtpUser } from '../../../lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -60,22 +61,41 @@ export async function POST(request: NextRequest) {
     }
 
     const existingCred = verifyCredentialCookieValue(request.cookies.get(CRED_COOKIE)?.value);
-    const user =
+    let user =
       existingCred && existingCred.phone === phoneCheck.clean
         ? existingCred.user
         : {
             id: 1,
             phone_number: phoneCheck.clean,
-            full_name: 'Farmer',
+            full_name: `Farmer ${phoneCheck.clean.slice(-4)}`,
             state: 'Gujarat',
             district: 'Rajkot',
           };
+
+    if (isDatabaseConfigured()) {
+      const dbUser = await upsertVerifiedOtpUser({
+        phone_number: phoneCheck.clean,
+        full_name: existingCred?.phone === phoneCheck.clean ? existingCred.user.full_name : undefined,
+        state: existingCred?.phone === phoneCheck.clean ? existingCred.user.state : 'Gujarat',
+        district: existingCred?.phone === phoneCheck.clean ? existingCred.user.district : 'Rajkot',
+      });
+      if (dbUser) {
+        user = {
+          id: dbUser.id,
+          phone_number: dbUser.phone_number,
+          full_name: dbUser.full_name || `Farmer ${dbUser.phone_number.slice(-4)}`,
+          state: dbUser.state || 'Gujarat',
+          district: dbUser.district || 'Rajkot',
+        };
+      }
+    }
 
     const token = signJwt(user);
     const response = NextResponse.json({
       access_token: token,
       token_type: 'bearer',
       user,
+      saved_to_database: isDatabaseConfigured(),
       message: 'Verified successfully',
     });
 

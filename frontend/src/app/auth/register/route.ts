@@ -17,6 +17,7 @@ import {
   CRED_COOKIE,
   LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
+import { isDatabaseConfigured, registerDbUser } from '../../../lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,13 +50,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: pinCheck.error }, { status: 400 });
     }
 
-    // Strictly verify signed CAPTCHA challenge
     const captchaCheck = verifySignedCaptcha(body.captcha_id, body.captcha_solution, true);
     if (!captchaCheck.valid) {
       return NextResponse.json({ detail: captchaCheck.error }, { status: 400 });
     }
 
-    // Strictly verify 4-digit OTP against signed challenge cookie/token
     const submittedOtp = typeof body.otp_code === 'string' ? body.otp_code.trim() : '';
     if (!/^\d{4}$/.test(submittedOtp)) {
       return NextResponse.json({ detail: 'Please enter a valid 4-digit OTP code.' }, { status: 400 });
@@ -67,22 +66,54 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: otpCheck.error }, { status: 401 });
     }
 
-    const user = {
+    const state = sanitizeText(body.state, 50) || 'Gujarat';
+    const district = sanitizeText(body.district, 50) || 'Rajkot';
+    const pinHash = hashPin(pinCheck.pin);
+
+    let user = {
       id: Date.now(),
       phone_number: phoneCheck.clean,
       full_name: fullName,
       email: emailCheck.clean,
-      state: sanitizeText(body.state, 50) || 'Gujarat',
-      district: sanitizeText(body.district, 50) || 'Rajkot',
+      state,
+      district,
     };
 
-    const pinHash = hashPin(pinCheck.pin);
-    const token = signJwt(user);
+    if (isDatabaseConfigured()) {
+      const dbResult = await registerDbUser({
+        phone_number: phoneCheck.clean,
+        full_name: fullName,
+        email: emailCheck.clean,
+        password_hash: pinHash,
+        state,
+        district,
+      });
 
+      if (dbResult.conflict) {
+        return NextResponse.json(
+          { detail: 'An account with this mobile number is already registered in our database. Please sign in instead.' },
+          { status: 409 }
+        );
+      }
+
+      if (dbResult.user) {
+        user = {
+          id: dbResult.user.id,
+          phone_number: dbResult.user.phone_number,
+          full_name: dbResult.user.full_name || fullName,
+          email: dbResult.user.email || emailCheck.clean,
+          state: dbResult.user.state || state,
+          district: dbResult.user.district || district,
+        };
+      }
+    }
+
+    const token = signJwt(user);
     const response = NextResponse.json({
       access_token: token,
       token_type: 'bearer',
       user,
+      saved_to_database: isDatabaseConfigured(),
       message: `Welcome, ${fullName}!`,
     });
 

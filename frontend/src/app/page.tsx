@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
-import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser } from '../lib/api';
+import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
 import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
 import { LoginPage } from '../components/LoginPage';
@@ -68,6 +68,9 @@ export default function Home() {
     } else {
       document.documentElement.classList.remove('dark');
     }
+
+    // Track genuine browser session visit in DB
+    trackAppVisit('/');
 
     // Session check: if farmer was previously signed in, load user and validate token with server
     const { token, user } = getStoredAuth();
@@ -179,6 +182,13 @@ export default function Home() {
     try {
       const res = await checkEligibility(profile);
       setEligibilityResults(res);
+      trackEligibilityEvaluation({
+        phone_number: currentUser?.phone_number,
+        state: profile.state,
+        district: profile.district,
+        land_size: profile.land_size,
+        eligible_count: res.eligible_count,
+      });
     } catch (err) {
       console.error("Evaluation error:", err);
     } finally {

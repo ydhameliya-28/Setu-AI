@@ -691,5 +691,57 @@ export async function submitSchemeApplication(
   };
 }
 
+export async function fetchRealAnalytics() {
+  const res = await fetch('/api/analytics', {
+    method: 'GET',
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error('Failed to load live database analytics.');
+  }
+  return res.json();
+}
+
+export async function trackAppVisit(page: string = '/'): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    let visitorId = localStorage.getItem('setu_visitor_id');
+    if (!visitorId) {
+      visitorId = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem('setu_visitor_id', visitorId);
+    }
+    if (sessionStorage.getItem(`setu_visited_${page}`)) return;
+    sessionStorage.setItem(`setu_visited_${page}`, '1');
+
+    await fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'visit', visitor_id: visitorId, page }),
+    });
+  } catch {
+    // ignore background tracking errors
+  }
+}
+
+export async function trackEligibilityEvaluation(payload: {
+  phone_number?: string;
+  state: string;
+  district?: string;
+  land_size: number;
+  eligible_count: number;
+}): Promise<void> {
+  try {
+    await fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'evaluation', ...payload }),
+    });
+  } catch {
+    // ignore background tracking errors
+  }
+}
+
+
 
 
