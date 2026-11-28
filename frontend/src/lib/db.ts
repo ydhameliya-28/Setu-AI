@@ -33,6 +33,15 @@ export interface RealUserRow {
   last_login: string | null;
 }
 
+export interface RealVisitRow {
+  id: number;
+  visitor_id: string;
+  page: string;
+  device_type: string;
+  location: string;
+  visited_at: string | null;
+}
+
 export interface RealAnalyticsPayload {
   db_connected: boolean;
   db_provider: string;
@@ -43,6 +52,7 @@ export interface RealAnalyticsPayload {
   bot_requests_filtered: number;
   total_evaluations: number;
   users: RealUserRow[];
+  recent_visits: RealVisitRow[];
   districts: { name: string; users_count: number; percentage: number }[];
   message: string;
 }
@@ -55,16 +65,27 @@ declare global {
 }
 
 function resolvePostgresUrl(): string {
-  const candidates = [
+  const priorityCandidates = [
     process.env.POSTGRES_URL,
     process.env.DATABASE_URL,
     process.env.POSTGRES_PRISMA_URL,
+    process.env.STORAGE_POSTGRES_URL,
+    process.env.STORAGE_DATABASE_URL,
     process.env.NEON_DATABASE_URL,
     process.env.SUPABASE_DB_URL,
   ];
-  for (const c of candidates) {
+  for (const c of priorityCandidates) {
     if (c && (c.startsWith('postgres://') || c.startsWith('postgresql://'))) {
       return c.trim();
+    }
+  }
+  for (const [key, val] of Object.entries(process.env)) {
+    if (
+      val &&
+      (key.endsWith('POSTGRES_URL') || key.endsWith('DATABASE_URL')) &&
+      (val.startsWith('postgres://') || val.startsWith('postgresql://'))
+    ) {
+      return val.trim();
     }
   }
   return '';
@@ -364,6 +385,7 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
       bot_requests_filtered: 0,
       total_evaluations: 0,
       users: [],
+      recent_visits: [],
       districts: [],
       message:
         'Cloud PostgreSQL (POSTGRES_URL / DATABASE_URL) is not linked in Vercel yet. Add a free Neon or Supabase Postgres URL in Vercel Environment Variables so every registered farmer and visitor saves permanently into your database tables.',
@@ -372,7 +394,7 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
 
   try {
     await ensureSchema(pool);
-    const [usersCountRes, todayUsersRes, visitsStatsRes, evalCountRes, usersRowsRes, districtRes] =
+    const [usersCountRes, todayUsersRes, visitsStatsRes, evalCountRes, usersRowsRes, recentVisitsRes, districtRes] =
       await Promise.all([
         pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM users`),
         pool.query<{ count: string }>(
@@ -391,6 +413,13 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
           FROM users
           ORDER BY created_at DESC NULLS LAST, id DESC
           LIMIT 100
+        `),
+        pool.query<{ id: number; visitor_id: string; page: string; device_type: string; country: string | null; city: string | null; visited_at: string | null }>(`
+          SELECT id, visitor_id, page, device_type, country, city, visited_at
+          FROM site_visits
+          WHERE is_bot = FALSE
+          ORDER BY visited_at DESC NULLS LAST, id DESC
+          LIMIT 50
         `),
         pool.query<{ district: string; cnt: string }>(`
           SELECT COALESCE(NULLIF(TRIM(district), ''), 'Other') AS district, COUNT(*)::text AS cnt
@@ -420,6 +449,15 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
       last_login: u.last_login ? new Date(u.last_login).toISOString() : null,
     }));
 
+    const recent_visits: RealVisitRow[] = recentVisitsRes.rows.map((v) => ({
+      id: v.id,
+      visitor_id: v.visitor_id || 'anon',
+      page: v.page || '/',
+      device_type: v.device_type || 'desktop',
+      location: [v.city, v.country].filter(Boolean).join(', ') || 'India / Unknown',
+      visited_at: v.visited_at ? new Date(v.visited_at).toISOString() : null,
+    }));
+
     const districts = districtRes.rows.map((d) => {
       const cnt = parseInt(d.cnt || '0', 10);
       return {
@@ -439,6 +477,7 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
       bot_requests_filtered: botFiltered,
       total_evaluations: totalEvaluations,
       users,
+      recent_visits,
       districts,
       message: `Connected live to ${getDbProviderLabel(url)}. Showing authentic rows from your database tables.`,
     };
@@ -454,6 +493,7 @@ export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
       bot_requests_filtered: 0,
       total_evaluations: 0,
       users: [],
+      recent_visits: [],
       districts: [],
       message: `Database connection failed: ${err?.message || 'Check POSTGRES_URL credentials in Vercel Environment Variables.'}`,
     };

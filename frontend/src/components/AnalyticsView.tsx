@@ -38,6 +38,15 @@ interface RealUserRow {
   last_login: string | null;
 }
 
+interface RealVisitRow {
+  id: number;
+  visitor_id: string;
+  page: string;
+  device_type: string;
+  location: string;
+  visited_at: string | null;
+}
+
 interface AnalyticsData {
   db_connected: boolean;
   db_provider: string;
@@ -48,6 +57,7 @@ interface AnalyticsData {
   bot_requests_filtered: number;
   total_evaluations: number;
   users: RealUserRow[];
+  recent_visits?: RealVisitRow[];
   districts: { name: string; users_count: number; percentage: number }[];
   message: string;
 }
@@ -457,6 +467,59 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ currentLang }) => 
               {analytics?.db_connected
                 ? 'No farmers registered in PostgreSQL yet. Complete a Registration or OTP Login to see your first live database row here.'
                 : 'Connect POSTGRES_URL in Vercel Storage to inspect live registered farmers from your database table.'}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Recent Real Visitors (`site_visits` Table) */}
+      {(activeTab === 'overview' || activeTab === 'users') && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                <Eye className="w-4 h-4 text-blue-600" />
+                <span>Real Human Visitors Log (`site_visits` Database Table)</span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Every human visitor recorded in PostgreSQL (automated bots excluded).
+              </p>
+            </div>
+            <span className="text-xs font-bold px-3 py-1 bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-xl self-start sm:self-auto">
+              {analytics?.recent_visits ? `${analytics.recent_visits.length} Recent Visits` : '0 Visits'}
+            </span>
+          </div>
+
+          {analytics?.recent_visits && analytics.recent_visits.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px]">
+                    <th className="py-2 px-3">Visit ID</th>
+                    <th className="py-2 px-3">Visitor ID</th>
+                    <th className="py-2 px-3">Device</th>
+                    <th className="py-2 px-3">Location</th>
+                    <th className="py-2 px-3">Visited At</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {analytics.recent_visits.map((v) => (
+                    <tr key={v.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                      <td className="py-2.5 px-3 font-mono text-slate-500">#{v.id}</td>
+                      <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{v.visitor_id}</td>
+                      <td className="py-2.5 px-3 capitalize font-semibold text-slate-800 dark:text-slate-200">{v.device_type}</td>
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{v.location}</td>
+                      <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{formatDate(v.visited_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="text-center py-6 text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+              {analytics?.db_connected
+                ? 'No human visits recorded yet in site_visits. Refresh the home page to record your first DB visit!'
+                : 'Once PostgreSQL is linked and redeployed on Vercel, real visitor rows appear here automatically.'}
             </div>
           )}
         </div>
