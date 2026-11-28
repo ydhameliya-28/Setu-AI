@@ -163,6 +163,7 @@ export interface SendOtpResponse {
   message: string;
   expires_in: number;
   otp?: string; // Returned in development mode for easy testing
+  otp_token?: string;
 }
 
 export interface CaptchaResponse {

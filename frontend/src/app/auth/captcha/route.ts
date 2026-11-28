@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server';
+import { createSignedCaptcha } from '../../../lib/serverSecurity';
 
 export async function GET() {
-  const n1 = Math.floor(Math.random() * 8) + 2;
-  const n2 = Math.floor(Math.random() * 8) + 1;
-  return NextResponse.json({
-    captcha_id: `captcha_${Date.now()}`,
-    question: `${n1} + ${n2} = ?`,
-    expires_in: 180,
-    message: "Solve challenge to proceed"
+  const challenge = createSignedCaptcha();
+  return NextResponse.json(challenge, {
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    },
   });
 }
-

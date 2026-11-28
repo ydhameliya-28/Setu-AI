@@ -103,6 +103,7 @@ class Settings:
             "http://127.0.0.1:8501",
             "http://localhost:8000",
             "http://127.0.0.1:8000",
+            "https://setu-ai-gold.vercel.app",
             "https://setu-ai.streamlit.app"
         ]
 

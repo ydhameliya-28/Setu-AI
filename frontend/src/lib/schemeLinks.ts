@@ -141,3 +141,21 @@ export function getDirectApplicationFormLink(
   return "https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx";
 }
 
+/**
+ * Validates that an external link uses a safe protocol (https/http only)
+ * to block javascript:, data:, or vbscript: XSS vectors.
+ */
+export function sanitizeExternalUrl(url: string | undefined | null): string {
+  if (!url || typeof url !== 'string') return '#';
+  const trimmed = url.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    // invalid URL
+  }
+  return '#';
+}
+

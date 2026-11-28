@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, UserProfile } from '../lib/types';
 import { askAssistant } from '../lib/api';
 import { getText } from '../lib/translations';
+import { sanitizeExternalUrl } from '../lib/schemeLinks';
 import { Send, Mic, MicOff, Volume2, Bot, User, Sparkles, ExternalLink } from 'lucide-react';
 
 interface ChatViewProps {
@@ -244,9 +245,9 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
                     <span>Matched Scheme: {msg.primary_scheme}</span>
                     {msg.retrieved_schemes?.[0]?.application_link && (
                       <a
-                        href={msg.retrieved_schemes[0].application_link}
+                        href={sanitizeExternalUrl(msg.retrieved_schemes[0].application_link)}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="text-agri-600 dark:text-emerald-400 hover:text-agri-800 underline flex items-center space-x-1"
                       >
                         <span>Portal</span>

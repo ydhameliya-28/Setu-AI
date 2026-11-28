@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
-import { checkBackendHealth, checkEligibility, getStoredAuth, clearAuth } from '../lib/api';
+import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser } from '../lib/api';
 import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
 import { LoginPage } from '../components/LoginPage';
@@ -69,12 +69,45 @@ export default function Home() {
       document.documentElement.classList.remove('dark');
     }
 
-    // Session check: if farmer was previously signed in, load user
-    const { user } = getStoredAuth();
+    // Session check: if farmer was previously signed in, load user and validate token with server
+    const { token, user } = getStoredAuth();
     if (user) {
       setCurrentUser(user);
+      if (token && token.split('.').length === 3) {
+        getCurrentUser(token).then((verifiedUser) => {
+          if (verifiedUser) {
+            setCurrentUser(verifiedUser);
+          }
+        });
+      }
     }
   }, []);
+
+  // Auto-logout after 30 minutes of inactivity when signed in
+  useEffect(() => {
+    if (!currentUser) return;
+    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const resetIdleTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        logoutSession();
+        localStorage.removeItem('setu_guest_mode');
+        setCurrentUser(null);
+        setCurrentPage('landing');
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    return () => {
+      clearTimeout(timer);
+      events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+    };
+  }, [currentUser]);
 
   const handleNavigate = (page: PageType, tab?: string) => {
     setCurrentPage(page);
@@ -125,7 +158,7 @@ export default function Home() {
   };
 
   const handleLogout = () => {
-    clearAuth();
+    logoutSession();
     localStorage.removeItem('setu_guest_mode');
     localStorage.removeItem('setu_guest_pass_used');
     setCurrentUser(null);

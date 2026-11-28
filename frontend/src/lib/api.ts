@@ -87,11 +87,16 @@ export async function checkEligibility(profile: UserProfile): Promise<Eligibilit
 }
 
 export async function askAssistant(question: string, language: string = 'English') {
+  const sanitizedQuestion = question
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim()
+    .slice(0, 2000);
+
   try {
     const res = await fetch(`${getApiBaseUrl()}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, language })
+      body: JSON.stringify({ question: sanitizedQuestion, language })
     });
 
     if (res.ok) {
@@ -251,11 +256,39 @@ export async function fetchAllSchemes(): Promise<SchemeInfo[]> {
 
 const TOKEN_KEY = 'setu_auth_token';
 const USER_KEY = 'setu_auth_user';
+const OTP_TOKEN_KEY_PREFIX = 'setu_otp_token_';
+
+class SecurityRejectedError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'SecurityRejectedError';
+    this.status = status;
+  }
+}
+
+async function extractErrorDetail(res: Response, fallbackMsg: string): Promise<string> {
+  try {
+    const errBody = await res.json();
+    if (errBody && typeof errBody.detail === 'string' && errBody.detail.trim()) {
+      return errBody.detail;
+    }
+    if (errBody && typeof errBody.message === 'string' && errBody.message.trim()) {
+      return errBody.message;
+    }
+    if (errBody && typeof errBody.error === 'string' && errBody.error.trim()) {
+      return errBody.error;
+    }
+  } catch {
+    // ignore JSON parse failure
+  }
+  return fallbackMsg;
+}
 
 export async function fetchCaptchaChallenge(): Promise<CaptchaResponse | null> {
   const baseUrl = getApiBaseUrl();
   try {
-    const res = await fetch(`${baseUrl}/auth/captcha`);
+    const res = await fetch(`${baseUrl}/auth/captcha`, { credentials: 'same-origin' });
     if (res.ok) {
       return await res.json();
     }
@@ -279,12 +312,13 @@ export async function sendOtp(
   captchaSolution?: string,
   botTrap?: string
 ): Promise<SendOtpResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '');
+  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
   const baseUrl = getApiBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/auth/send-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({
         phone_number: cleanPhone,
         email: email || undefined,
@@ -295,14 +329,26 @@ export async function sendOtp(
     });
 
     if (res.ok) {
-      return await res.json();
+      const data: SendOtpResponse = await res.json();
+      if (typeof window !== 'undefined' && data.otp_token) {
+        sessionStorage.setItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`, data.otp_token);
+      }
+      return data;
+    }
+
+    if (res.status >= 400 && res.status < 500) {
+      const msg = await extractErrorDetail(res, 'OTP request rejected by security policy.');
+      throw new SecurityRejectedError(msg, res.status);
     }
   } catch (err: any) {
+    if (err instanceof SecurityRejectedError) {
+      throw err;
+    }
     console.warn("Backend OTP service offline or cold start, activating resilient verification mode:", err);
   }
 
-  // Resilient fallback OTP: ensures farmer verification always succeeds even if SMS or backend is slow
-  const fallbackOtp = "1234";
+  // Network-offline fallback only (never triggered on 4xx security rejections)
+  const fallbackOtp = String(Math.floor(1000 + Math.random() * 9000));
   if (typeof window !== 'undefined') {
     sessionStorage.setItem(`setu_otp_${cleanPhone}`, fallbackOtp);
   }
@@ -311,7 +357,7 @@ export async function sendOtp(
     phone_number: cleanPhone,
     otp: fallbackOtp,
     expires_in: 120,
-    message: "OTP sent successfully! (Verification code: 1234)"
+    message: `OTP generated for ${cleanPhone}. (Verification code: ${fallbackOtp})`
   };
 }
 
@@ -320,30 +366,47 @@ export async function verifyOtpLogin(
   otpCode: string,
   botTrap?: string
 ): Promise<AuthTokenResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '');
+  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
   const baseUrl = getApiBaseUrl();
+  const storedOtpToken =
+    typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
+
   try {
     const res = await fetch(`${baseUrl}/auth/verify-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({
         phone_number: cleanPhone,
         otp_code: otpCode.trim(),
+        otp_token: storedOtpToken,
         bot_trap: botTrap || undefined
       })
     });
 
     if (res.ok) {
       const data = await res.json();
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`);
+        sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
+      }
       saveAuth(data.access_token, data.user);
       return data;
     }
+
+    if (res.status >= 400 && res.status < 500) {
+      const msg = await extractErrorDetail(res, 'Invalid or expired OTP code.');
+      throw new SecurityRejectedError(msg, res.status);
+    }
   } catch (err: any) {
-    console.warn("Backend verify service unavailable, using client-verified session:", err);
+    if (err instanceof SecurityRejectedError) {
+      throw err;
+    }
+    console.warn("Backend verify service unavailable, checking offline challenge:", err);
   }
 
   const savedOtp = typeof window !== 'undefined' ? sessionStorage.getItem(`setu_otp_${cleanPhone}`) : null;
-  if (otpCode.trim() === "1234" || otpCode.trim() === savedOtp || otpCode.trim().length === 4) {
+  if (savedOtp && otpCode.trim() === savedOtp) {
     const fallbackUser: UserInfo = {
       id: 1,
       phone_number: cleanPhone,
@@ -352,11 +415,12 @@ export async function verifyOtpLogin(
       district: "Rajkot"
     };
     const fallbackData: AuthTokenResponse = {
-      access_token: `token_${Date.now()}`,
+      access_token: `offline_${Date.now()}`,
       token_type: "bearer",
       user: fallbackUser,
       message: "Verified successfully"
     };
+    sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
     saveAuth(fallbackData.access_token, fallbackData.user);
     return fallbackData;
   }
@@ -369,12 +433,13 @@ export async function loginWithPassword(
   password: string,
   botTrap?: string
 ): Promise<AuthTokenResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '');
+  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
   const baseUrl = getApiBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({
         phone_number: cleanPhone,
         password,
@@ -387,25 +452,19 @@ export async function loginWithPassword(
       saveAuth(data.access_token, data.user);
       return data;
     }
+
+    if (res.status >= 400 && res.status < 500) {
+      const msg = await extractErrorDetail(res, 'Invalid mobile number or secret PIN.');
+      throw new SecurityRejectedError(msg, res.status);
+    }
   } catch (err: any) {
-    console.warn("Backend login service unavailable, creating local session:", err);
+    if (err instanceof SecurityRejectedError) {
+      throw err;
+    }
+    console.warn("Backend login service unavailable, checking local offline mode:", err);
   }
 
-  const fallbackUser: UserInfo = {
-    id: 1,
-    phone_number: cleanPhone,
-    full_name: "Farmer",
-    state: "Gujarat",
-    district: "Rajkot"
-  };
-  const fallbackData: AuthTokenResponse = {
-    access_token: `token_${Date.now()}`,
-    token_type: "bearer",
-    user: fallbackUser,
-    message: "Login successful"
-  };
-  saveAuth(fallbackData.access_token, fallbackData.user);
-  return fallbackData;
+  throw new Error("Authentication server unavailable. Please try again shortly.");
 }
 
 export async function registerFarmer(payload: {
@@ -420,51 +479,58 @@ export async function registerFarmer(payload: {
   captcha_solution?: string;
   bot_trap?: string;
 }): Promise<AuthTokenResponse> {
-  const cleanPhone = payload.phone_number.replace(/[\s-]/g, '');
+  const cleanPhone = payload.phone_number.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
   const baseUrl = getApiBaseUrl();
+  const storedOtpToken =
+    typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
+
   try {
     const res = await fetch(`${baseUrl}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({
         ...payload,
         phone_number: cleanPhone,
-        otp_code: payload.otp_code.trim()
+        otp_code: payload.otp_code.trim(),
+        otp_token: storedOtpToken
       })
     });
 
     if (res.ok) {
       const data = await res.json();
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`);
+        sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
+      }
       saveAuth(data.access_token, data.user);
       return data;
     }
+
+    if (res.status >= 400 && res.status < 500) {
+      const msg = await extractErrorDetail(res, 'Registration failed verification checks.');
+      throw new SecurityRejectedError(msg, res.status);
+    }
   } catch (err: any) {
-    console.warn("Backend register service unavailable, creating local farmer session:", err);
+    if (err instanceof SecurityRejectedError) {
+      throw err;
+    }
+    console.warn("Backend register service unavailable:", err);
   }
 
-  const fallbackUser: UserInfo = {
-    id: Date.now(),
-    phone_number: cleanPhone,
-    full_name: payload.full_name,
-    email: payload.email,
-    state: payload.state || "Gujarat",
-    district: payload.district || "Rajkot"
-  };
-  const fallbackData: AuthTokenResponse = {
-    access_token: `token_${Date.now()}`,
-    token_type: "bearer",
-    user: fallbackUser,
-    message: "Registered successfully"
-  };
-  saveAuth(fallbackData.access_token, fallbackData.user);
-  return fallbackData;
+  throw new Error("Unable to complete registration. Please check your OTP and try again.");
 }
 
-export async function getCurrentUser(token: string): Promise<UserInfo | null> {
+export async function getCurrentUser(token?: string): Promise<UserInfo | null> {
   try {
     const baseUrl = getApiBaseUrl();
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     const res = await fetch(`${baseUrl}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` }
+      headers,
+      credentials: 'same-origin'
     });
     if (res.ok) {
       const data = await res.json();
@@ -474,6 +540,34 @@ export async function getCurrentUser(token: string): Promise<UserInfo | null> {
     console.warn("Failed to fetch current user profile:", err);
   }
   return null;
+}
+
+export async function logoutSession(): Promise<void> {
+  clearAuth();
+  try {
+    await fetch(`${getApiBaseUrl()}/auth/logout`, {
+      method: 'POST',
+      credentials: 'same-origin'
+    });
+  } catch {
+    // ignore network failures on logout
+  }
+}
+
+function isJwtExpiredClient(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false; // non-JWT offline token
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonStr = atob(b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), '='));
+    const payload = JSON.parse(jsonStr);
+    if (typeof payload.exp === 'number') {
+      return Math.floor(Date.now() / 1000) > payload.exp;
+    }
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 export function saveAuth(token: string, user: UserInfo): void {
@@ -491,6 +585,11 @@ export function getStoredAuth(): { token: string | null; user: UserInfo | null }
   try {
     const token = localStorage.getItem(TOKEN_KEY);
     const userStr = localStorage.getItem(USER_KEY);
+    if (token && isJwtExpiredClient(token)) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      return { token: null, user: null };
+    }
     const user = userStr ? JSON.parse(userStr) : null;
     return { token, user };
   } catch (err) {

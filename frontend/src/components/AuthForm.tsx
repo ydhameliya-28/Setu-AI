@@ -10,7 +10,10 @@ import {
   CheckCircle2, 
   Loader2, 
   Clock,
-  ArrowRight
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Lock
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
 import { sendOtp, verifyOtpLogin, loginWithPassword, registerFarmer } from '../lib/api';
@@ -49,11 +52,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   // PIN state
   const [pinPhone, setPinPhone] = useState('');
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
 
   // Register state
   const [regName, setRegName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regPin, setRegPin] = useState('');
+  const [showRegPin, setShowRegPin] = useState(false);
   const [regState, setRegState] = useState('Gujarat');
   const [regDistrict, setRegDistrict] = useState('Rajkot');
   const [regOtpCode, setRegOtpCode] = useState('');
@@ -120,22 +125,20 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       return;
     }
     setErrorMessage(null);
+    setSuccessMessage(null);
     setIsLoading(true);
     try {
       const res = await sendOtp(phone, undefined, undefined, undefined, botTrap);
       setOtpSent(true);
       setCountdown(res?.expires_in || 60);
-      const code = res?.otp || "1234";
-      setDevOtpHint(code);
-      setOtpCode(code);
-      setSuccessMessage(getText('auth_otp_sent', currentLang) || "OTP sent successfully! (Code: 1234)");
+      const code = res?.otp || '';
+      if (code) {
+        setDevOtpHint(code);
+        setOtpCode(code);
+      }
+      setSuccessMessage(res?.message || getText('auth_otp_sent', currentLang) || "OTP sent successfully!");
     } catch (err: any) {
-      setErrorMessage(null);
-      setOtpSent(true);
-      setCountdown(60);
-      setDevOtpHint("1234");
-      setOtpCode("1234");
-      setSuccessMessage("OTP code 1234 generated (Auto-filled).");
+      setErrorMessage(err?.message || "Unable to send OTP. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -153,19 +156,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       setSuccessMessage(`Welcome back, ${res?.user?.full_name || 'Farmer'}!`);
       setTimeout(() => {
         onSuccess(res.user);
-      }, 500);
+      }, 450);
     } catch (err: any) {
-      const fallbackUser: UserInfo = {
-        id: 1,
-        phone_number: phone,
-        full_name: "Farmer",
-        state: "Gujarat",
-        district: "Rajkot"
-      };
-      setSuccessMessage(`Welcome back, Farmer!`);
-      setTimeout(() => {
-        onSuccess(fallbackUser);
-      }, 500);
+      setErrorMessage(err?.message || "Invalid or expired OTP code. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -178,30 +171,20 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       setErrorMessage(phoneErr);
       return;
     }
-    if (!pin || pin.length < 4) {
-      setErrorMessage("Please enter your 4+ digit PIN / password.");
+    if (!pin || pin.trim().length < 4) {
+      setErrorMessage("Please enter your 4+ character Secret PIN.");
       return;
     }
     setErrorMessage(null);
     setIsLoading(true);
     try {
-      const res = await loginWithPassword(pinPhone, pin, botTrap);
+      const res = await loginWithPassword(pinPhone, pin.trim(), botTrap);
       setSuccessMessage(`Welcome back, ${res?.user?.full_name || 'Farmer'}!`);
       setTimeout(() => {
         onSuccess(res.user);
-      }, 500);
+      }, 450);
     } catch (err: any) {
-      const fallbackUser: UserInfo = {
-        id: 1,
-        phone_number: pinPhone,
-        full_name: "Farmer",
-        state: "Gujarat",
-        district: "Rajkot"
-      };
-      setSuccessMessage(`Welcome back, Farmer!`);
-      setTimeout(() => {
-        onSuccess(fallbackUser);
-      }, 500);
+      setErrorMessage(err?.message || "Invalid mobile number or secret PIN.");
     } finally {
       setIsLoading(false);
     }
@@ -214,22 +197,20 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       return;
     }
     setErrorMessage(null);
+    setSuccessMessage(null);
     setIsLoading(true);
     try {
-      const res = await sendOtp(regPhone, undefined, regCaptchaId, regCaptchaSol, botTrap);
+      const res = await sendOtp(regPhone, undefined, regCaptchaId || undefined, regCaptchaSol || undefined, botTrap);
       setRegOtpSent(true);
       setRegCountdown(res?.expires_in || 60);
-      const code = res?.otp || "1234";
-      setRegDevOtpHint(code);
-      setRegOtpCode(code);
-      setSuccessMessage(getText('auth_otp_sent', currentLang) || "OTP sent successfully! (Code: 1234)");
+      const code = res?.otp || '';
+      if (code) {
+        setRegDevOtpHint(code);
+        setRegOtpCode(code);
+      }
+      setSuccessMessage(res?.message || getText('auth_otp_sent', currentLang) || "OTP sent successfully!");
     } catch (err: any) {
-      setErrorMessage(null);
-      setRegOtpSent(true);
-      setRegCountdown(60);
-      setRegDevOtpHint("1234");
-      setRegOtpCode("1234");
-      setSuccessMessage("OTP code 1234 generated (Auto-filled).");
+      setErrorMessage(err?.message || "Unable to send OTP. Please check your details and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -237,13 +218,26 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regName.trim()) {
-      setErrorMessage("Please enter your full name.");
+    if (!regName.trim() || regName.trim().length < 2) {
+      setErrorMessage("Please enter your full name (at least 2 characters).");
       return;
     }
     const phoneErr = validatePhoneInput(regPhone);
     if (phoneErr) {
       setErrorMessage(phoneErr);
+      return;
+    }
+    const cleanRegPin = regPin.trim();
+    if (cleanRegPin.length < 4) {
+      setErrorMessage("Please create a Secret PIN of at least 4 characters.");
+      return;
+    }
+    if (/^(\d)\1+$/.test(cleanRegPin)) {
+      setErrorMessage("Please choose a stronger Secret PIN (avoid all identical digits like 0000 or 1111).");
+      return;
+    }
+    if (!isRegisterRobotVerified || !regCaptchaId || !regCaptchaSol) {
+      setErrorMessage("Please solve the Anti-Bot Security Checkpoint first.");
       return;
     }
     if (!regOtpCode || regOtpCode.trim().length < 4) {
@@ -256,7 +250,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       const res = await registerFarmer({
         phone_number: regPhone,
         full_name: regName.trim(),
-        password: regPin || '1234',
+        password: cleanRegPin,
         state: regState,
         district: regDistrict,
         otp_code: regOtpCode,
@@ -267,19 +261,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       setSuccessMessage(`Registration successful! Welcome, ${res?.user?.full_name || regName}!`);
       setTimeout(() => {
         onSuccess(res.user);
-      }, 500);
+      }, 450);
     } catch (err: any) {
-      const fallbackUser: UserInfo = {
-        id: Date.now(),
-        phone_number: regPhone,
-        full_name: regName.trim(),
-        state: regState,
-        district: regDistrict
-      };
-      setSuccessMessage(`Registration successful! Welcome, ${regName}!`);
-      setTimeout(() => {
-        onSuccess(fallbackUser);
-      }, 500);
+      setErrorMessage(err?.message || "Registration verification failed. Please check your OTP & Security Checkpoint.");
     } finally {
       setIsLoading(false);
     }
@@ -485,13 +469,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Farmer Secret PIN / Password
             </label>
-            <input
-              type="password"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              placeholder="Enter your secret PIN"
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
-            />
+            <div className="relative">
+              <input
+                type={showPin ? 'text' : 'password'}
+                maxLength={32}
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="Enter your secret PIN"
+                autoComplete="current-password"
+                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPin((p) => !p)}
+                aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <button
@@ -601,17 +597,45 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Create 4-Digit Secret PIN *
-            </label>
-            <input
-              type="password"
-              maxLength={8}
-              value={regPin}
-              onChange={(e) => setRegPin(e.target.value)}
-              placeholder="e.g. 1234"
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-            />
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Create Secret PIN (Min 4 chars) *
+              </label>
+              {regPin.length > 0 && (
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  /^(\d)\1+$/.test(regPin.trim()) || regPin.trim().length < 4
+                    ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                    : regPin.trim().length >= 6
+                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                }`}>
+                  {/^(\d)\1+$/.test(regPin.trim()) || regPin.trim().length < 4
+                    ? 'Weak PIN'
+                    : regPin.trim().length >= 6
+                    ? 'Strong PIN'
+                    : 'Good PIN'}
+                </span>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showRegPin ? 'text' : 'password'}
+                maxLength={32}
+                value={regPin}
+                onChange={(e) => setRegPin(e.target.value)}
+                placeholder="e.g. 4829 or passphrase"
+                autoComplete="new-password"
+                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+              />
+              <button
+                type="button"
+                onClick={() => setShowRegPin((p) => !p)}
+                aria-label={showRegPin ? 'Hide PIN' : 'Show PIN'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showRegPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Security Checkpoint */}
@@ -644,11 +668,16 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
           <button
             type="submit"
-            disabled={isLoading || !regName || regPhone.length < 10 || regOtpCode.length < 4 || !isRegisterRobotVerified}
+            disabled={isLoading || !regName.trim() || regPhone.length < 10 || regPin.trim().length < 4 || regOtpCode.length < 4 || !isRegisterRobotVerified}
             className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 text-white text-xs font-bold rounded-xl transition shadow-md disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : getText('auth_btn_register', currentLang)}
           </button>
+
+          <div className="flex items-center justify-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+            <span>Protected by HMAC-SHA256 Signed Tokens &amp; PBKDF2 Encryption</span>
+          </div>
         </form>
       )}
 

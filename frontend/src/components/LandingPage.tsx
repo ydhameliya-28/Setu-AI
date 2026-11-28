@@ -921,9 +921,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-center sm:text-left">
             <p>© 2026 Setu AI. Developed for Indian Farmers. All Scheme Data Grounded in Govt Gazettes.</p>
             <div className="flex items-center space-x-4">
-              <a href="https://pmkisan.gov.in" target="_blank" rel="noreferrer" className="hover:text-white transition">PM-KISAN</a>
-              <a href="https://agricoop.nic.in" target="_blank" rel="noreferrer" className="hover:text-white transition">AgriCoop</a>
-              <a href="https://digitalindia.gov.in" target="_blank" rel="noreferrer" className="hover:text-white transition">Digital India</a>
+              <a href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">PM-KISAN</a>
+              <a href="https://agricoop.nic.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">AgriCoop</a>
+              <a href="https://digitalindia.gov.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Digital India</a>
             </div>
           </div>
         </div>
