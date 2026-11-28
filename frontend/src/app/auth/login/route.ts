@@ -69,12 +69,12 @@ export async function POST(request: NextRequest) {
       existingCred && existingCred.phone === phoneCheck.clean
         ? existingCred.user
         : {
-          id: 1,
-          phone_number: phoneCheck.clean,
-          full_name: `Farmer ${phoneCheck.clean.slice(-4)}`,
-          state: 'Gujarat',
-          district: 'Rajkot',
-        };
+            id: 1,
+            phone_number: phoneCheck.clean,
+            full_name: `Farmer ${phoneCheck.clean.slice(-4)}`,
+            state: 'Gujarat',
+            district: 'Rajkot',
+          };
 
     if (isDatabaseConfigured()) {
       const dbUser = await findUserByPhone(phoneCheck.clean);

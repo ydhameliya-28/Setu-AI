@@ -17,7 +17,6 @@ import { LocatorView } from '../components/LocatorView';
 import { SchemeExplorer } from '../components/SchemeExplorer';
 import { AuthModal } from '../components/AuthModal';
 import { DocumentsRegulationsView } from '../components/DocumentsRegulationsView';
-import { AnalyticsView } from '../components/AnalyticsView';
 import { 
   Sprout, 
   Menu, 
@@ -334,7 +333,6 @@ export default function Home() {
                 {activeTab === 'locator' && '📍 CSC Kendra Locator'}
                 {activeTab === 'schemes' && '📚 929 Direct Scheme Directory'}
                 {activeTab === 'documents' && '📜 Documents & Government Regulations'}
-                {activeTab === 'analytics' && '📈 Users & Progress'}
               </span>
             </div>
           </div>
@@ -466,13 +464,6 @@ export default function Home() {
           {activeTab === 'documents' && (
             <div className="space-y-6">
               <DocumentsRegulationsView currentLang={currentLang} />
-            </div>
-          )}
-
-          {/* Tab 7: App Users, Live Viewers & Platform Progress */}
-          {activeTab === 'analytics' && (
-            <div className="space-y-6">
-              <AnalyticsView currentLang={currentLang} />
             </div>
           )}
         </main>

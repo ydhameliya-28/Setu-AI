@@ -691,18 +691,6 @@ export async function submitSchemeApplication(
   };
 }
 
-export async function fetchRealAnalytics() {
-  const res = await fetch('/api/analytics', {
-    method: 'GET',
-    credentials: 'same-origin',
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error('Failed to load live database analytics.');
-  }
-  return res.json();
-}
-
 export async function trackAppVisit(page: string = '/'): Promise<void> {
   if (typeof window === 'undefined') return;
   try {
