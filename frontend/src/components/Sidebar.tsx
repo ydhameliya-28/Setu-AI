@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
+import { LanguageSelector } from './LanguageSelector';
 
 interface SidebarProps {
   currentLang: string;
@@ -33,6 +34,7 @@ interface SidebarProps {
   onToggleDarkMode: () => void;
   currentUser: UserInfo | null;
   onLogout: () => void;
+  onSignIn?: () => void;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
@@ -49,6 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleDarkMode,
   currentUser,
   onLogout,
+  onSignIn,
   isCollapsed,
   onToggleCollapse,
   mobileOpen,
@@ -216,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 </div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {getText(currentLang, 'portal_title')}
+                  {getText('app_tagline', currentLang)}
                 </span>
               </div>
             )}
@@ -348,24 +351,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Language Selector */}
           {!isCollapsed ? (
-            <div className="flex items-center space-x-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
-              <Globe className="w-4 h-4 text-slate-400 shrink-0" />
-              <select
-                value={currentLang}
-                onChange={(e) => onLanguageChange(e.target.value)}
-                className="w-full bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
-              >
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <option 
-                    key={lang.value} 
-                    value={lang.value}
-                    className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                  >
-                    {lang.nativeLabel} ({lang.label})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <LanguageSelector
+              currentLang={currentLang}
+              onLanguageChange={onLanguageChange}
+              variant="sidebar"
+              showBothLabels={true}
+            />
           ) : (
             <button
               onClick={() => {
@@ -426,7 +417,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="truncate">Guest Farmer</span>
                   <button 
-                    onClick={onLogout}
+                    onClick={onSignIn || onLogout}
                     className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline text-xs"
                   >
                     Sign In

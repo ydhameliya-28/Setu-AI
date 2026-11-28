@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
 import { getText } from '../lib/translations';
-import { getDirectApplicationFormLink } from '../lib/schemeLinks';
+import { getDirectApplicationFormLink, sanitizeExternalUrl } from '../lib/schemeLinks';
 import { subscribeSchemeAlert, getStoredAuth } from '../lib/api';
 import { 
   CheckCircle2, 
@@ -40,20 +40,22 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [alertSuccess, setAlertSuccess] = useState(false);
+  const [alertError, setAlertError] = useState<string | null>(null);
   const [alertResult, setAlertResult] = useState<AlertSubscribeResponse | null>(null);
   const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
 
   // Auto-fill phone from logged-in user if available
   useEffect(() => {
     const auth = getStoredAuth();
-    if (auth.user?.phone_number && !phoneNumber) {
-      setPhoneNumber(auth.user.phone_number);
+    if (auth.user?.phone_number) {
+      setPhoneNumber((prev) => prev || auth.user?.phone_number || '');
     }
   }, []);
 
   const openAlertModal = (scheme: SchemeInfo) => {
     setAlertModalScheme(scheme);
     setAlertSuccess(false);
+    setAlertError(null);
     setAlertResult(null);
     const auth = getStoredAuth();
     if (auth.user?.phone_number) {
@@ -93,22 +95,31 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     }
   };
 
+  // Escape user/scheme strings before injecting into printable HTML
+  const escapeHtml = (value: unknown): string =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   // 1-Click Printable Application Kit generator
   const printApplicationKit = (scheme: SchemeInfo) => {
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
     if (!printWindow) return;
+    printWindow.opener = null;
 
-    const directFormUrl = getDirectApplicationFormLink(
-      scheme.scheme_name,
-      scheme.application_link,
-      scheme.state
+    const safeFormUrl = sanitizeExternalUrl(
+      getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state)
     );
+    const safeFormUrlHtml = escapeHtml(safeFormUrl);
 
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Setu AI - ${scheme.scheme_name} Application Kit</title>
+        <title>Setu AI - ${escapeHtml(scheme.scheme_name)} Application Kit</title>
         <style>
           body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #1e293b; line-height: 1.6; }
           .header { border-bottom: 2px solid #16a34a; padding-bottom: 16px; margin-bottom: 24px; }
@@ -129,25 +140,25 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             <button class="btn no-print" onclick="window.print()">Print This Kit (Ctrl+P)</button>
           </div>
           <h1>🌾 Setu AI - Official Application Kit</h1>
-          <p>Government Scheme Discovery & Farmer Document Checklist</p>
+          <p>Government Scheme Discovery &amp; Farmer Document Checklist</p>
         </div>
 
         <div class="box">
           <span class="badge">OFFICIAL SCHEME PROFILE</span>
-          <h2 style="border:none; margin-top:8px;">${scheme.scheme_name}</h2>
-          <p><strong>Department:</strong> ${scheme.department || 'Government Agricultural Department'}</p>
-          <p><strong>Region / State:</strong> ${scheme.state}</p>
-          <p><strong>Financial Subsidy / Benefit:</strong> <span style="color:#166534; font-weight:bold;">${scheme.benefit || 'Direct government assistance'}</span></p>
-          <p><strong>Direct Online Application Form:</strong> <a href="${directFormUrl}" target="_blank">${directFormUrl}</a></p>
+          <h2 style="border:none; margin-top:8px;">${escapeHtml(scheme.scheme_name)}</h2>
+          <p><strong>Department:</strong> ${escapeHtml(scheme.department || 'Government Agricultural Department')}</p>
+          <p><strong>Region / State:</strong> ${escapeHtml(scheme.state)}</p>
+          <p><strong>Financial Subsidy / Benefit:</strong> <span style="color:#166534; font-weight:bold;">${escapeHtml(scheme.benefit || 'Direct government assistance')}</span></p>
+          <p><strong>Direct Online Application Form:</strong> <a href="${safeFormUrlHtml}" target="_blank" rel="noopener noreferrer">${safeFormUrlHtml}</a></p>
         </div>
 
         ${userProfile ? `
           <div class="box">
             <h3 style="margin:0 0 8px 0; color:#0f172a;">Farmer Verified Data</h3>
-            <p><strong>Farmer Name:</strong> ${userProfile.farmer_name || 'Registered Applicant'}</p>
-            <p><strong>Landholding:</strong> ${userProfile.land_size} Hectares (${(userProfile.land_size * 2.47).toFixed(2)} Acres)</p>
-            <p><strong>State & District:</strong> ${userProfile.state} - ${userProfile.district || 'All Districts'}</p>
-            <p><strong>Social Category:</strong> ${userProfile.category} | <strong>Occupation:</strong> ${userProfile.occupation}</p>
+            <p><strong>Farmer Name:</strong> ${escapeHtml(userProfile.farmer_name || 'Registered Applicant')}</p>
+            <p><strong>Landholding:</strong> ${escapeHtml(userProfile.land_size)} Hectares (${escapeHtml((userProfile.land_size * 2.47).toFixed(2))} Acres)</p>
+            <p><strong>State &amp; District:</strong> ${escapeHtml(userProfile.state)} - ${escapeHtml(userProfile.district || 'All Districts')}</p>
+            <p><strong>Social Category:</strong> ${escapeHtml(userProfile.category)} | <strong>Occupation:</strong> ${escapeHtml(userProfile.occupation)}</p>
           </div>
         ` : ''}
 
@@ -159,13 +170,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             'Bank Account Passbook (Aadhaar linked for Direct Benefit Transfer)',
             'Passport-size Photograph',
             'Caste Certificate (if claiming OBC/SC/ST benefits)'
-          ]).map(d => `<li>[ &nbsp; ] ${d}</li>`).join('')}
+          ]).map(d => `<li>[ &nbsp; ] ${escapeHtml(d)}</li>`).join('')}
         </ul>
 
         <h2>🎯 Steps to Submit Your Application</h2>
         <ol>
           <li>Gather the verified photocopies of the documents checked above.</li>
-          <li>Visit the official application form portal: <strong>${directFormUrl}</strong></li>
+          <li>Visit the official application form portal: <strong>${safeFormUrlHtml}</strong></li>
           <li>Alternatively, visit your local <strong>Gram Panchayat VCE (Computer Operator)</strong> or nearest <strong>Jan Seva Kendra (CSC)</strong>.</li>
           <li>Submit application before the deadline and collect the acknowledgment receipt number for tracking.</li>
         </ol>
@@ -187,12 +198,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     e.preventDefault();
     if (!alertModalScheme || !phoneNumber.trim()) return;
     setIsSubscribing(true);
+    setAlertError(null);
     try {
       const res = await subscribeSchemeAlert(phoneNumber, alertModalScheme.scheme_name);
       setAlertResult(res);
       setAlertSuccess(true);
-    } catch (err) {
-      console.error("Alert registration failed:", err);
+    } catch (err: any) {
+      setAlertError(err?.message || 'Unable to activate WhatsApp alert right now. Please try again.');
     } finally {
       setIsSubscribing(false);
     }
@@ -432,7 +444,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       href={getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 bg-agri-700 hover:bg-agri-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer active:scale-98"
+                      className="px-4 py-2 bg-agri-700 hover:bg-agri-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer active:scale-[0.98]"
                       title={`Apply on Official Government Portal for ${scheme.scheme_name}`}
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -522,7 +534,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
                     <span>Instant WhatsApp Message Sent:</span>
                   </div>
-                  <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-emerald-200/50 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 font-sans whitespace-pre-line leading-relaxed shadow-xs">
+                  <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-emerald-200/50 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 font-sans whitespace-pre-line leading-relaxed shadow-sm">
                     {alertResult.greeting_preview}
                   </div>
                 </div>
@@ -555,6 +567,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               </div>
             ) : (
               <form onSubmit={handleRegisterAlert} className="space-y-4">
+                {alertError && (
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
+                    {alertError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase mb-1">
                     WhatsApp / Mobile Number

@@ -8,7 +8,6 @@ import {
   CheckCircle2, 
   ArrowRight, 
   PhoneCall, 
-  Globe, 
   Sun, 
   Moon, 
   ChevronDown,
@@ -21,6 +20,7 @@ import {
   X
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
+import { LanguageSelector } from './LanguageSelector';
 
 interface LandingPageProps {
   currentLang: string;
@@ -130,26 +130,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
 
             {/* Language Selector */}
-            <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-semibold">
-              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <select
-                value={currentLang}
-                onChange={(e) => onLanguageChange(e.target.value)}
-                className="bg-transparent text-slate-900 dark:text-slate-100 font-bold focus:outline-none cursor-pointer max-w-[65px] sm:max-w-none text-xs"
-              >
-                <option value="English" className="dark:bg-slate-800">English</option>
-                <option value="Gujarati" className="dark:bg-slate-800">ગુજરાતી</option>
-                <option value="Hindi" className="dark:bg-slate-800">हिंदी</option>
-                <option value="Marathi" className="dark:bg-slate-800">मराठी</option>
-                <option value="Punjabi" className="dark:bg-slate-800">ਪੰਜਾਬੀ</option>
-                <option value="Bengali" className="dark:bg-slate-800">বাংলা</option>
-                <option value="Telugu" className="dark:bg-slate-800">తెలుగు</option>
-                <option value="Tamil" className="dark:bg-slate-800">தமிழ்</option>
-                <option value="Kannada" className="dark:bg-slate-800">ಕನ್ನಡ</option>
-                <option value="Malayalam" className="dark:bg-slate-800">മലയാളം</option>
-                <option value="Odia" className="dark:bg-slate-800">ଓડ଼િଆ</option>
-              </select>
-            </div>
+            <LanguageSelector
+              currentLang={currentLang}
+              onLanguageChange={onLanguageChange}
+              variant="compact"
+            />
 
             {/* Desktop / Tablet Auth Buttons (hidden on small mobile, accessible via hamburger) */}
             <div className="hidden sm:flex items-center space-x-2">
@@ -303,7 +288,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6">
             {/* Top Innovation Pill Badge */}
-            <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-300/80 dark:border-emerald-700/60 shadow-xs backdrop-blur-sm max-w-full">
+            <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-300/80 dark:border-emerald-700/60 shadow-sm backdrop-blur-sm max-w-full">
               <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="truncate sm:whitespace-normal">
                 {isGujarati
@@ -426,7 +411,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Pillar 1: Grounded Rules */}
           <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
             <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
                 🏛️
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
@@ -447,7 +432,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Pillar 2: Zero Middlemen */}
           <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
             <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
                 🛡️
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
@@ -468,7 +453,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Pillar 3: Inclusive Regional Access */}
           <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
             <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-xs">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
                 🗣️
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
@@ -806,7 +791,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className={`rounded-2xl transition-all duration-200 overflow-hidden ${
                     isOpen 
                       ? 'bg-white dark:bg-slate-900 border-2 border-emerald-500/70 dark:border-emerald-500/80 shadow-md ring-1 ring-emerald-500/20' 
-                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-xs'
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
                   }`}
                 >
                   <button
@@ -904,7 +889,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               <a
                 href="tel:1551"
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white border border-slate-700 flex items-center justify-center space-x-2 text-xs"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center space-x-2 text-xs"
               >
                 <PhoneCall className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Kisan Helpline: 1800-180-1551 (1551)</span>

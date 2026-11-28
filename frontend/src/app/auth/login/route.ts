@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  isBotTrapTriggered,
+  parseAuthJsonBody,
   validateIndianPhone,
   validatePinStrength,
   verifyPinHash,
   verifyCredentialCookieValue,
-  verifyLockoutCookieValue,
-  signLockoutCookieValue,
+  checkPhoneAuthLockout,
+  buildLockoutFailureResponse,
+  mapRecordToSessionUser,
   signJwt,
   setSessionCookie,
   setCookieOptions,
@@ -18,14 +19,9 @@ import { isDatabaseConfigured, findUserByPhone, updateLastLogin } from '../../..
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ detail: 'Invalid JSON request body.' }, { status: 400 });
-    }
-
-    if (isBotTrapTriggered(body.bot_trap)) {
-      return NextResponse.json({ detail: 'Automated bot activity blocked.' }, { status: 403 });
-    }
+    const parsed = await parseAuthJsonBody(request);
+    if ('error' in parsed) return parsed.error;
+    const { body } = parsed;
 
     const phoneCheck = validateIndianPhone(body.phone_number);
     if (!phoneCheck.valid) {
@@ -37,81 +33,65 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: pinCheck.error }, { status: 400 });
     }
 
-    const nowSec = Math.floor(Date.now() / 1000);
-    const cookieLock = verifyLockoutCookieValue(request.cookies.get(LOCK_COOKIE)?.value, phoneCheck.clean);
-    if (nowSec < cookieLock.lockUntil) {
-      const wait = cookieLock.lockUntil - nowSec;
-      return NextResponse.json(
-        { detail: `Too many failed login attempts. Try again in ${wait} seconds.` },
-        { status: 429, headers: { 'Retry-After': String(wait) } }
-      );
-    }
+    const lock = checkPhoneAuthLockout(request, phoneCheck.clean, 'Too many failed login attempts. Try again');
+    if (lock.lockedResponse) return lock.lockedResponse;
 
     const secure = isHttpsRequest(request);
-    const failWithLockout = (message: string) => {
-      const nextCount = cookieLock.count + 1;
-      const lockUntil = nextCount >= 5 ? nowSec + 300 : 0;
-      const errResp = NextResponse.json(
-        {
-          detail:
-            lockUntil > 0
-              ? 'Too many incorrect PIN attempts. Account locked for 5 minutes.'
-              : `${message} ${5 - nextCount} attempt(s) remaining.`,
-        },
-        { status: lockUntil > 0 ? 429 : 401 }
+    const failWithLockout = (message: string) =>
+      buildLockoutFailureResponse(
+        phoneCheck.clean,
+        lock.count,
+        lock.nowSec,
+        secure,
+        `${message} ${Math.max(1, 5 - (lock.count + 1))} attempt(s) remaining.`,
+        'Too many incorrect PIN attempts. Account locked for 5 minutes.'
       );
-      errResp.cookies.set(LOCK_COOKIE, signLockoutCookieValue(phoneCheck.clean, nextCount, lockUntil), setCookieOptions(600, secure));
-      return errResp;
-    };
 
     const existingCred = verifyCredentialCookieValue(request.cookies.get(CRED_COOKIE)?.value);
-    let user =
-      existingCred && existingCred.phone === phoneCheck.clean
-        ? existingCred.user
-        : {
-            id: 1,
-            phone_number: phoneCheck.clean,
-            full_name: `Farmer ${phoneCheck.clean.slice(-4)}`,
-            state: 'Gujarat',
-            district: 'Rajkot',
-          };
+    const hasMatchingCookieCred = Boolean(existingCred && existingCred.phone === phoneCheck.clean);
+    let user = hasMatchingCookieCred ? existingCred!.user : null;
 
     if (isDatabaseConfigured()) {
       const dbUser = await findUserByPhone(phoneCheck.clean);
-      if (dbUser) {
-        if (dbUser.is_active === false) {
-          return NextResponse.json({ detail: 'This account is deactivated.' }, { status: 403 });
-        }
-        if (dbUser.password_hash) {
-          if (!verifyPinHash(pinCheck.pin, dbUser.password_hash)) {
-            return failWithLockout('Invalid mobile number or secret PIN.');
-          }
-        } else if (existingCred && existingCred.phone === phoneCheck.clean) {
-          if (!verifyPinHash(pinCheck.pin, existingCred.pinHash)) {
-            return failWithLockout('Invalid mobile number or secret PIN.');
-          }
-        }
-        await updateLastLogin(phoneCheck.clean);
-        user = {
-          id: dbUser.id,
-          phone_number: dbUser.phone_number,
-          full_name: dbUser.full_name || `Farmer ${dbUser.phone_number.slice(-4)}`,
-          state: dbUser.state || 'Gujarat',
-          district: dbUser.district || 'Rajkot',
-        };
-      } else {
+      if (!dbUser) {
         return NextResponse.json(
           { detail: 'No account found with this mobile number. Please register first or sign in with OTP.' },
           { status: 401 }
         );
       }
-    } else if (existingCred && existingCred.phone === phoneCheck.clean) {
-      if (!verifyPinHash(pinCheck.pin, existingCred.pinHash)) {
+      if (dbUser.is_active === false) {
+        return NextResponse.json({ detail: 'This account is deactivated.' }, { status: 403 });
+      }
+      if (dbUser.password_hash) {
+        if (!verifyPinHash(pinCheck.pin, dbUser.password_hash)) {
+          return failWithLockout('Invalid mobile number or secret PIN.');
+        }
+      } else if (hasMatchingCookieCred) {
+        if (!verifyPinHash(pinCheck.pin, existingCred!.pinHash)) {
+          return failWithLockout('Invalid mobile number or secret PIN.');
+        }
+      } else {
+        return NextResponse.json(
+          { detail: 'No Secret PIN is set for this number yet. Please sign in with OTP or register with a PIN.' },
+          { status: 401 }
+        );
+      }
+
+      await updateLastLogin(phoneCheck.clean);
+      user = mapRecordToSessionUser(dbUser);
+    } else {
+      if (!hasMatchingCookieCred) {
+        return NextResponse.json(
+          { detail: 'No Secret PIN is registered for this device session. Please register first or sign in with OTP.' },
+          { status: 401 }
+        );
+      }
+      if (!verifyPinHash(pinCheck.pin, existingCred!.pinHash)) {
         return failWithLockout('Invalid mobile number or secret PIN.');
       }
     }
 
-    const token = signJwt(user);
+    const token = signJwt(user!);
     const response = NextResponse.json({
       access_token: token,
       token_type: 'bearer',

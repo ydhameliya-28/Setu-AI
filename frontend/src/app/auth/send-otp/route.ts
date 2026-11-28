@@ -1,28 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  isBotTrapTriggered,
+  parseAuthJsonBody,
   validateIndianPhone,
   validateGenuineEmail,
   verifySignedCaptcha,
   checkOtpSendVelocity,
   createOtpChallenge,
-  verifyLockoutCookieValue,
+  checkPhoneAuthLockout,
   setCookieOptions,
   isHttpsRequest,
   OTP_COOKIE,
-  LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ detail: 'Invalid JSON request body.' }, { status: 400 });
-    }
-
-    if (isBotTrapTriggered(body.bot_trap)) {
-      return NextResponse.json({ detail: 'Automated bot activity blocked.' }, { status: 403 });
-    }
+    const parsed = await parseAuthJsonBody(request);
+    if ('error' in parsed) return parsed.error;
+    const { body } = parsed;
 
     const phoneCheck = validateIndianPhone(body.phone_number);
     if (!phoneCheck.valid) {
@@ -34,7 +28,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: emailCheck.error }, { status: 400 });
     }
 
-    // If a CAPTCHA challenge was supplied (e.g., registration tab), validate without consuming nonce yet
     if (body.captcha_id || body.captcha_solution) {
       const captchaCheck = verifySignedCaptcha(body.captcha_id, body.captcha_solution, false);
       if (!captchaCheck.valid) {
@@ -42,15 +35,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const nowSec = Math.floor(Date.now() / 1000);
-    const cookieLock = verifyLockoutCookieValue(request.cookies.get(LOCK_COOKIE)?.value, phoneCheck.clean);
-    if (nowSec < cookieLock.lockUntil) {
-      const wait = cookieLock.lockUntil - nowSec;
-      return NextResponse.json(
-        { detail: `Too many failed verification attempts. Try again in ${wait} seconds.` },
-        { status: 429, headers: { 'Retry-After': String(wait) } }
-      );
-    }
+    const lock = checkPhoneAuthLockout(request, phoneCheck.clean);
+    if (lock.lockedResponse) return lock.lockedResponse;
 
     const velocity = checkOtpSendVelocity(phoneCheck.clean);
     if (!velocity.allowed) {

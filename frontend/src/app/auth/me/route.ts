@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJwt, SESSION_COOKIE } from '../../../lib/serverSecurity';
+import { verifyJwt, mapRecordToSessionUser, SESSION_COOKIE } from '../../../lib/serverSecurity';
 import { isDatabaseConfigured, findUserByPhone } from '../../../lib/db';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || '';
@@ -19,13 +21,7 @@ export async function GET(request: NextRequest) {
   if (isDatabaseConfigured() && user.phone_number) {
     const dbUser = await findUserByPhone(user.phone_number);
     if (dbUser) {
-      user = {
-        id: dbUser.id,
-        phone_number: dbUser.phone_number,
-        full_name: dbUser.full_name || user.full_name,
-        state: dbUser.state || user.state,
-        district: dbUser.district || user.district,
-      };
+      user = mapRecordToSessionUser(dbUser);
     }
   }
 

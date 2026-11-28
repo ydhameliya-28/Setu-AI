@@ -128,7 +128,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               <select
                 value={selectedState}
                 onChange={(e) => setSelectedState(e.target.value)}
-                className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer shadow-xs"
+                className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-10 pr-10 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer shadow-sm"
               >
                 <option 
                   value="All" 
@@ -179,8 +179,8 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             }}
             className={`text-xs px-3 py-1 rounded-full border transition font-bold ${
               selectedState === 'Gujarat' && !searchTerm
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                : 'bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
             }`}
           >
             🚜 i-Khedut Gujarat
@@ -191,7 +191,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               onClick={() => setSearchTerm(tag)}
               className={`text-xs px-3 py-1 rounded-full border transition font-medium ${
                 searchTerm.toLowerCase() === tag.toLowerCase()
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
               }`}
             >
@@ -271,7 +271,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             return (
               <div
                 key={scheme.scheme_id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition flex flex-col justify-between"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition flex flex-col justify-between"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between text-xs gap-1.5 mb-2">
@@ -315,7 +315,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
                       href={directLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-xs transition"
+                      className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-sm transition"
                     >
                       <span>{isIkhedutScheme ? 'Apply on i-Khedut 🚜' : 'Apply'}</span>
                       <ExternalLink className="w-3 h-3" />

@@ -27,7 +27,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity animate-fade-in"
       onClick={onClose}
     >
       <div 
@@ -42,7 +42,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 className="text-base font-bold tracking-tight">
                 {getText('auth_modal_title', currentLang)}
               </h2>
-              <p className="text-2xs text-agri-100 dark:text-gray-400">
+              <p className="text-[10px] text-agri-100 dark:text-gray-400">
                 સેતુ સુરક્ષિત ખેડૂત પ્રવેશ / सेतु सुरक्षित किसान लॉगिन
               </p>
             </div>

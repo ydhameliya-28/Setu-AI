@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createSignedCaptcha } from '../../../lib/serverSecurity';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const challenge = createSignedCaptcha();
   return NextResponse.json(challenge, {

@@ -153,7 +153,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
                 {centerData.csc_centers.map((csc, idx) => (
                   <div
                     key={idx}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs hover:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 transition"
                   >
                     <div className="flex items-start justify-between">
                       <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">

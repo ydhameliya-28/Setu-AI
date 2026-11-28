@@ -74,7 +74,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Anti-Bot Checkpoint
-  const [isGuestRobotVerified, setIsGuestRobotVerified] = useState<boolean>(false);
   const [isRegisterRobotVerified, setIsRegisterRobotVerified] = useState<boolean>(false);
 
   // Cooldown timer tick for OTP resend
@@ -98,10 +97,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     setIsRegisterRobotVerified(verified);
     setRegCaptchaId(id || '');
     setRegCaptchaSol(sol || '');
-  }, []);
-
-  const handleGuestVerify = useCallback((v: boolean) => {
-    setIsGuestRobotVerified(v);
   }, []);
 
   const validatePhoneInput = (p: string) => {
@@ -279,7 +274,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               <h2 className="text-base font-bold">
                 {getText('auth_modal_title', currentLang)}
               </h2>
-              <p className="text-2xs text-emerald-100 dark:text-gray-400">
+              <p className="text-[10px] text-emerald-100 dark:text-gray-400">
                 Sign in to save your profile, generate PDF kits, and get alerts
               </p>
             </div>
@@ -301,7 +296,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           onClick={() => { setTab('otp'); setErrorMessage(null); }}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             tab === 'otp'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-2xs'
+              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
           }`}
         >
@@ -312,7 +307,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           onClick={() => { setTab('pin'); setErrorMessage(null); }}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             tab === 'pin'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-2xs'
+              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
           }`}
         >
@@ -323,7 +318,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           onClick={() => { setTab('register'); setErrorMessage(null); }}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             tab === 'register'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-2xs'
+              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
           }`}
         >
@@ -376,14 +371,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                   placeholder={getText('auth_phone_placeholder', currentLang)}
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleSendOtp}
                 disabled={isLoading || phone.length < 10 || countdown > 0}
-                className="w-full sm:w-auto px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-xs cursor-pointer shrink-0"
+                className="w-full sm:w-auto px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-sm cursor-pointer shrink-0"
               >
                 {isLoading && !otpSent ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -406,7 +401,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                   <span>Enter 4-Digit Verification Code</span>
                 </span>
                 {devOtpHint && (
-                  <span className="font-mono text-2xs px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold">
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold">
                     {getText('auth_otp_demo_hint', currentLang)} {devOtpHint}
                   </span>
                 )}
@@ -417,7 +412,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="• • • •"
-                className="w-full text-center tracking-widest text-xl font-bold py-2 border border-emerald-300 dark:border-emerald-800 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                className="w-full text-center tracking-widest text-xl font-bold py-2 border border-emerald-300 dark:border-emerald-800 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
               />
               <button
                 type="button"
@@ -460,7 +455,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 value={pinPhone}
                 onChange={(e) => setPinPhone(e.target.value.replace(/\D/g, ''))}
                 placeholder={getText('auth_phone_placeholder', currentLang)}
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
@@ -477,7 +472,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="Enter your secret PIN"
                 autoComplete="current-password"
-                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
               />
               <button
                 type="button"
@@ -523,7 +518,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
               placeholder="e.g. Rameshbhai Patel"
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -542,14 +537,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, ''))}
                   placeholder={getText('auth_phone_placeholder', currentLang)}
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden text-slate-900 dark:text-slate-100"
+                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleSendRegOtp}
                 disabled={isLoading || regPhone.length < 10 || regCountdown > 0}
-                className="w-full sm:w-auto px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-xs cursor-pointer shrink-0"
+                className="w-full sm:w-auto px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shadow-sm cursor-pointer shrink-0"
               >
                 {isLoading && !regOtpSent ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -651,7 +646,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             <div className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300 mb-1">
               <span className="font-semibold">Verification OTP *</span>
               {regDevOtpHint && (
-                <span className="font-mono text-2xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold">
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold">
                   {getText('auth_otp_demo_hint', currentLang)} {regDevOtpHint}
                 </span>
               )}

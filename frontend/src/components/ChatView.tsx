@@ -206,7 +206,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
           <button
             key={idx}
             onClick={() => handleSend(q)}
-            className="text-xs bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:text-agri-800 dark:hover:text-emerald-400 hover:border-agri-300 dark:hover:border-slate-600 px-3 py-1 rounded-full border border-gray-200 dark:border-slate-700 whitespace-nowrap shadow-2xs transition font-medium"
+            className="text-xs bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:text-agri-800 dark:hover:text-emerald-400 hover:border-agri-300 dark:hover:border-slate-600 px-3 py-1 rounded-full border border-gray-200 dark:border-slate-700 whitespace-nowrap shadow-sm transition font-medium"
           >
             {q}
           </button>
@@ -234,7 +234,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
                 className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   isUser
                     ? 'bg-agri-700 text-white rounded-tr-none shadow-sm'
-                    : 'bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-slate-100 rounded-tl-none border border-gray-200/80 dark:border-slate-700 shadow-2xs'
+                    : 'bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-slate-100 rounded-tl-none border border-gray-200/80 dark:border-slate-700 shadow-sm'
                 }`}
               >
                 <div className="whitespace-pre-wrap">{msg.text}</div>

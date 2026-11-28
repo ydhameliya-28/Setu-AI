@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 /**
  * Cryptographic & Input Security Utilities for Setu AI Next.js API Routes
@@ -534,6 +534,77 @@ export function setSessionCookie(response: NextResponse, token: string, secure =
 export function clearAuthCookies(response: NextResponse, secure = process.env.NODE_ENV === 'production'): void {
   response.cookies.set(SESSION_COOKIE, '', setCookieOptions(0, secure));
   response.cookies.set(OTP_COOKIE, '', setCookieOptions(0, secure));
+}
+
+export async function parseAuthJsonBody(
+  request: NextRequest,
+  botMessage = 'Automated bot activity blocked.'
+): Promise<{ body: Record<string, any> } | { error: NextResponse }> {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return { error: NextResponse.json({ detail: 'Invalid JSON request body.' }, { status: 400 }) };
+  }
+  if (isBotTrapTriggered(body.bot_trap)) {
+    return { error: NextResponse.json({ detail: botMessage }, { status: 403 }) };
+  }
+  return { body };
+}
+
+export function checkPhoneAuthLockout(
+  request: NextRequest,
+  phone: string,
+  detailPrefix = 'Too many failed verification attempts. Try again'
+): { nowSec: number; count: number; lockUntil: number; lockedResponse?: NextResponse } {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const cookieLock = verifyLockoutCookieValue(request.cookies.get(LOCK_COOKIE)?.value, phone);
+  if (nowSec < cookieLock.lockUntil) {
+    const wait = cookieLock.lockUntil - nowSec;
+    return {
+      nowSec,
+      ...cookieLock,
+      lockedResponse: NextResponse.json(
+        { detail: `${detailPrefix} in ${wait} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(wait) } }
+      ),
+    };
+  }
+  return { nowSec, ...cookieLock };
+}
+
+export function buildLockoutFailureResponse(
+  phone: string,
+  prevCount: number,
+  nowSec: number,
+  secure: boolean,
+  attemptMessage: string,
+  lockedMessage: string
+): NextResponse {
+  const nextCount = prevCount + 1;
+  const lockUntil = nextCount >= 5 ? nowSec + 300 : 0;
+  const errResp = NextResponse.json(
+    { detail: lockUntil > 0 ? lockedMessage : attemptMessage },
+    { status: lockUntil > 0 ? 429 : 401 }
+  );
+  errResp.cookies.set(LOCK_COOKIE, signLockoutCookieValue(phone, nextCount, lockUntil), setCookieOptions(600, secure));
+  return errResp;
+}
+
+export function mapRecordToSessionUser(record: {
+  id: number;
+  phone_number: string;
+  full_name?: string | null;
+  email?: string | null;
+  state?: string | null;
+  district?: string | null;
+}): SessionUser {
+  return {
+    id: record.id,
+    phone_number: record.phone_number,
+    full_name: record.full_name || `Farmer ${record.phone_number.slice(-4)}`,
+    ...(record.email ? { email: record.email } : {}),
+    state: record.state || 'Gujarat',
+    district: record.district || 'Rajkot',
+  };
 }
 
 export { SESSION_COOKIE, OTP_COOKIE, CRED_COOKIE, LOCK_COOKIE };

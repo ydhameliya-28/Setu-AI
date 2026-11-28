@@ -142,7 +142,7 @@ export const SecurityCheckpoint: React.FC<SecurityCheckpointProps> = ({
           onClick={loadChallenge}
           disabled={isLoading}
           title="Click to get a different question / બીજો પ્રશ્ન મેળવવા ક્લિક કરો"
-          className="inline-flex items-center space-x-1 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg text-2xs font-semibold shadow-2xs transition disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center space-x-1 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg text-[10px] font-semibold shadow-sm transition disabled:opacity-50 cursor-pointer"
         >
           {isLoading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
@@ -162,7 +162,7 @@ export const SecurityCheckpoint: React.FC<SecurityCheckpointProps> = ({
         <div 
           onClick={loadChallenge}
           title="Click to change number / પ્રશ્ન બદલવા ક્લિક કરો"
-          className="flex items-center space-x-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 rounded-xl select-none shadow-xs font-mono font-bold text-sm text-slate-800 dark:text-slate-200 cursor-pointer transition"
+          className="flex items-center space-x-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 rounded-xl select-none shadow-sm font-mono font-bold text-sm text-slate-800 dark:text-slate-200 cursor-pointer transition"
         >
           <span className="bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded text-emerald-700 dark:text-emerald-300">
             {num1}

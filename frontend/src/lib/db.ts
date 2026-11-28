@@ -21,42 +21,6 @@ export interface DbUser {
   created_at: string | null;
 }
 
-export interface RealUserRow {
-  id: number;
-  full_name: string;
-  phone_masked: string;
-  state: string;
-  district: string;
-  auth_method: string;
-  is_active: boolean;
-  created_at: string | null;
-  last_login: string | null;
-}
-
-export interface RealVisitRow {
-  id: number;
-  visitor_id: string;
-  page: string;
-  device_type: string;
-  location: string;
-  visited_at: string | null;
-}
-
-export interface RealAnalyticsPayload {
-  db_connected: boolean;
-  db_provider: string;
-  total_users: number;
-  verified_today: number;
-  total_human_visits: number;
-  unique_visitors: number;
-  bot_requests_filtered: number;
-  total_evaluations: number;
-  users: RealUserRow[];
-  recent_visits: RealVisitRow[];
-  districts: { name: string; users_count: number; percentage: number }[];
-  message: string;
-}
-
 declare global {
   // eslint-disable-next-line no-var
   var __setuPgPool: Pool | undefined;
@@ -93,16 +57,6 @@ function resolvePostgresUrl(): string {
 
 export function isDatabaseConfigured(): boolean {
   return resolvePostgresUrl().length > 0;
-}
-
-function getDbProviderLabel(url: string): string {
-  const lower = url.toLowerCase();
-  if (lower.includes('neon.tech')) return 'Neon PostgreSQL';
-  if (lower.includes('supabase')) return 'Supabase PostgreSQL';
-  if (lower.includes('vercel-storage')) return 'Vercel Postgres';
-  if (lower.includes('railway')) return 'Railway PostgreSQL';
-  if (lower.includes('render.com')) return 'Render PostgreSQL';
-  return 'PostgreSQL Cloud';
 }
 
 function getPool(): Pool | null {
@@ -187,12 +141,6 @@ async function ensureSchema(pool: Pool): Promise<void> {
   await globalThis.__setuSchemaPromise;
 }
 
-export function maskPhoneNumber(phone: string): string {
-  const digits = (phone || '').replace(/\D/g, '').slice(-10);
-  if (digits.length < 10) return '+91 ******';
-  return `+91 ${digits.slice(0, 3)}••••${digits.slice(-3)}`;
-}
-
 export async function findUserByPhone(phone: string): Promise<DbUser | null> {
   const pool = getPool();
   if (!pool) return null;
@@ -208,6 +156,15 @@ export async function findUserByPhone(phone: string): Promise<DbUser | null> {
     console.error('DB findUserByPhone error:', err);
     return null;
   }
+}
+
+async function ensureDefaultUserProfile(pool: Pool, userId: number, state: string): Promise<void> {
+  await pool.query(
+    `INSERT INTO user_profiles (user_id, state, age, land_size, income, category, occupation, gender)
+     VALUES ($1, $2, 38, 1.5, 120000, 'General', 'Farmer', 'Any')
+     ON CONFLICT (user_id) DO NOTHING`,
+    [userId, state]
+  );
 }
 
 export async function registerDbUser(input: {
@@ -238,12 +195,7 @@ export async function registerDbUser(input: {
     );
     const user = inserted.rows[0];
     if (user) {
-      await pool.query(
-        `INSERT INTO user_profiles (user_id, state, age, land_size, income, category, occupation, gender)
-         VALUES ($1, $2, 38, 1.5, 120000, 'General', 'Farmer', 'Any')
-         ON CONFLICT (user_id) DO NOTHING`,
-        [user.id, input.state]
-      );
+      await ensureDefaultUserProfile(pool, user.id, input.state);
     }
     return { user: user || null, conflict: false };
   } catch (err) {
@@ -284,12 +236,7 @@ export async function upsertVerifiedOtpUser(input: {
     );
     const user = inserted.rows[0];
     if (user) {
-      await pool.query(
-        `INSERT INTO user_profiles (user_id, state, age, land_size, income, category, occupation, gender)
-         VALUES ($1, $2, 38, 1.5, 120000, 'General', 'Farmer', 'Any')
-         ON CONFLICT (user_id) DO NOTHING`,
-        [user.id, state]
-      );
+      await ensureDefaultUserProfile(pool, user.id, state);
     }
     return user || null;
   } catch (err) {
@@ -368,134 +315,5 @@ export async function recordEligibilityLog(input: {
   } catch (err) {
     console.error('DB recordEligibilityLog error:', err);
     return false;
-  }
-}
-
-export async function getRealAnalyticsData(): Promise<RealAnalyticsPayload> {
-  const url = resolvePostgresUrl();
-  const pool = getPool();
-  if (!pool || !url) {
-    return {
-      db_connected: false,
-      db_provider: 'Not Configured',
-      total_users: 0,
-      verified_today: 0,
-      total_human_visits: 0,
-      unique_visitors: 0,
-      bot_requests_filtered: 0,
-      total_evaluations: 0,
-      users: [],
-      recent_visits: [],
-      districts: [],
-      message:
-        'Cloud PostgreSQL (POSTGRES_URL / DATABASE_URL) is not linked in Vercel yet. Add a free Neon or Supabase Postgres URL in Vercel Environment Variables so every registered farmer and visitor saves permanently into your database tables.',
-    };
-  }
-
-  try {
-    await ensureSchema(pool);
-    const [usersCountRes, todayUsersRes, visitsStatsRes, evalCountRes, usersRowsRes, recentVisitsRes, districtRes] =
-      await Promise.all([
-        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM users`),
-        pool.query<{ count: string }>(
-          `SELECT COUNT(*)::text AS count FROM users WHERE created_at >= NOW() - INTERVAL '24 hours'`
-        ),
-        pool.query<{ human_visits: string; unique_visitors: string; bot_hits: string }>(`
-          SELECT
-            COUNT(*) FILTER (WHERE is_bot = FALSE)::text AS human_visits,
-            COUNT(DISTINCT visitor_id) FILTER (WHERE is_bot = FALSE)::text AS unique_visitors,
-            COUNT(*) FILTER (WHERE is_bot = TRUE)::text AS bot_hits
-          FROM site_visits
-        `),
-        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM eligibility_logs`),
-        pool.query<DbUser>(`
-          SELECT id, phone_number, full_name, state, district, is_active, auth_method, last_login, created_at
-          FROM users
-          ORDER BY created_at DESC NULLS LAST, id DESC
-          LIMIT 100
-        `),
-        pool.query<{ id: number; visitor_id: string; page: string; device_type: string; country: string | null; city: string | null; visited_at: string | null }>(`
-          SELECT id, visitor_id, page, device_type, country, city, visited_at
-          FROM site_visits
-          WHERE is_bot = FALSE
-          ORDER BY visited_at DESC NULLS LAST, id DESC
-          LIMIT 50
-        `),
-        pool.query<{ district: string; cnt: string }>(`
-          SELECT COALESCE(NULLIF(TRIM(district), ''), 'Other') AS district, COUNT(*)::text AS cnt
-          FROM users
-          GROUP BY 1
-          ORDER BY COUNT(*) DESC
-          LIMIT 8
-        `),
-      ]);
-
-    const totalUsers = parseInt(usersCountRes.rows[0]?.count || '0', 10);
-    const verifiedToday = parseInt(todayUsersRes.rows[0]?.count || '0', 10);
-    const totalHumanVisits = parseInt(visitsStatsRes.rows[0]?.human_visits || '0', 10);
-    const uniqueVisitors = parseInt(visitsStatsRes.rows[0]?.unique_visitors || '0', 10);
-    const botFiltered = parseInt(visitsStatsRes.rows[0]?.bot_hits || '0', 10);
-    const totalEvaluations = parseInt(evalCountRes.rows[0]?.count || '0', 10);
-
-    const users: RealUserRow[] = usersRowsRes.rows.map((u) => ({
-      id: u.id,
-      full_name: u.full_name || `Farmer ${u.phone_number.slice(-4)}`,
-      phone_masked: maskPhoneNumber(u.phone_number),
-      state: u.state || 'Gujarat',
-      district: u.district || 'Rajkot',
-      auth_method: u.auth_method || 'otp',
-      is_active: u.is_active !== false,
-      created_at: u.created_at ? new Date(u.created_at).toISOString() : null,
-      last_login: u.last_login ? new Date(u.last_login).toISOString() : null,
-    }));
-
-    const recent_visits: RealVisitRow[] = recentVisitsRes.rows.map((v) => ({
-      id: v.id,
-      visitor_id: v.visitor_id || 'anon',
-      page: v.page || '/',
-      device_type: v.device_type || 'desktop',
-      location: [v.city, v.country].filter(Boolean).join(', ') || 'India / Unknown',
-      visited_at: v.visited_at ? new Date(v.visited_at).toISOString() : null,
-    }));
-
-    const districts = districtRes.rows.map((d) => {
-      const cnt = parseInt(d.cnt || '0', 10);
-      return {
-        name: d.district,
-        users_count: cnt,
-        percentage: totalUsers > 0 ? Math.round((cnt / totalUsers) * 100) : 0,
-      };
-    });
-
-    return {
-      db_connected: true,
-      db_provider: getDbProviderLabel(url),
-      total_users: totalUsers,
-      verified_today: verifiedToday,
-      total_human_visits: totalHumanVisits,
-      unique_visitors: uniqueVisitors,
-      bot_requests_filtered: botFiltered,
-      total_evaluations: totalEvaluations,
-      users,
-      recent_visits,
-      districts,
-      message: `Connected live to ${getDbProviderLabel(url)}. Showing authentic rows from your database tables.`,
-    };
-  } catch (err: any) {
-    console.error('DB getRealAnalyticsData error:', err);
-    return {
-      db_connected: false,
-      db_provider: 'Connection Error',
-      total_users: 0,
-      verified_today: 0,
-      total_human_visits: 0,
-      unique_visitors: 0,
-      bot_requests_filtered: 0,
-      total_evaluations: 0,
-      users: [],
-      recent_visits: [],
-      districts: [],
-      message: `Database connection failed: ${err?.message || 'Check POSTGRES_URL credentials in Vercel Environment Variables.'}`,
-    };
   }
 }

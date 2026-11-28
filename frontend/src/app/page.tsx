@@ -7,7 +7,6 @@ import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
 import { LoginPage } from '../components/LoginPage';
 import { SignupPage } from '../components/SignupPage';
-import { AuthPage } from '../components/AuthPage';
 import { Sidebar } from '../components/Sidebar';
 import { ProfileForm } from '../components/ProfileForm';
 import { ResultsView } from '../components/ResultsView';
@@ -294,6 +293,7 @@ export default function Home() {
         onToggleDarkMode={handleToggleDarkMode}
         currentUser={currentUser}
         onLogout={handleLogout}
+        onSignIn={() => setCurrentPage('login')}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         mobileOpen={mobileMenuOpen}
@@ -318,7 +318,7 @@ export default function Home() {
             {/* Home / Starting Page Return Button */}
             <button
               onClick={() => setCurrentPage('landing')}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-xs font-bold text-slate-700 dark:text-slate-300 transition shrink-0"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition shrink-0"
               title="Return to Starting Main Page"
             >
               <span>🏠 Home (મુખ્ય પેજ)</span>
@@ -358,7 +358,7 @@ export default function Home() {
             <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
               <span className="text-slate-600 dark:text-slate-300 hidden sm:inline">
-                {isOnline ? 'Online (FastAPI :8000)' : 'Backend Offline'}
+                {isOnline ? 'Live Cloud API' : 'Offline Fallback Mode'}
               </span>
             </div>
 
@@ -399,7 +399,7 @@ export default function Home() {
                 setAuthModalPrompt("Create your free farmer account to evaluate eligibility, save your profile, and download printable kits.");
                 setIsAuthModalOpen(true);
               }}
-              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs text-xs transition cursor-pointer shrink-0"
+              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm text-xs transition cursor-pointer shrink-0"
             >
               Sign Up Free 🌾
             </button>

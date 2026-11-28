@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  isBotTrapTriggered,
+  parseAuthJsonBody,
   sanitizeText,
   validateIndianPhone,
   validateGenuineEmail,
@@ -9,6 +9,7 @@ import {
   verifyOtpChallengeToken,
   hashPin,
   signCredentialCookieValue,
+  mapRecordToSessionUser,
   signJwt,
   setSessionCookie,
   setCookieOptions,
@@ -21,14 +22,9 @@ import { isDatabaseConfigured, registerDbUser } from '../../../lib/db';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ detail: 'Invalid JSON request body.' }, { status: 400 });
-    }
-
-    if (isBotTrapTriggered(body.bot_trap)) {
-      return NextResponse.json({ detail: 'Automated bot registration blocked.' }, { status: 403 });
-    }
+    const parsed = await parseAuthJsonBody(request, 'Automated bot registration blocked.');
+    if ('error' in parsed) return parsed.error;
+    const { body } = parsed;
 
     const fullName = sanitizeText(body.full_name, 80);
     if (fullName.length < 2) {
@@ -70,14 +66,14 @@ export async function POST(request: NextRequest) {
     const district = sanitizeText(body.district, 50) || 'Rajkot';
     const pinHash = hashPin(pinCheck.pin);
 
-    let user = {
+    let user = mapRecordToSessionUser({
       id: Date.now(),
       phone_number: phoneCheck.clean,
       full_name: fullName,
       email: emailCheck.clean,
       state,
       district,
-    };
+    });
 
     if (isDatabaseConfigured()) {
       const dbResult = await registerDbUser({
@@ -97,14 +93,7 @@ export async function POST(request: NextRequest) {
       }
 
       if (dbResult.user) {
-        user = {
-          id: dbResult.user.id,
-          phone_number: dbResult.user.phone_number,
-          full_name: dbResult.user.full_name || fullName,
-          email: dbResult.user.email || emailCheck.clean,
-          state: dbResult.user.state || state,
-          district: dbResult.user.district || district,
-        };
+        user = mapRecordToSessionUser(dbResult.user);
       }
     }
 
