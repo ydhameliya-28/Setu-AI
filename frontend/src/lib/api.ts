@@ -16,16 +16,29 @@ import {
 import { getFallbackMandiData, getFallbackWeather, getFallbackCenters, FALLBACK_SCHEMES } from './fallbackData';
 
 export function getApiBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_API_URL !== undefined && process.env.NEXT_PUBLIC_API_URL !== '') {
-    return process.env.NEXT_PUBLIC_API_URL;
-  }
+  const configured = process.env.NEXT_PUBLIC_API_URL || '';
   if (typeof window !== 'undefined') {
-    // In browser on production (e.g. *.vercel.app or custom domain), use relative URL ''
-    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocalHost) {
+      // On live Vercel / custom domains, never accidentally point browser traffic to localhost
+      if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
+        return configured;
+      }
       return '';
     }
   }
+  if (configured) {
+    return configured;
+  }
   return 'http://localhost:8000';
+}
+
+export function getAuthBaseUrl(): string {
+  // /auth/* routes are native Next.js App Router API routes backed by Neon PostgreSQL
+  if (typeof window !== 'undefined') {
+    return '';
+  }
+  return getApiBaseUrl();
 }
 
 export async function checkBackendHealth(): Promise<{ online: boolean; data?: any }> {
@@ -286,7 +299,7 @@ async function extractErrorDetail(res: Response, fallbackMsg: string): Promise<s
 }
 
 export async function fetchCaptchaChallenge(): Promise<CaptchaResponse | null> {
-  const baseUrl = getApiBaseUrl();
+  const baseUrl = getAuthBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/auth/captcha`, { credentials: 'same-origin' });
     if (res.ok) {
@@ -313,7 +326,7 @@ export async function sendOtp(
   botTrap?: string
 ): Promise<SendOtpResponse> {
   const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getApiBaseUrl();
+  const baseUrl = getAuthBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/auth/send-otp`, {
       method: 'POST',
@@ -367,7 +380,7 @@ export async function verifyOtpLogin(
   botTrap?: string
 ): Promise<AuthTokenResponse> {
   const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getApiBaseUrl();
+  const baseUrl = getAuthBaseUrl();
   const storedOtpToken =
     typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
 
@@ -434,7 +447,7 @@ export async function loginWithPassword(
   botTrap?: string
 ): Promise<AuthTokenResponse> {
   const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getApiBaseUrl();
+  const baseUrl = getAuthBaseUrl();
   try {
     const res = await fetch(`${baseUrl}/auth/login`, {
       method: 'POST',
@@ -480,7 +493,7 @@ export async function registerFarmer(payload: {
   bot_trap?: string;
 }): Promise<AuthTokenResponse> {
   const cleanPhone = payload.phone_number.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getApiBaseUrl();
+  const baseUrl = getAuthBaseUrl();
   const storedOtpToken =
     typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
 
@@ -523,7 +536,7 @@ export async function registerFarmer(payload: {
 
 export async function getCurrentUser(token?: string): Promise<UserInfo | null> {
   try {
-    const baseUrl = getApiBaseUrl();
+    const baseUrl = getAuthBaseUrl();
     const headers: Record<string, string> = {};
     if (token) {
       headers.Authorization = `Bearer ${token}`;
@@ -545,7 +558,7 @@ export async function getCurrentUser(token?: string): Promise<UserInfo | null> {
 export async function logoutSession(): Promise<void> {
   clearAuth();
   try {
-    await fetch(`${getApiBaseUrl()}/auth/logout`, {
+    await fetch(`${getAuthBaseUrl()}/auth/logout`, {
       method: 'POST',
       credentials: 'same-origin'
     });

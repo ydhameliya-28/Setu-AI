@@ -230,7 +230,7 @@ export function createSignedCaptcha(): {
   const ans = op === '+' ? n1 + n2 : n1 - n2;
   const salt = crypto.randomBytes(8).toString('hex');
   const nonce = crypto.randomBytes(8).toString('hex');
-  const exp = Math.floor(Date.now() / 1000) + 180;
+  const exp = Math.floor(Date.now() / 1000) + 300;
   const sh = crypto.createHash('sha256').update(`${salt}:${ans}:${getServerSecret()}`).digest('hex');
 
   const payloadB64 = b64UrlEncode(JSON.stringify({ sh, salt, exp, nonce }));
@@ -239,7 +239,7 @@ export function createSignedCaptcha(): {
   return {
     captcha_id: `${payloadB64}.${sigB64}`,
     question: `${n1} ${op} ${n2} = ?`,
-    expires_in: 180,
+    expires_in: 300,
     message: 'Solve security challenge to proceed',
   };
 }
@@ -362,7 +362,7 @@ export function createOtpChallenge(phone: string): {
   const otp = String(crypto.randomInt(1000, 10000));
   const salt = crypto.randomBytes(8).toString('hex');
   const nonce = crypto.randomBytes(8).toString('hex');
-  const exp = Math.floor(Date.now() / 1000) + 120;
+  const exp = Math.floor(Date.now() / 1000) + 300;
   const oh = crypto.createHash('sha256').update(`${salt}:${phone}:${otp}:${getServerSecret()}`).digest('hex');
 
   const payloadB64 = b64UrlEncode(JSON.stringify({ ph: phone, oh, salt, exp, n: nonce }));
@@ -371,7 +371,7 @@ export function createOtpChallenge(phone: string): {
   return {
     otp,
     otpToken: `${payloadB64}.${sigB64}`,
-    expiresIn: 120,
+    expiresIn: 300,
   };
 }
 

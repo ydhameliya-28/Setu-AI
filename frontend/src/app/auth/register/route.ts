@@ -5,6 +5,7 @@ import {
   validateIndianPhone,
   validateGenuineEmail,
   validatePinStrength,
+  verifySignedCaptcha,
   verifyAndConsumeSignedCaptcha,
   consumeOtpNonceIfValid,
   clearDbAuthLockout,
@@ -49,9 +50,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: pinCheck.error }, { status: 400 });
     }
 
-    const captchaCheck = await verifyAndConsumeSignedCaptcha(body.captcha_id, body.captcha_solution);
-    if (!captchaCheck.valid) {
-      return NextResponse.json({ detail: captchaCheck.error }, { status: 400 });
+    // Validate CAPTCHA first without burning nonce so an OTP typo doesn't invalidate CAPTCHA
+    const captchaPrecheck = verifySignedCaptcha(body.captcha_id, body.captcha_solution, false);
+    if (!captchaPrecheck.valid) {
+      return NextResponse.json({ detail: captchaPrecheck.error }, { status: 400 });
     }
 
     const submittedOtp = typeof body.otp_code === 'string' ? body.otp_code.trim() : '';
@@ -70,6 +72,11 @@ export async function POST(request: NextRequest) {
         detail: otpCheck.error,
       });
       return NextResponse.json({ detail: otpCheck.error }, { status: 401 });
+    }
+
+    const captchaCheck = await verifyAndConsumeSignedCaptcha(body.captcha_id, body.captcha_solution);
+    if (!captchaCheck.valid) {
+      return NextResponse.json({ detail: captchaCheck.error }, { status: 400 });
     }
 
     const state = sanitizeText(body.state, 50) || 'Gujarat';
