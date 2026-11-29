@@ -10,7 +10,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ tracked: false, db_connected: false });
     }
 
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ tracked: false, error: 'Invalid payload' }, { status: 400 });
+    }
     const ua = request.headers.get('user-agent') || '';
     const isBot = BOT_UA_REGEX.test(ua) || !ua;
 

@@ -95,15 +95,15 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down Setu AI Backend API.")
 
 
-# Initialize FastAPI Application
+# Initialize FastAPI Application (hide interactive docs schema in production)
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.PROJECT_VERSION,
     description=settings.PROJECT_DESCRIPTION,
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url="/openapi.json"
+    docs_url=None if settings.IS_PRODUCTION else "/docs",
+    redoc_url=None if settings.IS_PRODUCTION else "/redoc",
+    openapi_url=None if settings.IS_PRODUCTION else "/openapi.json",
 )
 
 # Configure Security Headers Middleware (OWASP protection against sniffing, clickjacking, XSS)
@@ -225,7 +225,13 @@ def api_root():
 )
 def health_check():
     db_stat = check_db_connection()
-    
+    if settings.IS_PRODUCTION and isinstance(db_stat, dict):
+        db_stat = {
+            "status": db_stat.get("status", "unknown"),
+            "dialect": db_stat.get("dialect", "postgresql"),
+            "is_fallback": db_stat.get("is_fallback", False),
+        }
+
     # Vector store check
     vs_stat = {"status": "unavailable", "index_count": 0}
     try:
@@ -236,7 +242,7 @@ def health_check():
             "index_count": vs.index.ntotal if vs and hasattr(vs, "index") else 0
         }
     except Exception as e:
-        vs_stat = {"status": "error", "error": str(e)}
+        vs_stat = {"status": "error"} if settings.IS_PRODUCTION else {"status": "error", "error": str(e)}
 
     return HealthResponse(
         status="ok" if db_stat.get("status") == "connected" else "degraded",

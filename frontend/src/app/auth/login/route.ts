@@ -7,6 +7,9 @@ import {
   verifyCredentialCookieValue,
   checkPhoneAuthLockout,
   buildLockoutFailureResponse,
+  clearDbAuthLockout,
+  recordSecurityAuditEvent,
+  getClientIpHash,
   mapRecordToSessionUser,
   signJwt,
   setSessionCookie,
@@ -33,18 +36,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: pinCheck.error }, { status: 400 });
     }
 
-    const lock = checkPhoneAuthLockout(request, phoneCheck.clean, 'Too many failed login attempts. Try again');
+    const lock = await checkPhoneAuthLockout(request, phoneCheck.clean, 'Too many failed login attempts. Try again');
     if (lock.lockedResponse) return lock.lockedResponse;
 
     const secure = isHttpsRequest(request);
     const failWithLockout = (message: string) =>
       buildLockoutFailureResponse(
+        request,
         phoneCheck.clean,
         lock.count,
         lock.nowSec,
         secure,
         `${message} ${Math.max(1, 5 - (lock.count + 1))} attempt(s) remaining.`,
-        'Too many incorrect PIN attempts. Account locked for 5 minutes.'
+        'Too many incorrect PIN attempts. Account locked for 5 minutes.',
+        'pin_login'
       );
 
     const existingCred = verifyCredentialCookieValue(request.cookies.get(CRED_COOKIE)?.value);
@@ -54,6 +59,13 @@ export async function POST(request: NextRequest) {
     if (isDatabaseConfigured()) {
       const dbUser = await findUserByPhone(phoneCheck.clean);
       if (!dbUser) {
+        await recordSecurityAuditEvent({
+          event_type: 'pin_login',
+          phone: phoneCheck.clean,
+          ip_hash: getClientIpHash(request),
+          status: 'failed',
+          detail: 'Unregistered phone login attempt',
+        });
         return NextResponse.json(
           { detail: 'No account found with this mobile number. Please register first or sign in with OTP.' },
           { status: 401 }
@@ -64,11 +76,11 @@ export async function POST(request: NextRequest) {
       }
       if (dbUser.password_hash) {
         if (!verifyPinHash(pinCheck.pin, dbUser.password_hash)) {
-          return failWithLockout('Invalid mobile number or secret PIN.');
+          return await failWithLockout('Invalid mobile number or secret PIN.');
         }
       } else if (hasMatchingCookieCred) {
         if (!verifyPinHash(pinCheck.pin, existingCred!.pinHash)) {
-          return failWithLockout('Invalid mobile number or secret PIN.');
+          return await failWithLockout('Invalid mobile number or secret PIN.');
         }
       } else {
         return NextResponse.json(
@@ -87,9 +99,18 @@ export async function POST(request: NextRequest) {
         );
       }
       if (!verifyPinHash(pinCheck.pin, existingCred!.pinHash)) {
-        return failWithLockout('Invalid mobile number or secret PIN.');
+        return await failWithLockout('Invalid mobile number or secret PIN.');
       }
     }
+
+    await clearDbAuthLockout(phoneCheck.clean);
+    await recordSecurityAuditEvent({
+      event_type: 'pin_login',
+      phone: phoneCheck.clean,
+      ip_hash: getClientIpHash(request),
+      status: 'success',
+      detail: 'PIN authentication succeeded',
+    });
 
     const token = signJwt(user!);
     const response = NextResponse.json({

@@ -1,9 +1,9 @@
 import { Pool } from 'pg';
 
 /**
- * Cloud PostgreSQL persistence layer for Setu AI (Next.js / Vercel Serverless)
- * Supports POSTGRES_URL, DATABASE_URL, NEON_DATABASE_URL, or SUPABASE_DB_URL.
- * Persists real farmers in `users`, `user_profiles`, `site_visits`, and `eligibility_logs`.
+ * Hardened Cloud PostgreSQL persistence & security layer for Setu AI.
+ * Persists farmers (`users`, `user_profiles`), traffic (`site_visits`, `eligibility_logs`),
+ * and persistent security state (`used_nonces`, `auth_lockouts`, `security_audit_logs`).
  */
 
 export interface DbUser {
@@ -59,6 +59,13 @@ export function isDatabaseConfigured(): boolean {
   return resolvePostgresUrl().length > 0;
 }
 
+function maskPhoneForAudit(phone?: string): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  if (digits.length < 4) return '***';
+  return `******${digits.slice(-4)}`;
+}
+
 function getPool(): Pool | null {
   const url = resolvePostgresUrl();
   if (!url) return null;
@@ -67,9 +74,11 @@ function getPool(): Pool | null {
     const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
     globalThis.__setuPgPool = new Pool({
       connectionString: url,
-      max: 3,
+      max: 5,
       idleTimeoutMillis: 15_000,
       connectionTimeoutMillis: 5_000,
+      query_timeout: 8_000,
+      application_name: 'setu-ai-web',
       ssl: isLocal ? false : { rejectUnauthorized: false },
     });
   }
@@ -133,6 +142,35 @@ async function ensureSchema(pool: Pool): Promise<void> {
           created_at TIMESTAMPTZ DEFAULT NOW()
         );
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS used_nonces (
+          nonce VARCHAR(64) PRIMARY KEY,
+          purpose VARCHAR(20) NOT NULL,
+          expires_at TIMESTAMPTZ NOT NULL
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS auth_lockouts (
+          phone_number VARCHAR(20) PRIMARY KEY,
+          failed_attempts INTEGER NOT NULL DEFAULT 0,
+          lock_until TIMESTAMPTZ,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS security_audit_logs (
+          id SERIAL PRIMARY KEY,
+          event_type VARCHAR(60) NOT NULL,
+          phone_masked VARCHAR(30),
+          ip_hash VARCHAR(64),
+          status VARCHAR(20) NOT NULL,
+          detail VARCHAR(255),
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+      `);
+      await pool.query(`CREATE INDEX IF NOT EXISTS idx_used_nonces_exp ON used_nonces (expires_at);`);
+      await pool.query(`CREATE INDEX IF NOT EXISTS idx_security_audit_created ON security_audit_logs (created_at);`);
+      await pool.query(`CREATE INDEX IF NOT EXISTS idx_site_visits_at ON site_visits (visited_at);`);
     })().catch((err) => {
       globalThis.__setuSchemaPromise = undefined;
       throw err;
@@ -253,6 +291,123 @@ export async function updateLastLogin(phone: string): Promise<void> {
     await pool.query(`UPDATE users SET last_login = NOW() WHERE phone_number = $1`, [phone]);
   } catch (err) {
     console.error('DB updateLastLogin error:', err);
+  }
+}
+
+/**
+ * Atomically marks a cryptographic nonce as consumed in PostgreSQL.
+ * Returns false if already consumed (replay detected); true if fresh or DB unavailable.
+ */
+export async function consumeDbNonce(nonce: string, purpose: string, expiresAtSec: number): Promise<boolean> {
+  const pool = getPool();
+  if (!pool) return true;
+  try {
+    await ensureSchema(pool);
+    if (Math.random() < 0.05) {
+      await pool.query(`DELETE FROM used_nonces WHERE expires_at < NOW()`).catch(() => {});
+    }
+    const res = await pool.query<{ nonce: string }>(
+      `INSERT INTO used_nonces (nonce, purpose, expires_at)
+       VALUES ($1, $2, to_timestamp($3))
+       ON CONFLICT (nonce) DO NOTHING
+       RETURNING nonce`,
+      [nonce.slice(0, 64), purpose.slice(0, 20), expiresAtSec + 120]
+    );
+    return res.rows.length > 0;
+  } catch (err) {
+    console.error('DB consumeDbNonce error:', err);
+    return true;
+  }
+}
+
+export async function getDbLockoutStatus(phone: string): Promise<{ count: number; lockUntilSec: number }> {
+  const pool = getPool();
+  if (!pool) return { count: 0, lockUntilSec: 0 };
+  try {
+    await ensureSchema(pool);
+    const res = await pool.query<{ failed_attempts: number; lock_sec: string | null }>(
+      `SELECT failed_attempts, EXTRACT(EPOCH FROM lock_until)::bigint::text AS lock_sec
+       FROM auth_lockouts WHERE phone_number = $1 LIMIT 1`,
+      [phone]
+    );
+    const row = res.rows[0];
+    if (!row) return { count: 0, lockUntilSec: 0 };
+    return {
+      count: row.failed_attempts || 0,
+      lockUntilSec: row.lock_sec ? parseInt(row.lock_sec, 10) : 0,
+    };
+  } catch {
+    return { count: 0, lockUntilSec: 0 };
+  }
+}
+
+export async function recordDbAuthFailure(phone: string): Promise<{ count: number; lockUntilSec: number }> {
+  const pool = getPool();
+  if (!pool) return { count: 0, lockUntilSec: 0 };
+  try {
+    await ensureSchema(pool);
+    const res = await pool.query<{ failed_attempts: number; lock_sec: string | null }>(
+      `INSERT INTO auth_lockouts (phone_number, failed_attempts, lock_until, updated_at)
+       VALUES ($1, 1, NULL, NOW())
+       ON CONFLICT (phone_number) DO UPDATE SET
+         failed_attempts = CASE
+           WHEN auth_lockouts.lock_until IS NOT NULL AND auth_lockouts.lock_until < NOW() THEN 1
+           ELSE auth_lockouts.failed_attempts + 1
+         END,
+         lock_until = CASE
+           WHEN (CASE WHEN auth_lockouts.lock_until IS NOT NULL AND auth_lockouts.lock_until < NOW() THEN 1 ELSE auth_lockouts.failed_attempts + 1 END) >= 5
+             THEN NOW() + INTERVAL '5 minutes'
+           ELSE NULL
+         END,
+         updated_at = NOW()
+       RETURNING failed_attempts, EXTRACT(EPOCH FROM lock_until)::bigint::text AS lock_sec`,
+      [phone]
+    );
+    const row = res.rows[0];
+    return {
+      count: row?.failed_attempts || 1,
+      lockUntilSec: row?.lock_sec ? parseInt(row.lock_sec, 10) : 0,
+    };
+  } catch {
+    return { count: 0, lockUntilSec: 0 };
+  }
+}
+
+export async function clearDbAuthLockout(phone: string): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  try {
+    await ensureSchema(pool);
+    await pool.query(`DELETE FROM auth_lockouts WHERE phone_number = $1`, [phone]);
+  } catch {
+    // non-fatal cleanup
+  }
+}
+
+export async function recordSecurityAuditEvent(input: {
+  event_type: string;
+  phone?: string;
+  ip_hash?: string;
+  status: 'allowed' | 'blocked' | 'failed' | 'success' | 'locked';
+  detail?: string;
+}): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  try {
+    await ensureSchema(pool);
+    await pool.query(
+      `INSERT INTO security_audit_logs (event_type, phone_masked, ip_hash, status, detail, created_at)
+       VALUES ($1, $2, $3, $4, $5, NOW())`,
+      [
+        input.event_type.slice(0, 60),
+        maskPhoneForAudit(input.phone),
+        input.ip_hash?.slice(0, 64) || null,
+        input.status.slice(0, 20),
+        input.detail?.slice(0, 255) || null,
+      ]
+    );
+  } catch {
+    // Audit logging must not crash user flows
   }
 }
 

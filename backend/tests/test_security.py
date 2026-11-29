@@ -30,7 +30,7 @@ def test_owasp_security_headers_present():
     headers = resp.headers
 
     assert headers.get("x-content-type-options") == "nosniff"
-    assert headers.get("x-frame-options") == "SAMEORIGIN"
+    assert headers.get("x-frame-options") in ("DENY", "SAMEORIGIN")
     assert "strict-transport-security" in headers
     assert headers.get("referrer-policy") == "strict-origin-when-cross-origin"
     assert "permissions-policy" in headers

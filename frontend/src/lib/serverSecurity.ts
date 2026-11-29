@@ -1,5 +1,12 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  consumeDbNonce,
+  getDbLockoutStatus,
+  recordDbAuthFailure,
+  clearDbAuthLockout,
+  recordSecurityAuditEvent,
+} from './db';
 
 /**
  * Cryptographic & Input Security Utilities for Setu AI Next.js API Routes
@@ -37,12 +44,28 @@ function getServerSecret(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
+  const dbEntropy =
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL ||
+    process.env.STORAGE_POSTGRES_URL ||
+    process.env.NEON_DATABASE_URL ||
+    '';
+  const dbDigest = dbEntropy ? crypto.createHash('sha256').update(dbEntropy).digest('hex') : '';
   const deploySeed = [
     process.env.VERCEL_DEPLOYMENT_ID || 'local-dev',
     process.env.VERCEL_GIT_COMMIT_SHA || 'setu-local',
     process.env.VERCEL_PROJECT_ID || 'setu-ai',
+    dbDigest,
   ].join(':');
   return crypto.createHash('sha256').update(`setu-ai-hmac-key::${deploySeed}`).digest('hex');
+}
+
+export function getClientIpHash(request: NextRequest): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  const rawIp = forwarded
+    ? forwarded.split(',')[0].trim()
+    : request.headers.get('x-real-ip')?.trim() || request.ip || '127.0.0.1';
+  return crypto.createHmac('sha256', getServerSecret()).update(rawIp).digest('hex').slice(0, 32);
 }
 
 function b64UrlEncode(input: Buffer | string): string {
@@ -271,6 +294,25 @@ export function verifySignedCaptcha(
   } catch {
     return { valid: false, error: 'Could not verify security challenge.' };
   }
+}
+
+export async function verifyAndConsumeSignedCaptcha(
+  captchaId: unknown,
+  solution: unknown
+): Promise<{ valid: boolean; error?: string }> {
+  const check = verifySignedCaptcha(captchaId, solution, true);
+  if (!check.valid) return check;
+  try {
+    const [payloadB64] = String(captchaId).split('.');
+    const payload = JSON.parse(b64UrlDecode(payloadB64).toString('utf8')) as { nonce: string; exp: number };
+    const fresh = await consumeDbNonce(payload.nonce, 'captcha', payload.exp);
+    if (!fresh) {
+      return { valid: false, error: 'Security challenge already used. Please click Change for a fresh question.' };
+    }
+  } catch {
+    return { valid: false, error: 'Could not verify security challenge.' };
+  }
+  return { valid: true };
 }
 
 // ==============================================================================
@@ -545,42 +587,66 @@ export async function parseAuthJsonBody(
     return { error: NextResponse.json({ detail: 'Invalid JSON request body.' }, { status: 400 }) };
   }
   if (isBotTrapTriggered(body.bot_trap)) {
+    await recordSecurityAuditEvent({
+      event_type: 'bot_trap_triggered',
+      phone: typeof body.phone_number === 'string' ? body.phone_number : undefined,
+      ip_hash: getClientIpHash(request),
+      status: 'blocked',
+      detail: botMessage,
+    });
     return { error: NextResponse.json({ detail: botMessage }, { status: 403 }) };
   }
   return { body };
 }
 
-export function checkPhoneAuthLockout(
+export async function checkPhoneAuthLockout(
   request: NextRequest,
   phone: string,
   detailPrefix = 'Too many failed verification attempts. Try again'
-): { nowSec: number; count: number; lockUntil: number; lockedResponse?: NextResponse } {
+): Promise<{ nowSec: number; count: number; lockUntil: number; lockedResponse?: NextResponse }> {
   const nowSec = Math.floor(Date.now() / 1000);
   const cookieLock = verifyLockoutCookieValue(request.cookies.get(LOCK_COOKIE)?.value, phone);
-  if (nowSec < cookieLock.lockUntil) {
-    const wait = cookieLock.lockUntil - nowSec;
+  const dbLock = await getDbLockoutStatus(phone);
+  const lockUntil = Math.max(cookieLock.lockUntil, dbLock.lockUntilSec);
+  const count = Math.max(cookieLock.count, dbLock.count);
+
+  if (nowSec < lockUntil) {
+    const wait = lockUntil - nowSec;
     return {
       nowSec,
-      ...cookieLock,
+      count,
+      lockUntil,
       lockedResponse: NextResponse.json(
         { detail: `${detailPrefix} in ${wait} seconds.` },
         { status: 429, headers: { 'Retry-After': String(wait) } }
       ),
     };
   }
-  return { nowSec, ...cookieLock };
+  return { nowSec, count, lockUntil };
 }
 
-export function buildLockoutFailureResponse(
+export async function buildLockoutFailureResponse(
+  request: NextRequest,
   phone: string,
   prevCount: number,
   nowSec: number,
   secure: boolean,
   attemptMessage: string,
-  lockedMessage: string
-): NextResponse {
-  const nextCount = prevCount + 1;
-  const lockUntil = nextCount >= 5 ? nowSec + 300 : 0;
+  lockedMessage: string,
+  eventType = 'auth_failure'
+): Promise<NextResponse> {
+  const dbRes = await recordDbAuthFailure(phone);
+  const nextCount = Math.max(prevCount + 1, dbRes.count);
+  const lockUntil = Math.max(nextCount >= 5 ? nowSec + 300 : 0, dbRes.lockUntilSec);
+
+  await recordSecurityAuditEvent({
+    event_type: lockUntil > 0 ? `${eventType}_locked` : eventType,
+    phone,
+    ip_hash: getClientIpHash(request),
+    status: lockUntil > 0 ? 'locked' : 'failed',
+    detail: lockUntil > 0 ? lockedMessage : attemptMessage,
+  });
+
   const errResp = NextResponse.json(
     { detail: lockUntil > 0 ? lockedMessage : attemptMessage },
     { status: lockUntil > 0 ? 429 : 401 }
@@ -588,6 +654,28 @@ export function buildLockoutFailureResponse(
   errResp.cookies.set(LOCK_COOKIE, signLockoutCookieValue(phone, nextCount, lockUntil), setCookieOptions(600, secure));
   return errResp;
 }
+
+export async function consumeOtpNonceIfValid(
+  phone: string,
+  submittedOtp: string,
+  tokenFromClientOrCookie: string | undefined
+): Promise<{ valid: boolean; error?: string }> {
+  const check = verifyOtpChallengeToken(phone, submittedOtp, tokenFromClientOrCookie);
+  if (!check.valid) return check;
+  try {
+    const [payloadB64] = String(tokenFromClientOrCookie).split('.');
+    const payload = JSON.parse(b64UrlDecode(payloadB64).toString('utf8')) as { n: string; exp: number };
+    const fresh = await consumeDbNonce(payload.n, 'otp', payload.exp);
+    if (!fresh) {
+      return { valid: false, error: 'This OTP has already been used. Please request a new OTP.' };
+    }
+  } catch {
+    return { valid: false, error: 'Failed to verify OTP challenge.' };
+  }
+  return { valid: true };
+}
+
+export { clearDbAuthLockout, recordSecurityAuditEvent };
 
 export function mapRecordToSessionUser(record: {
   id: number;

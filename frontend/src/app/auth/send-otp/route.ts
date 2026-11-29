@@ -7,6 +7,8 @@ import {
   checkOtpSendVelocity,
   createOtpChallenge,
   checkPhoneAuthLockout,
+  recordSecurityAuditEvent,
+  getClientIpHash,
   setCookieOptions,
   isHttpsRequest,
   OTP_COOKIE,
@@ -35,11 +37,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const lock = checkPhoneAuthLockout(request, phoneCheck.clean);
+    const lock = await checkPhoneAuthLockout(request, phoneCheck.clean);
     if (lock.lockedResponse) return lock.lockedResponse;
 
     const velocity = checkOtpSendVelocity(phoneCheck.clean);
     if (!velocity.allowed) {
+      await recordSecurityAuditEvent({
+        event_type: 'otp_rate_limited',
+        phone: phoneCheck.clean,
+        ip_hash: getClientIpHash(request),
+        status: 'blocked',
+        detail: velocity.error,
+      });
       return NextResponse.json(
         { detail: velocity.error },
         { status: 429, headers: velocity.retryAfter ? { 'Retry-After': String(velocity.retryAfter) } : undefined }

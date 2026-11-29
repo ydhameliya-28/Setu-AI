@@ -43,11 +43,13 @@ class SecurityHeadersMiddleware:
                 headers = list(message.get("headers", []))
                 headers.extend([
                     (b"x-content-type-options", b"nosniff"),
-                    (b"x-frame-options", b"SAMEORIGIN"),
+                    (b"x-frame-options", b"DENY"),
                     (b"x-xss-protection", b"1; mode=block"),
-                    (b"strict-transport-security", b"max-age=31536000; includeSubDomains; preload"),
+                    (b"x-permitted-cross-domain-policies", b"none"),
+                    (b"strict-transport-security", b"max-age=63072000; includeSubDomains; preload"),
                     (b"referrer-policy", b"strict-origin-when-cross-origin"),
-                    (b"permissions-policy", b"camera=(), geolocation=(), microphone=(self)"),
+                    (b"permissions-policy", b"camera=(), payment=(), usb=(), geolocation=(self), microphone=(self)"),
+                    (b"cross-origin-resource-policy", b"same-origin"),
                 ])
                 message["headers"] = headers
             await send(message)

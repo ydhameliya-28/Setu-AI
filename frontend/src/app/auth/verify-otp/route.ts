@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   parseAuthJsonBody,
   validateIndianPhone,
-  verifyOtpChallengeToken,
+  consumeOtpNonceIfValid,
   verifyCredentialCookieValue,
   checkPhoneAuthLockout,
   buildLockoutFailureResponse,
+  clearDbAuthLockout,
+  recordSecurityAuditEvent,
+  getClientIpHash,
   mapRecordToSessionUser,
   signJwt,
   setSessionCookie,
@@ -33,20 +36,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: 'Please enter a valid 4-digit OTP code.' }, { status: 400 });
     }
 
-    const lock = checkPhoneAuthLockout(request, phoneCheck.clean, 'Account temporarily locked due to failed attempts. Try again');
+    const lock = await checkPhoneAuthLockout(request, phoneCheck.clean, 'Account temporarily locked due to failed attempts. Try again');
     if (lock.lockedResponse) return lock.lockedResponse;
 
     const secure = isHttpsRequest(request);
     const challengeToken = request.cookies.get(OTP_COOKIE)?.value || (typeof body.otp_token === 'string' ? body.otp_token : undefined);
-    const otpCheck = verifyOtpChallengeToken(phoneCheck.clean, submittedOtp, challengeToken);
+    const otpCheck = await consumeOtpNonceIfValid(phoneCheck.clean, submittedOtp, challengeToken);
     if (!otpCheck.valid) {
-      return buildLockoutFailureResponse(
+      return await buildLockoutFailureResponse(
+        request,
         phoneCheck.clean,
         lock.count,
         lock.nowSec,
         secure,
         otpCheck.error || 'Invalid OTP code.',
-        'Too many invalid OTP attempts. Locked for 5 minutes.'
+        'Too many invalid OTP attempts. Locked for 5 minutes.',
+        'otp_verify'
       );
     }
 
@@ -67,6 +72,15 @@ export async function POST(request: NextRequest) {
         user = mapRecordToSessionUser(dbUser);
       }
     }
+
+    await clearDbAuthLockout(phoneCheck.clean);
+    await recordSecurityAuditEvent({
+      event_type: 'otp_login',
+      phone: phoneCheck.clean,
+      ip_hash: getClientIpHash(request),
+      status: 'success',
+      detail: 'OTP authentication succeeded',
+    });
 
     const token = signJwt(user);
     const response = NextResponse.json({

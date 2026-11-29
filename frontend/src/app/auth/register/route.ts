@@ -5,8 +5,11 @@ import {
   validateIndianPhone,
   validateGenuineEmail,
   validatePinStrength,
-  verifySignedCaptcha,
-  verifyOtpChallengeToken,
+  verifyAndConsumeSignedCaptcha,
+  consumeOtpNonceIfValid,
+  clearDbAuthLockout,
+  recordSecurityAuditEvent,
+  getClientIpHash,
   hashPin,
   signCredentialCookieValue,
   mapRecordToSessionUser,
@@ -46,7 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: pinCheck.error }, { status: 400 });
     }
 
-    const captchaCheck = verifySignedCaptcha(body.captcha_id, body.captcha_solution, true);
+    const captchaCheck = await verifyAndConsumeSignedCaptcha(body.captcha_id, body.captcha_solution);
     if (!captchaCheck.valid) {
       return NextResponse.json({ detail: captchaCheck.error }, { status: 400 });
     }
@@ -57,8 +60,15 @@ export async function POST(request: NextRequest) {
     }
 
     const challengeToken = request.cookies.get(OTP_COOKIE)?.value || (typeof body.otp_token === 'string' ? body.otp_token : undefined);
-    const otpCheck = verifyOtpChallengeToken(phoneCheck.clean, submittedOtp, challengeToken);
+    const otpCheck = await consumeOtpNonceIfValid(phoneCheck.clean, submittedOtp, challengeToken);
     if (!otpCheck.valid) {
+      await recordSecurityAuditEvent({
+        event_type: 'register_otp_failed',
+        phone: phoneCheck.clean,
+        ip_hash: getClientIpHash(request),
+        status: 'failed',
+        detail: otpCheck.error,
+      });
       return NextResponse.json({ detail: otpCheck.error }, { status: 401 });
     }
 
@@ -96,6 +106,15 @@ export async function POST(request: NextRequest) {
         user = mapRecordToSessionUser(dbResult.user);
       }
     }
+
+    await clearDbAuthLockout(phoneCheck.clean);
+    await recordSecurityAuditEvent({
+      event_type: 'farmer_register',
+      phone: phoneCheck.clean,
+      ip_hash: getClientIpHash(request),
+      status: 'success',
+      detail: `Registered in ${state}/${district}`,
+    });
 
     const token = signJwt(user);
     const response = NextResponse.json({

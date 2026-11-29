@@ -66,7 +66,11 @@ class Settings:
     GOOGLE_REDIRECT_URI: str = os.getenv("GOOGLE_REDIRECT_URI", "http://localhost:8501")
 
     # Environment & Security
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").lower()
+    ENVIRONMENT: str = (
+        os.getenv("ENVIRONMENT")
+        or ("production" if os.getenv("VERCEL_ENV") == "production" or os.getenv("VERCEL") == "1" else "development")
+    ).lower()
+    IS_PRODUCTION: bool = ENVIRONMENT == "production"
     RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("true", "1", "yes")
     RATE_LIMIT_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_PER_MINUTE", "100"))
     RATE_LIMIT_AI_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", "25"))
