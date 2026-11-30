@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { UserProfile, UserInfo } from '../lib/types';
 import { INDIAN_STATES, GUJARAT_DISTRICTS } from '../lib/fallbackData';
 import { getText } from '../lib/translations';
+import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
 import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink } from 'lucide-react';
 
 interface ProfileFormProps {
@@ -158,9 +159,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               </span>
             </div>
             <a
-              href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+              href={IKHEDUT_PORTAL_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
             >
               <span>i-Khedut પોર્ટલ</span>

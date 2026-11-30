@@ -3,7 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
 import { getText } from '../lib/translations';
-import { getDirectApplicationFormLink, sanitizeExternalUrl } from '../lib/schemeLinks';
+import {
+  IKHEDUT_PORTAL_URL,
+  getDirectApplicationFormLink,
+  isGujaratIkhedutScheme,
+  sanitizeExternalUrl,
+} from '../lib/schemeLinks';
 import { subscribeSchemeAlert, getStoredAuth } from '../lib/api';
 import { 
   CheckCircle2, 
@@ -311,7 +316,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
             <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
               <a
-                href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+                href={IKHEDUT_PORTAL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-center"
@@ -332,10 +337,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         {displayedSchemes.map((scheme) => {
           const isEligible = scheme.is_eligible !== false && activeFilter !== 'ineligible';
           const isExpanded = expandedSchemeId === scheme.scheme_id;
-          const isIkhedutScheme = scheme.state === 'Gujarat' || 
-            scheme.scheme_name.toLowerCase().includes('ikhedut') || 
-            scheme.scheme_name.toLowerCase().includes('i-khedut') ||
-            scheme.application_link?.toLowerCase().includes('ikhedut');
+          const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
 
           return (
             <div

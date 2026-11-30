@@ -1,19 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Smartphone, 
-  KeyRound, 
-  UserPlus, 
-  ShieldCheck, 
-  AlertCircle, 
-  CheckCircle2, 
-  Loader2, 
+import {
+  ShieldCheck,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
   Clock,
   ArrowRight,
   Eye,
   EyeOff,
-  Lock
+  Lock,
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
 import { sendOtp, verifyOtpLogin, loginWithPassword, registerFarmer } from '../lib/api';
@@ -29,6 +26,53 @@ export interface AuthFormProps {
   showHeader?: boolean;
 }
 
+const REG_STATES = ['Gujarat', 'Maharashtra', 'Rajasthan', 'Madhya Pradesh', 'Punjab', 'Uttar Pradesh'];
+const AUTH_INPUT_CLASS =
+  'w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100';
+
+const BotTrapField: React.FC<{ value: string; onChange: (val: string) => void }> = ({ value, onChange }) => (
+  <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
+    <input
+      type="text"
+      name="bot_trap_field"
+      tabIndex={-1}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      autoComplete="off"
+    />
+  </div>
+);
+
+const IndianPhoneInput: React.FC<{
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+}> = ({ value, onChange, placeholder }) => (
+  <div className="flex flex-1 min-w-0 space-x-2">
+    <span className="inline-flex items-center px-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-300 text-xs font-semibold shrink-0">
+      +91
+    </span>
+    <input
+      type="tel"
+      maxLength={10}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+      placeholder={placeholder}
+      className={`flex-1 min-w-0 ${AUTH_INPUT_CLASS.replace('w-full ', '')}`}
+    />
+  </div>
+);
+
+function validatePhoneInput(p: string): string | null {
+  const clean = p.replace(/\D/g, '');
+  if (clean.length !== 10) return 'Please enter a valid 10-digit mobile number.';
+  if (!/^[6-9]/.test(clean)) return 'Indian mobile numbers must start with 6, 7, 8, or 9.';
+  if (/^(\d)\1{9}$/.test(clean)) {
+    return 'Repetitive dummy numbers (e.g. 0000000000 or 9999999999) are not allowed.';
+  }
+  return null;
+}
+
 export const AuthForm: React.FC<AuthFormProps> = ({
   currentLang,
   initialTab = 'otp',
@@ -38,18 +82,16 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   showHeader = false,
 }) => {
   const [tab, setTab] = useState<'otp' | 'pin' | 'register'>(initialTab);
-
-  // Anti-bot honeypot field (hidden from genuine users, filled by bots)
   const [botTrap, setBotTrap] = useState('');
 
-  // OTP state
+  // OTP Login state
   const [phone, setPhone] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<number>(0);
+  const [countdown, setCountdown] = useState(0);
 
-  // PIN state
+  // PIN Login state
   const [pinPhone, setPinPhone] = useState('');
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
@@ -64,34 +106,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   const [regOtpCode, setRegOtpCode] = useState('');
   const [regOtpSent, setRegOtpSent] = useState(false);
   const [regDevOtpHint, setRegDevOtpHint] = useState<string | null>(null);
-  const [regCountdown, setRegCountdown] = useState<number>(0);
-  const [regCaptchaId, setRegCaptchaId] = useState<string>('');
-  const [regCaptchaSol, setRegCaptchaSol] = useState<string>('');
+  const [regCountdown, setRegCountdown] = useState(0);
+  const [regCaptchaId, setRegCaptchaId] = useState('');
+  const [regCaptchaSol, setRegCaptchaSol] = useState('');
+  const [isRegisterRobotVerified, setIsRegisterRobotVerified] = useState(false);
 
   // UI status state
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Anti-Bot Checkpoint
-  const [isRegisterRobotVerified, setIsRegisterRobotVerified] = useState<boolean>(false);
-
-  // Cooldown timer tick for OTP resend
+  // Unified cooldown tick for both OTP and Register resend timers
   useEffect(() => {
-    if (countdown <= 0) return;
+    if (countdown <= 0 && regCountdown <= 0) return;
     const timer = setInterval(() => {
       setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [countdown]);
-
-  useEffect(() => {
-    if (regCountdown <= 0) return;
-    const timer = setInterval(() => {
       setRegCountdown((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [regCountdown]);
+  }, [countdown, regCountdown]);
 
   const handleRegisterVerify = useCallback((verified: boolean, id?: string, sol?: string) => {
     setIsRegisterRobotVerified(verified);
@@ -99,22 +132,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     setRegCaptchaSol(sol || '');
   }, []);
 
-  const validatePhoneInput = (p: string) => {
-    const clean = p.replace(/\D/g, '');
-    if (clean.length !== 10) {
-      return "Please enter a valid 10-digit mobile number.";
-    }
-    if (!/^[6-9]/.test(clean)) {
-      return "Indian mobile numbers must start with 6, 7, 8, or 9.";
-    }
-    if (/^(\d)\1{9}$/.test(clean)) {
-      return "Repetitive dummy numbers (e.g. 0000000000 or 9999999999) are not allowed.";
-    }
-    return null;
-  };
-
-  const handleSendOtp = async () => {
-    const phoneErr = validatePhoneInput(phone);
+  const requestOtpFlow = async (opts: {
+    targetPhone: string;
+    captchaId?: string;
+    captchaSol?: string;
+    onSent: (otp: string, expiresIn: number) => void;
+    fallbackErr: string;
+  }) => {
+    const phoneErr = validatePhoneInput(opts.targetPhone);
     if (phoneErr) {
       setErrorMessage(phoneErr);
       return;
@@ -123,25 +148,49 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     setSuccessMessage(null);
     setIsLoading(true);
     try {
-      const res = await sendOtp(phone, undefined, undefined, undefined, botTrap);
-      setOtpSent(true);
-      setCountdown(res?.expires_in || 60);
-      const code = res?.otp || '';
-      if (code) {
-        setDevOtpHint(code);
-        setOtpCode(code);
-      }
-      setSuccessMessage(res?.message || getText('auth_otp_sent', currentLang) || "OTP sent successfully!");
+      const res = await sendOtp(opts.targetPhone, undefined, opts.captchaId, opts.captchaSol, botTrap);
+      opts.onSent(res?.otp || '', res?.expires_in || 60);
+      setSuccessMessage(res?.message || getText('auth_otp_sent', currentLang) || 'OTP sent successfully!');
     } catch (err: any) {
-      setErrorMessage(err?.message || "Unable to send OTP. Please try again.");
+      setErrorMessage(err?.message || opts.fallbackErr);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleSendOtp = () =>
+    requestOtpFlow({
+      targetPhone: phone,
+      fallbackErr: 'Unable to send OTP. Please try again.',
+      onSent: (code, expires) => {
+        setOtpSent(true);
+        setCountdown(expires);
+        if (code) {
+          setDevOtpHint(code);
+          setOtpCode(code);
+        }
+      },
+    });
+
+  const handleSendRegOtp = () =>
+    requestOtpFlow({
+      targetPhone: regPhone,
+      captchaId: regCaptchaId || undefined,
+      captchaSol: regCaptchaSol || undefined,
+      fallbackErr: 'Unable to send OTP. Please check your details and try again.',
+      onSent: (code, expires) => {
+        setRegOtpSent(true);
+        setRegCountdown(expires);
+        if (code) {
+          setRegDevOtpHint(code);
+          setRegOtpCode(code);
+        }
+      },
+    });
+
   const handleVerifyOtp = async () => {
     if (!otpCode || otpCode.trim().length < 4) {
-      setErrorMessage("Please enter the 4-digit OTP code.");
+      setErrorMessage('Please enter the 4-digit OTP code.');
       return;
     }
     setErrorMessage(null);
@@ -149,11 +198,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     try {
       const res = await verifyOtpLogin(phone, otpCode, botTrap);
       setSuccessMessage(`Welcome back, ${res?.user?.full_name || 'Farmer'}!`);
-      setTimeout(() => {
-        onSuccess(res.user);
-      }, 450);
+      setTimeout(() => onSuccess(res.user), 450);
     } catch (err: any) {
-      setErrorMessage(err?.message || "Invalid or expired OTP code. Please try again.");
+      setErrorMessage(err?.message || 'Invalid or expired OTP code. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -167,7 +214,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       return;
     }
     if (!pin || pin.trim().length < 4) {
-      setErrorMessage("Please enter your 4+ character Secret PIN.");
+      setErrorMessage('Please enter your 4+ character Secret PIN.');
       return;
     }
     setErrorMessage(null);
@@ -175,37 +222,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     try {
       const res = await loginWithPassword(pinPhone, pin.trim(), botTrap);
       setSuccessMessage(`Welcome back, ${res?.user?.full_name || 'Farmer'}!`);
-      setTimeout(() => {
-        onSuccess(res.user);
-      }, 450);
+      setTimeout(() => onSuccess(res.user), 450);
     } catch (err: any) {
-      setErrorMessage(err?.message || "Invalid mobile number or secret PIN.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSendRegOtp = async () => {
-    const phoneErr = validatePhoneInput(regPhone);
-    if (phoneErr) {
-      setErrorMessage(phoneErr);
-      return;
-    }
-    setErrorMessage(null);
-    setSuccessMessage(null);
-    setIsLoading(true);
-    try {
-      const res = await sendOtp(regPhone, undefined, regCaptchaId || undefined, regCaptchaSol || undefined, botTrap);
-      setRegOtpSent(true);
-      setRegCountdown(res?.expires_in || 60);
-      const code = res?.otp || '';
-      if (code) {
-        setRegDevOtpHint(code);
-        setRegOtpCode(code);
-      }
-      setSuccessMessage(res?.message || getText('auth_otp_sent', currentLang) || "OTP sent successfully!");
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Unable to send OTP. Please check your details and try again.");
+      setErrorMessage(err?.message || 'Invalid mobile number or secret PIN.');
     } finally {
       setIsLoading(false);
     }
@@ -214,7 +233,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!regName.trim() || regName.trim().length < 2) {
-      setErrorMessage("Please enter your full name (at least 2 characters).");
+      setErrorMessage('Please enter your full name (at least 2 characters).');
       return;
     }
     const phoneErr = validatePhoneInput(regPhone);
@@ -224,19 +243,19 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     }
     const cleanRegPin = regPin.trim();
     if (cleanRegPin.length < 4) {
-      setErrorMessage("Please create a Secret PIN of at least 4 characters.");
+      setErrorMessage('Please create a Secret PIN of at least 4 characters.');
       return;
     }
     if (/^(\d)\1+$/.test(cleanRegPin)) {
-      setErrorMessage("Please choose a stronger Secret PIN (avoid all identical digits like 0000 or 1111).");
+      setErrorMessage('Please choose a stronger Secret PIN (avoid all identical digits like 0000 or 1111).');
       return;
     }
     if (!isRegisterRobotVerified || !regCaptchaId || !regCaptchaSol) {
-      setErrorMessage("Please solve the Anti-Bot Security Checkpoint first.");
+      setErrorMessage('Please solve the Anti-Bot Security Checkpoint first.');
       return;
     }
     if (!regOtpCode || regOtpCode.trim().length < 4) {
-      setErrorMessage("Please enter the 4-digit verification OTP.");
+      setErrorMessage('Please enter the 4-digit verification OTP.');
       return;
     }
     setErrorMessage(null);
@@ -251,18 +270,36 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         otp_code: regOtpCode,
         captcha_id: regCaptchaId,
         captcha_solution: regCaptchaSol,
-        bot_trap: botTrap
+        bot_trap: botTrap,
       });
       setSuccessMessage(`Registration successful! Welcome, ${res?.user?.full_name || regName}!`);
-      setTimeout(() => {
-        onSuccess(res.user);
-      }, 450);
+      setTimeout(() => onSuccess(res.user), 450);
     } catch (err: any) {
-      setErrorMessage(err?.message || "Registration verification failed. Please check your OTP & Security Checkpoint.");
+      setErrorMessage(err?.message || 'Registration verification failed. Please check your OTP & Security Checkpoint.');
     } finally {
       setIsLoading(false);
     }
   };
+
+  const getPinStrengthBadge = () => {
+    const clean = regPin.trim();
+    const isWeak = /^(\d)\1+$/.test(clean) || clean.length < 4;
+    const isStrong = !isWeak && clean.length >= 6;
+    return {
+      label: isWeak ? 'Weak PIN' : isStrong ? 'Strong PIN' : 'Good PIN',
+      classes: isWeak
+        ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+        : isStrong
+        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300',
+    };
+  };
+
+  const tabs = [
+    { id: 'otp' as const, label: getText('auth_tab_otp', currentLang) },
+    { id: 'pin' as const, label: getText('auth_tab_pin', currentLang) },
+    { id: 'register' as const, label: getText('auth_tab_register', currentLang) },
+  ];
 
   return (
     <div className="w-full">
@@ -271,9 +308,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           <div className="flex items-center space-x-2.5">
             <ShieldCheck className="w-6 h-6 text-emerald-300" />
             <div>
-              <h2 className="text-base font-bold">
-                {getText('auth_modal_title', currentLang)}
-              </h2>
+              <h2 className="text-base font-bold">{getText('auth_modal_title', currentLang)}</h2>
               <p className="text-[10px] text-emerald-100 dark:text-gray-400">
                 Sign in to save your profile, generate PDF kits, and get alerts
               </p>
@@ -289,44 +324,26 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         </div>
       )}
 
-      {/* Tabs */}
       <div className="flex border-b border-gray-100 dark:border-slate-800 bg-gray-50/70 dark:bg-slate-900/50 p-1">
-        <button
-          type="button"
-          onClick={() => { setTab('otp'); setErrorMessage(null); }}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            tab === 'otp'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
-              : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
-          }`}
-        >
-          {getText('auth_tab_otp', currentLang)}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setTab('pin'); setErrorMessage(null); }}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            tab === 'pin'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
-              : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
-          }`}
-        >
-          {getText('auth_tab_pin', currentLang)}
-        </button>
-        <button
-          type="button"
-          onClick={() => { setTab('register'); setErrorMessage(null); }}
-          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            tab === 'register'
-              ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
-              : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
-          }`}
-        >
-          {getText('auth_tab_register', currentLang)}
-        </button>
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => {
+              setTab(item.id);
+              setErrorMessage(null);
+            }}
+            className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+              tab === item.id
+                ? 'bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 shadow-sm'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
-      {/* Error & Success Alerts */}
       <div className="px-6 pt-4">
         {errorMessage && (
           <div className="p-3 mb-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs flex items-center space-x-2">
@@ -336,44 +353,25 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         )}
         {successMessage && (
           <div className="p-3 mb-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
             <span>{successMessage}</span>
           </div>
         )}
       </div>
 
-      {/* Tab 1: OTP Login */}
       {tab === 'otp' && (
         <div className="p-6 pt-2 space-y-4">
-          <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
-            <input
-              type="text"
-              name="bot_trap_field"
-              tabIndex={-1}
-              value={botTrap}
-              onChange={(e) => setBotTrap(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-
+          <BotTrapField value={botTrap} onChange={setBotTrap} />
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               {getText('auth_phone', currentLang)}
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="flex flex-1 min-w-0 space-x-2">
-                <span className="inline-flex items-center px-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-300 text-xs font-semibold shrink-0">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder={getText('auth_phone_placeholder', currentLang)}
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
-                />
-              </div>
+              <IndianPhoneInput
+                value={phone}
+                onChange={setPhone}
+                placeholder={getText('auth_phone_placeholder', currentLang)}
+              />
               <button
                 type="button"
                 onClick={handleSendOtp}
@@ -427,37 +425,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         </div>
       )}
 
-      {/* Tab 2: PIN Login */}
       {tab === 'pin' && (
         <form onSubmit={handlePinLogin} className="p-6 pt-2 space-y-4">
-          <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
-            <input
-              type="text"
-              name="bot_trap_field"
-              tabIndex={-1}
-              value={botTrap}
-              onChange={(e) => setBotTrap(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-
+          <BotTrapField value={botTrap} onChange={setBotTrap} />
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               {getText('auth_phone', currentLang)}
             </label>
-            <div className="flex space-x-2">
-              <span className="inline-flex items-center px-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-300 text-xs font-semibold shrink-0">
-                +91
-              </span>
-              <input
-                type="tel"
-                maxLength={10}
-                value={pinPhone}
-                onChange={(e) => setPinPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder={getText('auth_phone_placeholder', currentLang)}
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
-              />
-            </div>
+            <IndianPhoneInput
+              value={pinPhone}
+              onChange={setPinPhone}
+              placeholder={getText('auth_phone_placeholder', currentLang)}
+            />
           </div>
 
           <div>
@@ -472,7 +451,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="Enter your secret PIN"
                 autoComplete="current-password"
-                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
+                className={`${AUTH_INPUT_CLASS} pr-10`}
               />
               <button
                 type="button"
@@ -495,20 +474,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         </form>
       )}
 
-      {/* Tab 3: Register */}
       {tab === 'register' && (
         <form onSubmit={handleRegister} className="p-6 pt-2 space-y-3.5">
-          <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
-            <input
-              type="text"
-              name="bot_trap_field"
-              tabIndex={-1}
-              value={botTrap}
-              onChange={(e) => setBotTrap(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-
+          <BotTrapField value={botTrap} onChange={setBotTrap} />
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
               Farmer Full Name (ખેડૂતનું પૂરું નામ) *
@@ -518,7 +486,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
               placeholder="e.g. Rameshbhai Patel"
-              className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
+              className={AUTH_INPUT_CLASS}
             />
           </div>
 
@@ -527,19 +495,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               Mobile Number (મોબાઈલ નંબર) *
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="flex flex-1 min-w-0 space-x-2">
-                <span className="inline-flex items-center px-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-300 text-xs font-semibold shrink-0">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  maxLength={10}
-                  value={regPhone}
-                  onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder={getText('auth_phone_placeholder', currentLang)}
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100"
-                />
-              </div>
+              <IndianPhoneInput
+                value={regPhone}
+                onChange={setRegPhone}
+                placeholder={getText('auth_phone_placeholder', currentLang)}
+              />
               <button
                 type="button"
                 onClick={handleSendRegOtp}
@@ -569,12 +529,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 onChange={(e) => setRegState(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
-                <option value="Gujarat">Gujarat</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Rajasthan">Rajasthan</option>
-                <option value="Madhya Pradesh">Madhya Pradesh</option>
-                <option value="Punjab">Punjab</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                {REG_STATES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -597,18 +556,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 Create Secret PIN (Min 4 chars) *
               </label>
               {regPin.length > 0 && (
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  /^(\d)\1+$/.test(regPin.trim()) || regPin.trim().length < 4
-                    ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
-                    : regPin.trim().length >= 6
-                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
-                }`}>
-                  {/^(\d)\1+$/.test(regPin.trim()) || regPin.trim().length < 4
-                    ? 'Weak PIN'
-                    : regPin.trim().length >= 6
-                    ? 'Strong PIN'
-                    : 'Good PIN'}
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getPinStrengthBadge().classes}`}>
+                  {getPinStrengthBadge().label}
                 </span>
               )}
             </div>
@@ -620,7 +569,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 onChange={(e) => setRegPin(e.target.value)}
                 placeholder="e.g. 4829 or passphrase"
                 autoComplete="new-password"
-                className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                className={`${AUTH_INPUT_CLASS} pr-10`}
               />
               <button
                 type="button"
@@ -633,15 +582,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             </div>
           </div>
 
-          {/* Security Checkpoint */}
           <div className="pt-1">
-            <SecurityCheckpoint
-              currentLang={currentLang}
-              onVerify={handleRegisterVerify}
-            />
+            <SecurityCheckpoint currentLang={currentLang} onVerify={handleRegisterVerify} />
           </div>
 
-          {/* OTP Code Input */}
           <div className="pt-1">
             <div className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300 mb-1">
               <span className="font-semibold">Verification OTP *</span>
@@ -676,7 +620,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({
         </form>
       )}
 
-      {/* Guest Mode Gate Option */}
       {onContinueAsGuest && (
         <div className="p-4 bg-gray-50/70 dark:bg-slate-900/60 border-t border-gray-100 dark:border-slate-800 text-center space-y-2">
           <button
@@ -695,4 +638,3 @@ export const AuthForm: React.FC<AuthFormProps> = ({
     </div>
   );
 };
-

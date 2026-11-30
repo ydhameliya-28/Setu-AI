@@ -4,7 +4,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { SchemeInfo } from '../lib/types';
 import { fetchAllSchemes } from '../lib/api';
 import { FALLBACK_SCHEMES, INDIAN_STATES } from '../lib/fallbackData';
-import { getDirectApplicationFormLink } from '../lib/schemeLinks';
+import {
+  IKHEDUT_PORTAL_URL,
+  getDirectApplicationFormLink,
+  isGujaratIkhedutScheme,
+} from '../lib/schemeLinks';
 import { getText } from '../lib/translations';
 import { 
   Search, 
@@ -230,7 +234,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             </p>
           </div>
           <a
-            href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+            href={IKHEDUT_PORTAL_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-2 shrink-0 self-start sm:self-auto"
@@ -262,10 +266,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredSchemes.map((scheme) => {
-            const isIkhedutScheme = scheme.state === 'Gujarat' || 
-              scheme.scheme_name.toLowerCase().includes('ikhedut') || 
-              scheme.scheme_name.toLowerCase().includes('i-khedut') ||
-              scheme.application_link?.toLowerCase().includes('ikhedut');
+            const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
             const directLink = getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state);
 
             return (

@@ -17,6 +17,7 @@ import {
   Info
 } from 'lucide-react';
 import { getText } from '../lib/translations';
+import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
 
 interface DocumentsRegulationsViewProps {
   currentLang: string;
@@ -61,7 +62,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
       howToGet: 'Apply online directly with 7/12 & Aadhaar or visit Gram Panchayat VCE (Computer Operator).',
       howToGetGu: '7/12 અને આધાર કાર્ડ સાથે ઓનલાઇન અરજી કરો અથવા તમારા ગામના VCE (ગ્રામ પંચાયત કોમ્પ્યુટર ઓપરેટર) પાસે કરાવો.',
       portalName: 'i-Khedut Gujarat Government Portal',
-      portalUrl: 'https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx',
+      portalUrl: IKHEDUT_PORTAL_URL,
       mandatoryFor: 'All Gujarat State Farmer Subsidies (Tractor, Wire Fencing, Drip, Cow Sahay)',
       tag: 'Gujarat Official / ગુજરાત'
     },

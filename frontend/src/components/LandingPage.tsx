@@ -1,23 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Sprout, 
-  Sparkles, 
-  ShieldCheck, 
-  CheckCircle2, 
-  ArrowRight, 
-  PhoneCall, 
-  Sun, 
-  Moon, 
+import {
+  Sprout,
+  Sparkles,
+  CheckCircle2,
+  ArrowRight,
+  PhoneCall,
+  Sun,
+  Moon,
   ChevronDown,
-  LogIn, 
-  UserPlus, 
+  LogIn,
+  UserPlus,
   LayoutDashboard,
   BookOpen,
   ArrowUpRight,
   Menu,
-  X
+  X,
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
 import { LanguageSelector } from './LanguageSelector';
@@ -32,6 +31,224 @@ interface LandingPageProps {
   onLogout: () => void;
 }
 
+const NAV_SECTIONS = [
+  { href: '#about-platform', icon: '💡', en: 'About Setu AI', mobileEn: 'About Platform', gu: 'પ્લેટફોર્મ પરિચય' },
+  { href: '#how-to-use', icon: '📖', en: 'How to Use', mobileEn: 'How to Use', gu: 'ઉપયોગ પદ્ધતિ' },
+  { href: '#core-features', icon: '🎯', en: 'Capabilities', mobileEn: 'Capabilities', gu: 'મુખ્ય સુવિધાઓ' },
+  { href: '#faq-section', icon: '❓', en: 'FAQ & Help', mobileEn: 'FAQ & Help', gu: 'પ્રશ્નોત્તરી (FAQ)' },
+];
+
+const TRUST_METRICS = [
+  { value: '929+', color: 'text-emerald-600 dark:text-emerald-400', en: 'Central & State Schemes', gu: 'ચકાસાયેલ સરકારી યોજનાઓ' },
+  { value: '11 Languages', color: 'text-blue-600 dark:text-blue-400', en: 'Native Regional Languages', gu: 'સ્થાનિક ભારતીય ભાષાઓ' },
+  { value: '0% Agent Fee', color: 'text-purple-600 dark:text-purple-400', en: '100% Free & Direct Links', gu: 'કોઈ વચેટીયા કે દલાલી નહીં' },
+  { value: 'Govt Grounded', color: 'text-amber-600 dark:text-amber-400', en: 'Official Gazette Rulebook', gu: 'સત્તાવાર ગેઝેટ નિયમો' },
+];
+
+const PLATFORM_PILLARS = [
+  {
+    emoji: '🏛️',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400',
+    footerColor: 'text-emerald-600 dark:text-emerald-400',
+    titleEn: 'Official Gazette Grounded',
+    titleGu: 'અધિકૃત સરકારી નિયમો',
+    descEn:
+      'Every eligibility formula and subsidy percentage is directly synchronized with verified gazette notifications and ministry portals (PM-KISAN, SMAM, PMFBY, NFSM, MIDH, state portals).',
+    descGu:
+      'તમામ યોજનાઓની પાત્રતા અને શરતો કેન્દ્ર સરકાર અને રાજ્ય કૃષિ વિભાગના સત્તાવાર પરિપત્રો અને જી.આર. (G.R.) મુજબ ચકાસવામાં આવે છે.',
+    badge: '100% Verified Scheme Rules',
+  },
+  {
+    emoji: '🛡️',
+    iconBg: 'bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400',
+    footerColor: 'text-blue-600 dark:text-blue-400',
+    titleEn: 'Zero Middleman Exploitation',
+    titleGu: 'ઝીરો વચેટીયા અને દલાલી',
+    descEn:
+      'No commissions, hidden fees, or middlemen. Farmers receive direct verified links to official portals along with a complete pre-application document kit to submit directly.',
+    descGu:
+      'ખેડૂતોને કોઈ પણ એજન્ટને કમિશન ચૂકવવાની જરૂર નથી. સેતુ AI તમને સીધા સરકારી પોર્ટલ પર અરજી કરવાની લિંક અને જરૂરી કાગળોની કિટ આપે છે.',
+    badge: 'Direct DBT Benefit To Bank Account',
+  },
+  {
+    emoji: '🗣️',
+    iconBg: 'bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400',
+    footerColor: 'text-purple-600 dark:text-purple-400',
+    titleEn: 'Multilingual & Voice-First',
+    titleGu: 'માતૃભાષા અને વોઈસ સપોર્ટ',
+    descEn:
+      'Engineered for rural India with voice assistance and 11 native languages so every farmer, regardless of digital literacy, can explore and apply with ease.',
+    descGu:
+      'ગુજરાતી, હિન્દી સહિત ૧૧ ભારતીય ભાષાઓમાં ઉપલબ્ધ. ખેડૂતો બોલીને પ્રશ્નો પૂછી શકે છે અને સરળ ભાષામાં માર્ગદર્શન મેળવી શકે છે.',
+    badge: 'Accessible to Every Rural Citizen',
+  },
+];
+
+const HOW_TO_STEPS = [
+  {
+    step: 1,
+    grad: 'from-emerald-600 to-green-600 shadow-emerald-600/30',
+    tagStyle: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60',
+    titleEn: '1. Enter Farm Profile',
+    titleGu: '૧. ખેતીની વિગતો દાખલ કરો',
+    descEn:
+      'Open the Farm Dashboard and specify your State, District, landholding size (Bigha / Hectare), crop type, and farmer category.',
+    descGu:
+      'ડેશબોર્ડમાં જઈ તમારું રાજ્ય, જિલ્લો, જમીનનું કદ (વીઘા અથવા હેક્ટર), પાક પ્રકાર અને સામાજિક કેટેગરી (સામાન્ય, OBC, SC, ST) પસંદ કરો.',
+    tag: '⏱️ Takes only 30 seconds',
+  },
+  {
+    step: 2,
+    grad: 'from-blue-600 to-cyan-600 shadow-blue-600/30',
+    tagStyle: 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60',
+    titleEn: '2. Instant AI Evaluation',
+    titleGu: '૨. પાત્રતાનું AI વિશ્લેષણ',
+    descEn:
+      'The AI rulebook automatically matches your profile against all 929+ schemes and displays exactly why you qualify, with benefit amounts.',
+    descGu:
+      'સેતુ AI ૯૨૯+ યોજનાઓના નિયમો સામે તમારી પ્રોફાઇલ સરખાવશે અને તમે કઈ યોજના માટે લાયક છો તેનો સ્પષ્ટ અહેવાલ દર્શાવશે.',
+    tag: '🤖 Automated Rule Engine',
+  },
+  {
+    step: 3,
+    grad: 'from-purple-600 to-indigo-600 shadow-purple-600/30',
+    tagStyle: 'text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60',
+    titleEn: '3. Download 1-Click Kit',
+    titleGu: '૩. PDF કિટ ડાઉનલોડ કરો',
+    descEn:
+      'Generate a ready-to-print application kit containing your required document checklist, eligibility justification, and office submission guide.',
+    descGu:
+      'જરૂરી દસ્તાવેજોની ચેકલિસ્ટ (૭/૧૨, ૮-અ, આધાર કાર્ડ, બેંક પાસબુક) સાથે પ્રી-ફિલ્ડ અરજી ફોર્મ PDF એક ક્લિકમાં ડાઉનલોડ કરો.',
+    tag: '📄 Print Ready for CSC / VCE',
+  },
+  {
+    step: 4,
+    grad: 'from-amber-600 to-orange-600 shadow-amber-600/30',
+    tagStyle: 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60',
+    titleEn: '4. Direct Portal Submission',
+    titleGu: '૪. સત્તાવાર પોર્ટલ પર અરજી',
+    descEn:
+      'Click the direct official portal link provided for your state scheme to submit online directly or have your village VCE enter it.',
+    descGu:
+      'સેતુ AI માં આપેલી સત્તાવાર પોર્ટલ લિંક પર ક્લિક કરી સીધા સરકારના પોર્ટલ પર જાતે અથવા ગ્રામ પંચાયત VCE દ્વારા ઓનલાઇન અરજી પૂર્ણ કરો.',
+    tag: '✅ Direct Govt Portal Submission',
+  },
+];
+
+const CORE_FEATURES = [
+  {
+    tab: 'eligibility',
+    emoji: '🎯',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400',
+    arrowHover: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
+    titleEn: 'AI Eligibility Calculator',
+    titleGu: 'AI પાત્રતા કેલ્ક્યુલેટર',
+    descEn:
+      'Rule-by-rule eligibility engine evaluating your landholding, caste category, irrigation type, and crop portfolio.',
+    descGu:
+      'તમારી જમીન અને પાકના આધારે સેતુ AI તરત જ નક્કી કરે છે કે તમે કઈ કઈ સબસિડી યોજનાઓ માટે લાયક છો.',
+  },
+  {
+    tab: 'schemes',
+    emoji: '📚',
+    iconBg: 'bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400',
+    arrowHover: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
+    titleEn: '929+ Scheme Directory',
+    titleGu: '૯૨૯+ યોજનાઓની ડિરેક્ટરી',
+    descEn:
+      'Browse indexed agricultural schemes with active status, financial subsidy amounts, official department contacts, and direct portal links.',
+    descGu:
+      'કેન્દ્ર અને તમામ રાજ્યોની ખેતી, બાગાયત, પશુપાલન અને કૃષિ ઓજારોની સબસિડીઓ શોધો અને ફિલ્ટર કરો.',
+  },
+  {
+    tab: 'chat',
+    emoji: '💬',
+    iconBg: 'bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400',
+    arrowHover: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
+    titleEn: 'Krishi Sathi AI Voice Assistant',
+    titleGu: 'કૃષિ સાથી AI સહાયક',
+    descEn:
+      'Ask questions naturally in your native language via voice or text. Get clear answers grounded in verified government circulars.',
+    descGu:
+      'તમારી દેશી બોલીમાં બોલીને કે લખીને યોજનાઓ, અરજી પ્રક્રિયા અને સરકારી સહાય અંગે કોઈપણ પ્રશ્ન પૂછો.',
+  },
+  {
+    tab: 'mandi',
+    emoji: '📊',
+    iconBg: 'bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400',
+    arrowHover: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
+    titleEn: 'Live APMC Mandi Rates & Weather',
+    titleGu: 'લાઈવ APMC મંડી ભાવ & હવામાન',
+    descEn:
+      'Real-time market prices from APMC mandis and 7-day hyper-local weather alerts to plan your harvest and market sales.',
+    descGu:
+      'તમારા જિલ્લાની મંડીઓમાં કપાસ, મગફળી, ઘઉં અને જીરાના તાજા દૈનિક બજાર ભાવ અને હવામાનની આગાહી જુઓ.',
+  },
+  {
+    tab: 'locator',
+    emoji: '📍',
+    iconBg: 'bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400',
+    arrowHover: 'group-hover:text-teal-600 dark:group-hover:text-teal-400',
+    titleEn: 'Agri Center & CSC Locator',
+    titleGu: 'કૃષિ કેન્દ્ર & CSC લોકેટર',
+    descEn:
+      'Locate certified Krishi Vigyan Kendras (KVK), CSC centers, and soil testing labs near your village with contact numbers.',
+    descGu:
+      'તમારા વિસ્તારના કૃષિ વિજ્ઞાન કેન્દ્રો (KVK), સામાન્ય સેવા કેન્દ્રો (CSC) અને ગ્રામ પંચાયત કચેરીઓ શોધો.',
+  },
+  {
+    tab: 'documents',
+    emoji: '📄',
+    iconBg: 'bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400',
+    arrowHover: 'group-hover:text-rose-600 dark:group-hover:text-rose-400',
+    titleEn: 'Documents & Printable Kits',
+    titleGu: 'દસ્તાવેજો & ૧-ક્લિક પ્રિન્ટેબલ કિટ',
+    descEn:
+      'Generate standardized, pre-filled printable application kits and document checklists ready for submission at your village panchayat.',
+    descGu:
+      'ગ્રામ પંચાયતના VCE ઓપરેટર અથવા બેંકમાં રજૂ કરવા માટે સંપૂર્ણ તૈયાર પીડીએફ કિટ અને દસ્તાવેજ માર્ગદર્શિકા જુઓ.',
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    qEn: 'Is Setu AI completely free to use?',
+    qGu: 'શું સેતુ AI નો ઉપયોગ કરવા માટે કોઈ ફી ચૂકવવી પડે છે?',
+    aEn: 'Yes! Setu AI is 100% free and open for all Indian farmers, village VCEs, and citizens. There are zero subscription charges, registration fees, or hidden costs.',
+    aGu: 'ના, સેતુ AI ખેડૂતો માટે ૧૦૦% સંપૂર્ણ મફત છે. કોઈપણ યોજના તપાસવા, પાત્રતા ગણવા કે પીડીએફ કિટ ડાઉનલોડ કરવા માટે એક પણ રૂપિયો ચૂકવવો પડતો નથી.',
+  },
+  {
+    qEn: 'Do I need to create an account or sign in to use the platform?',
+    qGu: 'શું મારે વેબસાઇટ જોવા માટે ખાતું (Account) બનાવવું જરૂરી છે?',
+    aEn: 'No account is mandatory. You can explore all 929+ schemes, test the eligibility calculator, and check mandi rates immediately as a guest. Creating a free account simply saves your farmland details for future visits.',
+    aGu: 'ના! તમે ડેશબોર્ડમાં સીધા ગેસ્ટ (અતિથિ) તરીકે પ્રવેશીને તમામ યોજનાઓ અને પાત્રતા કેલ્ક્યુલેટર વાપરી શકો છો. જો તમે તમારી જમીનની માહિતી અને મનપસંદ યોજનાઓ સાચવી રાખવા માંગતા હોવ તો મફત રજીસ્ટ્રેશન કરી શકો છો.',
+  },
+  {
+    qEn: 'Which documents are usually required to apply for agricultural subsidies?',
+    qGu: 'સરકારી સબસિડીની અરજી માટે સામાન્ય રીતે કયા દસ્તાવેજોની જરૂર પડે છે?',
+    aEn: 'Standard documents across central and state schemes include: (1) 7/12 & 8-A Farmland Records / RoR, (2) Aadhaar Card, (3) Aadhaar-seeded Bank Passbook with IFSC, (4) Social category / Caste certificate (if claiming SC/ST/OBC quota), and (5) Active mobile number.',
+    aGu: 'મુખ્ય દસ્તાવેજોમાં: (૧) જમીનનો ૭/૧૨ અને ૮-અ ઉતારો, (૨) આધાર કાર્ડ, (૩) બેંક પાસબુક (Aadhaar સાથે લિંક), (૪) જાતિનું પ્રમાણપત્ર (જો લાગુ પડતું હોય), અને (૫) મોબાઈલ નંબર જે આધાર સાથે જોડાયેલ હોય.',
+  },
+  {
+    qEn: 'Does Setu AI submit the final application directly to the government?',
+    qGu: 'શું સેતુ AI સીધી સરકારમાં અરજી જમા કરે છે?',
+    aEn: 'Setu AI functions as your intelligent pre-application adviser and kit generator. For the final statutory submission, we provide direct links to the official government portals (e.g., i-Khedut, PM-KISAN, Agrisnet) or you can submit the printed application kit at your local Gram Panchayat / CSC Kendra.',
+    aGu: 'સેતુ AI એ પાત્રતા વિશ્લેષણ અને કિટ તૈયાર કરતું એન્જિન છે. અંતિમ અરજી સબમિટ કરવા માટે સેતુ AI તમને સંબંધિત સત્તાવાર પોર્ટલ (જેમ કે i-Khedut, PM-KISAN વગેરે) ની સીધી લિંક આપે છે અથવા તમે તમારા ગામના VCE ઓપરેટર પાસે પ્રિન્ટેડ કિટ આપીને અરજી કરાવી શકો છો.',
+  },
+  {
+    qEn: 'Who can I contact for help regarding government schemes?',
+    qGu: 'મને કોઈ ટેકનિકલ પ્રશ્ન અથવા યોજના વિશે મુશ્કેલી હોય તો કોનો સંપર્ક કરવો?',
+    aEn: 'You can ask our built-in Krishi Sathi AI assistant anytime in your mother tongue. Additionally, you can dial the Government of India Kisan Call Center toll-free helpline at 1800-180-1551 (or 1551), available 24x7 in 22 languages.',
+    aGu: 'તમે સેતુ AI માં કૃષિ સાથી AI સહાયકને તમારી ભાષામાં પૂછી શકો છો. ઉપરાંત, ભારત સરકારના કિસાન કોલ સેન્ટર ટોલ-ફ્રી નંબર ૧૮૦૦-૧૮૦-૧૫૫૧ (અથવા ૧૫૫૧) પર ૨૪x૭ નિઃશુલ્ક વાત કરી શકો છો.',
+  },
+];
+
+const FOOTER_LINKS = [
+  { href: 'https://pmkisan.gov.in', label: 'PM-KISAN' },
+  { href: 'https://agricoop.nic.in', label: 'AgriCoop' },
+  { href: 'https://digitalindia.gov.in', label: 'Digital India' },
+];
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   currentLang,
   onLanguageChange,
@@ -45,20 +262,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const toggleFaq = (index: number) => {
-    setOpenFaq(prev => prev === index ? null : index);
+    setOpenFaq((prev) => (prev === index ? null : index));
   };
 
   const isGujarati = currentLang === 'Gujarati';
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
-      {/* ========================================================= */}
-      {/* 1. TOP RESPONSIVE NAVIGATION BAR (MOBILE / TABLET / PC)   */}
-      {/* ========================================================= */}
+      {/* 1. TOP RESPONSIVE NAVIGATION BAR */}
       <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
-          {/* Logo & Brand Identity (Optimized for all viewports) */}
-          <div 
+          <div
             onClick={() => {
               setMobileMenuOpen(false);
               onNavigate('landing');
@@ -83,33 +297,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          {/* Center Navigation Links (Desktop / Laptop >= lg) */}
           <nav className="hidden lg:flex items-center space-x-1 font-semibold text-xs text-slate-700 dark:text-slate-300">
-            <a 
-              href="#about-platform"
-              className="px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-            >
-              💡 {isGujarati ? 'પ્લેટફોર્મ પરિચય' : 'About Setu AI'}
-            </a>
-            <a 
-              href="#how-to-use"
-              className="px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-            >
-              📖 {isGujarati ? 'ઉપયોગ કેવી રીતે કરવો' : 'How to Use'}
-            </a>
-            <a 
-              href="#core-features"
-              className="px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-            >
-              🎯 {isGujarati ? 'મુખ્ય સુવિધાઓ' : 'Capabilities'}
-            </a>
-            <a 
-              href="#faq-section"
-              className="px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-            >
-              ❓ {isGujarati ? 'પ્રશ્નોત્તરી (FAQ)' : 'FAQ & Help'}
-            </a>
-            <button 
+            {NAV_SECTIONS.map((nav) => (
+              <a
+                key={nav.href}
+                href={nav.href}
+                className="px-3.5 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+              >
+                {nav.icon} {isGujarati ? nav.gu : nav.en}
+              </a>
+            ))}
+            <button
               onClick={() => onNavigate('dashboard')}
               className="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold transition flex items-center space-x-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
             >
@@ -118,9 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </nav>
 
-          {/* Right Action Controls: Lang + Theme + Auth + Mobile Toggle */}
           <div className="flex items-center space-x-1.5 sm:space-x-2.5">
-            {/* Theme Toggle */}
             <button
               onClick={onToggleDarkMode}
               title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -129,14 +325,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
             </button>
 
-            {/* Language Selector */}
-            <LanguageSelector
-              currentLang={currentLang}
-              onLanguageChange={onLanguageChange}
-              variant="compact"
-            />
+            <LanguageSelector currentLang={currentLang} onLanguageChange={onLanguageChange} variant="compact" />
 
-            {/* Desktop / Tablet Auth Buttons (hidden on small mobile, accessible via hamburger) */}
             <div className="hidden sm:flex items-center space-x-2">
               {currentUser ? (
                 <div className="flex items-center space-x-2">
@@ -175,10 +365,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
             </div>
 
-            {/* Mobile Hamburger Toggle */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(prev => !prev)}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
               aria-label="Toggle navigation menu"
             >
@@ -187,45 +376,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer / Dropdown */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-4 space-y-3 animate-fade-in shadow-xl">
             <div className="grid grid-cols-2 gap-2 pb-2">
-              <a 
-                href="#about-platform"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
-              >
-                <span>💡</span>
-                <span>{isGujarati ? 'પ્લેટફોર્મ પરિચય' : 'About Platform'}</span>
-              </a>
-              <a 
-                href="#how-to-use"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
-              >
-                <span>📖</span>
-                <span>{isGujarati ? 'ઉપયોગ પદ્ધતિ' : 'How to Use'}</span>
-              </a>
-              <a 
-                href="#core-features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
-              >
-                <span>🎯</span>
-                <span>{isGujarati ? 'મુખ્ય સુવિધાઓ' : 'Capabilities'}</span>
-              </a>
-              <a 
-                href="#faq-section"
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
-              >
-                <span>❓</span>
-                <span>{isGujarati ? 'વારંવાર પ્રશ્નો' : 'FAQ & Help'}</span>
-              </a>
+              {NAV_SECTIONS.map((nav) => (
+                <a
+                  key={nav.href}
+                  href={nav.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950 transition flex items-center space-x-1.5"
+                >
+                  <span>{nav.icon}</span>
+                  <span>{isGujarati ? nav.gu : nav.mobileEn}</span>
+                </a>
+              ))}
             </div>
 
-            {/* Mobile Actions */}
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
               <button
                 onClick={() => {
@@ -245,7 +411,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       setMobileMenuOpen(false);
                       onNavigate('login');
                     }}
-                    className="py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl text-center flex items-center justify-center space-x-1.5"
+                    className="py-2.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl text-center flex items-center justify-center space-x-1.5"
                   >
                     <LogIn className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Sign In</span>
@@ -277,28 +443,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
       </header>
 
-      {/* ========================================================= */}
-      {/* 2. HERO SECTION: INSPIRING INTRODUCTION & MISSION          */}
-      {/* ========================================================= */}
-      <section className="relative overflow-hidden pt-8 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
-        {/* Background Atmospheric Glows */}
+      {/* 2. HERO SECTION */}
+      <section className="relative pt-10 pb-14 sm:pt-20 sm:pb-24 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-emerald-500/10 via-green-500/5 to-transparent blur-3xl pointer-events-none" />
         <div className="absolute right-0 top-12 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-4xl mx-auto space-y-4 sm:space-y-6">
-            {/* Top Innovation Pill Badge */}
             <div className="inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-1.5 rounded-full bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-300/80 dark:border-emerald-700/60 shadow-sm backdrop-blur-sm max-w-full">
               <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="truncate sm:whitespace-normal">
                 {isGujarati
                   ? 'સેતુ AI • ભારતીય ખેડૂતો માટે ડિજિટલ સબસિડી અને કૃષિ કલ્યાણ માર્ગદર્શક'
-                  : 'Setu AI • India\'s Digital Agriculture Welfare & Subsidy Platform'}
+                  : "Setu AI • India's Digital Agriculture Welfare & Subsidy Platform"}
               </span>
             </div>
 
-            {/* Main Introduction Headline */}
-            <h1 className="text-2.5xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.2] sm:leading-[1.15] text-slate-900 dark:text-white">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.2] sm:leading-[1.15] text-slate-900 dark:text-white">
               {isGujarati ? (
                 <>
                   ખેડૂતો અને સરકારી સબસિડી વચ્ચેનો{' '}
@@ -316,14 +477,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
             </h1>
 
-            {/* Sub-headline Platform Overview */}
             <p className="text-xs sm:text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed px-1 sm:px-0">
               {isGujarati
                 ? 'સેતુ AI એ ભારતનું અધિકૃત કૃષિ કલ્યાણ પ્લેટફોર્મ છે જે ખેડૂતોને તેમની જમીન, પાક અને શ્રેણી મુજબ મળવાપાત્ર તમામ કેન્દ્રીય અને રાજ્ય સબસિડીઓની સચોટ માહિતી, પાત્રતા ગણતરી, 1-ક્લિક પ્રિન્ટેબલ કિટ અને અધિકૃત અરજી પોર્ટલ માર્ગદર્શન 100% મફતમાં પૂરું પાડે છે.'
                 : 'Setu AI is an open, transparent welfare intelligence engine. We translate complex government gazettes and scheme guidelines into clear, actionable advice. Find eligible subsidies for your farmland, calculate exact financial benefits, and get official application kits with zero middlemen.'}
             </p>
 
-            {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 sm:pt-4 max-w-md sm:max-w-none mx-auto">
               <button
                 onClick={() => onNavigate('dashboard')}
@@ -344,7 +503,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {!currentUser && (
                 <button
                   onClick={() => onNavigate('signup')}
-                  className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-900 dark:text-emerald-300 font-bold text-sm sm:text-base rounded-2xl border border-emerald-300 dark:border-emerald-700 transition flex items-center justify-center space-x-2"
+                  className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-300 font-bold text-sm sm:text-base rounded-2xl border border-emerald-300 dark:border-emerald-700 transition flex items-center justify-center space-x-2"
                 >
                   <UserPlus className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{isGujarati ? 'મફત રજીસ્ટ્રેશન 🌾' : 'Create Farmer Profile 🌾'}</span>
@@ -355,43 +514,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 3. LIVE PLATFORM TRUST METRICS RIBBON (RESPONSIVE GRID)    */}
-      {/* ========================================================= */}
+      {/* 3. TRUST METRICS RIBBON */}
       <section className="border-y border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center md:divide-x divide-slate-200 dark:divide-slate-800">
-            <div className="p-2 sm:p-0">
-              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-emerald-600 dark:text-emerald-400">929+</span>
-              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'ચકાસાયેલ સરકારી યોજનાઓ' : 'Central & State Schemes'}
-              </span>
-            </div>
-            <div className="p-2 sm:p-0">
-              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-blue-600 dark:text-blue-400">11 Languages</span>
-              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'સ્થાનિક ભારતીય ભાષાઓ' : 'Native Regional Languages'}
-              </span>
-            </div>
-            <div className="p-2 sm:p-0">
-              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-purple-600 dark:text-purple-400">0% Agent Fee</span>
-              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'કોઈ વચેટીયા કે દલાલી નહીં' : '100% Free & Direct Links'}
-              </span>
-            </div>
-            <div className="p-2 sm:p-0">
-              <span className="block text-xl sm:text-2xl lg:text-3xl font-black text-amber-600 dark:text-amber-400">Govt Grounded</span>
-              <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
-                {isGujarati ? 'સત્તાવાર ગેઝેટ નિયમો' : 'Official Gazette Rulebook'}
-              </span>
-            </div>
+            {TRUST_METRICS.map((m) => (
+              <div key={m.value} className="p-2 sm:p-0">
+                <span className={`block text-xl sm:text-2xl lg:text-3xl font-black ${m.color}`}>{m.value}</span>
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
+                  {isGujarati ? m.gu : m.en}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 4. PLATFORM INTRODUCTION: WHAT IS SETU AI & OUR PURPOSE    */}
-      {/* ========================================================= */}
+      {/* 4. PLATFORM INTRODUCTION */}
       <section id="about-platform" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
@@ -408,79 +547,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {/* Pillar 1: Grounded Rules */}
-          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
-                🏛️
+          {PLATFORM_PILLARS.map((pillar) => (
+            <div
+              key={pillar.titleEn}
+              className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between"
+            >
+              <div className="space-y-3 sm:space-y-4">
+                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${pillar.iconBg} flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm`}>
+                  {pillar.emoji}
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  {isGujarati ? pillar.titleGu : pillar.titleEn}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {isGujarati ? pillar.descGu : pillar.descEn}
+                </p>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                {isGujarati ? 'અધિકૃત સરકારી નિયમો' : 'Official Gazette Grounded'}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'તમામ યોજનાઓની પાત્રતા અને શરતો કેન્દ્ર સરકાર અને રાજ્ય કૃષિ વિભાગના સત્તાવાર પરિપત્રો અને જી.આર. (G.R.) મુજબ ચકાસવામાં આવે છે.'
-                  : 'Every eligibility formula and subsidy percentage is directly synchronized with verified gazette notifications and ministry portals (PM-KISAN, SMAM, PMFBY, NFSM, MIDH, state portals).'}
-              </p>
-            </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
-              <span>100% Verified Scheme Rules</span>
-            </div>
-          </div>
-
-          {/* Pillar 2: Zero Middlemen */}
-          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
-                🛡️
+              <div className={`mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold ${pillar.footerColor}`}>
+                <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
+                <span>{pillar.badge}</span>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                {isGujarati ? 'ઝીરો વચેટીયા અને દલાલી' : 'Zero Middleman Exploitation'}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'ખેડૂતોને કોઈ પણ એજન્ટને કમિશન ચૂકવવાની જરૂર નથી. સેતુ AI તમને સીધા સરકારી પોર્ટલ પર અરજી કરવાની લિંક અને જરૂરી કાગળોની કિટ આપે છે.'
-                  : 'No commissions, hidden fees, or middlemen. Farmers receive direct verified links to official portals along with a complete pre-application document kit to submit directly.'}
-              </p>
             </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-blue-600 dark:text-blue-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
-              <span>Direct DBT Benefit To Bank Account</span>
-            </div>
-          </div>
-
-          {/* Pillar 3: Inclusive Regional Access */}
-          <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 transition duration-200 flex flex-col justify-between">
-            <div className="space-y-3 sm:space-y-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl sm:text-2xl shadow-sm">
-                🗣️
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                {isGujarati ? 'માતૃભાષા અને વોઈસ સપોર્ટ' : 'Multilingual & Voice-First'}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'ગુજરાતી, હિન્દી સહિત ૧૧ ભારતીય ભાષાઓમાં ઉપલબ્ધ. ખેડૂતો બોલીને પ્રશ્નો પૂછી શકે છે અને સરળ ભાષામાં માર્ગદર્શન મેળવી શકે છે.'
-                  : 'Engineered for rural India with voice assistance and 11 native languages so every farmer, regardless of digital literacy, can explore and apply with ease.'}
-              </p>
-            </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-purple-600 dark:text-purple-400">
-              <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
-              <span>Accessible to Every Rural Citizen</span>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 5. WEBSITE USAGE GUIDE: STEP-BY-STEP WORKFLOW             */}
-      {/* ========================================================= */}
-      <section id="how-to-use" className="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800">
+      {/* 5. HOW TO USE SECTION */}
+      <section id="how-to-use" className="py-14 sm:py-20 bg-emerald-50/50 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/80 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-300 dark:border-emerald-800">
-              Step-by-Step Guide
+              Step-by-Step User Manual
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-3">
               {isGujarati ? 'સેતુ AI નો ઉપયોગ કેવી રીતે કરવો?' : 'How to Use This Website: 4 Simple Steps'}
@@ -493,88 +590,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {/* Step 1 */}
-            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-green-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-emerald-600/30">
-                1
+            {HOW_TO_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4"
+              >
+                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr ${item.grad} text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md`}>
+                  {item.step}
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  {isGujarati ? item.titleGu : item.titleEn}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {isGujarati ? item.descGu : item.descEn}
+                </p>
+                <div className="pt-2">
+                  <span className={`inline-block text-[11px] font-bold px-2.5 py-1 rounded-lg ${item.tagStyle}`}>
+                    {item.tag}
+                  </span>
+                </div>
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                {isGujarati ? '૧. ખેતીની વિગતો દાખલ કરો' : '1. Enter Farm Profile'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'ડેશબોર્ડમાં જઈ તમારું રાજ્ય, જિલ્લો, જમીનનું કદ (વીઘા અથવા હેક્ટર), પાક પ્રકાર અને સામાજિક કેટેગરી (સામાન્ય, OBC, SC, ST) પસંદ કરો.'
-                  : 'Open the Farm Dashboard and specify your State, District, landholding size (Bigha / Hectare), crop type, and farmer category.'}
-              </p>
-              <div className="pt-2">
-                <span className="inline-block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">
-                  ⏱️ Takes only 30 seconds
-                </span>
-              </div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-blue-600/30">
-                2
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                {isGujarati ? '૨. પાત્રતાનું AI વિશ્લેષણ' : '2. Instant AI Evaluation'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'સેતુ AI ૯૨૯+ યોજનાઓના નિયમો સામે તમારી પ્રોફાઇલ સરખાવશે અને તમે કઈ યોજના માટે લાયક છો તેનો સ્પષ્ટ અહેવાલ દર્શાવશે.'
-                  : 'The AI rulebook automatically matches your profile against all 929+ schemes and displays exactly why you qualify, with benefit amounts.'}
-              </p>
-              <div className="pt-2">
-                <span className="inline-block text-[11px] font-bold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-lg">
-                  🤖 Automated Rule Engine
-                </span>
-              </div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-purple-600/30">
-                3
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                {isGujarati ? '૩. PDF કિટ ડાઉનલોડ કરો' : '3. Download 1-Click Kit'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'જરૂરી દસ્તાવેજોની ચેકલિસ્ટ (૭/૧૨, ૮-અ, આધાર કાર્ડ, બેંક પાસબુક) સાથે પ્રી-ફિલ્ડ અરજી ફોર્મ PDF એક ક્લિકમાં ડાઉનલોડ કરો.'
-                  : 'Generate a ready-to-print application kit containing your required document checklist, eligibility justification, and office submission guide.'}
-              </p>
-              <div className="pt-2">
-                <span className="inline-block text-[11px] font-bold text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">
-                  📄 Print Ready for CSC / VCE
-                </span>
-              </div>
-            </div>
-
-            {/* Step 4 */}
-            <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative space-y-3 sm:space-y-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-orange-600 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-md shadow-amber-600/30">
-                4
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                {isGujarati ? '૪. સત્તાવાર પોર્ટલ પર અરજી' : '4. Direct Portal Submission'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {isGujarati
-                  ? 'સેતુ AI માં આપેલી સત્તાવાર પોર્ટલ લિંક પર ક્લિક કરી સીધા સરકારના પોર્ટલ પર જાતે અથવા ગ્રામ પંચાયત VCE દ્વારા ઓનલાઇન અરજી પૂર્ણ કરો.'
-                  : 'Click the direct official portal link provided for your state scheme to submit online directly or have your village VCE enter it.'}
-              </p>
-              <div className="pt-2">
-                <span className="inline-block text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg">
-                  ✅ Direct Govt Portal Submission
-                </span>
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Quick CTA inside usage guide */}
           <div className="text-center mt-8 sm:mt-12">
             <button
               onClick={() => onNavigate('dashboard')}
@@ -587,9 +625,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 6. CORE CAPABILITIES: WHAT TOOLS ARE AVAILABLE             */}
-      {/* ========================================================= */}
+      {/* 6. CORE CAPABILITIES */}
       <section id="core-features" className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
@@ -606,125 +642,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {/* Feature 1 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'eligibility')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              🎯
+          {CORE_FEATURES.map((feat) => (
+            <div
+              key={feat.tab + feat.titleEn}
+              onClick={() => onNavigate('dashboard', feat.tab)}
+              className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
+            >
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl ${feat.iconBg} flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform`}>
+                {feat.emoji}
+              </div>
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
+                <span>{isGujarati ? feat.titleGu : feat.titleEn}</span>
+                <ArrowUpRight className={`w-4 h-4 text-slate-400 ${feat.arrowHover} transition shrink-0`} />
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                {isGujarati ? feat.descGu : feat.descEn}
+              </p>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? 'AI પાત્રતા કેલ્ક્યુલેટર' : 'AI Eligibility Calculator'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'તમારી જમીન અને પાકના આધારે સેતુ AI તરત જ નક્કી કરે છે કે તમે કઈ કઈ સબસિડી યોજનાઓ માટે લાયક છો.'
-                : 'Rule-by-rule eligibility engine evaluating your landholding, caste category, irrigation type, and crop portfolio.'}
-            </p>
-          </div>
-
-          {/* Feature 2 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'schemes')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              📚
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? '૯૨૯+ યોજનાઓની ડિરેક્ટરી' : '929+ Scheme Directory'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'કેન્દ્ર અને તમામ રાજ્યોની ખેતી, બાગાયત, પશુપાલન અને કૃષિ ઓજારોની સબસિડીઓ શોધો અને ફિલ્ટર કરો.'
-                : 'Browse indexed agricultural schemes with active status, financial subsidy amounts, official department contacts, and direct portal links.'}
-            </p>
-          </div>
-
-          {/* Feature 3 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'chat')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              💬
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? 'કૃષિ સાથી AI સહાયક' : 'Krishi Sathi AI Voice Assistant'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'તમારી દેશી બોલીમાં બોલીને કે લખીને યોજનાઓ, અરજી પ્રક્રિયા અને સરકારી સહાય અંગે કોઈપણ પ્રશ્ન પૂછો.'
-                : 'Ask questions naturally in your native language via voice or text. Get clear answers grounded in verified government circulars.'}
-            </p>
-          </div>
-
-          {/* Feature 4 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'mandi')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              📊
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? 'લાઈવ APMC મંડી ભાવ & હવામાન' : 'Live APMC Mandi Rates & Weather'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'તમારા જિલ્લાની મંડીઓમાં કપાસ, મગફળી, ઘઉં અને જીરાના તાજા દૈનિક બજાર ભાવ અને હવામાનની આગાહી જુઓ.'
-                : 'Real-time market prices from APMC mandis and 7-day hyper-local weather alerts to plan your harvest and market sales.'}
-            </p>
-          </div>
-
-          {/* Feature 5 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'centers')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              📍
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? 'કૃષિ કેન્દ્ર & CSC લોકેટર' : 'Agri Center & CSC Locator'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'તમારા વિસ્તારના કૃષિ વિજ્ઞાન કેન્દ્રો (KVK), સામાન્ય સેવા કેન્દ્રો (CSC) અને ગ્રામ પંચાયત કચેરીઓ શોધો.'
-                : 'Locate certified Krishi Vigyan Kendras (KVK), CSC centers, and soil testing labs near your village with contact numbers.'}
-            </p>
-          </div>
-
-          {/* Feature 6 */}
-          <div 
-            onClick={() => onNavigate('dashboard', 'eligibility')}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-emerald-500/50 cursor-pointer transition group"
-          >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-lg sm:text-xl mb-3 sm:mb-4 group-hover:scale-110 transition-transform">
-              📄
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center justify-between">
-              <span>{isGujarati ? '૧-ક્લિક પ્રિન્ટેબલ કિટ' : '1-Click Printable Application Kits'}</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition shrink-0" />
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {isGujarati
-                ? 'ગ્રામ પંચાયતના VCE ઓપરેટર અથવા બેંકમાં રજૂ કરવા માટે સંપૂર્ણ તૈયાર પીડીએફ કિટ ડાઉનલોડ કરો.'
-                : 'Generate standardized, pre-filled printable application kits ready for submission at your local village panchayat.'}
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 7. FREQUENTLY ASKED QUESTIONS & WEBSITE USAGE FAQ         */}
-      {/* ========================================================= */}
+      {/* 7. FAQ SECTION */}
       <section id="faq-section" className="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
@@ -742,55 +681,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="space-y-3 sm:space-y-4">
-            {[
-              {
-                q: isGujarati 
-                  ? 'શું સેતુ AI નો ઉપયોગ કરવા માટે કોઈ ફી ચૂકવવી પડે છે?' 
-                  : 'Is Setu AI completely free to use?',
-                a: isGujarati
-                  ? 'ના, સેતુ AI ખેડૂતો માટે ૧૦૦% સંપૂર્ણ મફત છે. કોઈપણ યોજના તપાસવા, પાત્રતા ગણવા કે પીડીએફ કિટ ડાઉનલોડ કરવા માટે એક પણ રૂપિયો ચૂકવવો પડતો નથી.'
-                  : 'Yes! Setu AI is 100% free and open for all Indian farmers, village VCEs, and citizens. There are zero subscription charges, registration fees, or hidden costs.'
-              },
-              {
-                q: isGujarati
-                  ? 'શું મારે વેબસાઇટ જોવા માટે ખાતું (Account) બનાવવું જરૂરી છે?'
-                  : 'Do I need to create an account or sign in to use the platform?',
-                a: isGujarati
-                  ? 'ના! તમે ડેશબોર્ડમાં સીધા ગેસ્ટ (અતિથિ) તરીકે પ્રવેશીને તમામ યોજનાઓ અને પાત્રતા કેલ્ક્યુલેટર વાપરી શકો છો. જો તમે તમારી જમીનની માહિતી અને મનપસંદ યોજનાઓ સાચવી રાખવા માંગતા હોવ તો મફત રજીસ્ટ્રેશન કરી શકો છો.'
-                  : 'No account is mandatory. You can explore all 929+ schemes, test the eligibility calculator, and check mandi rates immediately as a guest. Creating a free account simply saves your farmland details for future visits.'
-              },
-              {
-                q: isGujarati
-                  ? 'સરકારી સબસિડીની અરજી માટે સામાન્ય રીતે કયા દસ્તાવેજોની જરૂર પડે છે?'
-                  : 'Which documents are usually required to apply for agricultural subsidies?',
-                a: isGujarati
-                  ? 'મુખ્ય દસ્તાવેજોમાં: (૧) જમીનનો ૭/૧૨ અને ૮-અ ઉતારો, (૨) આધાર કાર્ડ, (૩) બેંક પાસબુક (Aadhaar સાથે લિંક), (૪) જાતિનું પ્રમાણપત્ર (જો લાગુ પડતું હોય), અને (૫) મોબાઈલ નંબર જે આધાર સાથે જોડાયેલ હોય.'
-                  : 'Standard documents across central and state schemes include: (1) 7/12 & 8-A Farmland Records / RoR, (2) Aadhaar Card, (3) Aadhaar-seeded Bank Passbook with IFSC, (4) Social category / Caste certificate (if claiming SC/ST/OBC quota), and (5) Active mobile number.'
-              },
-              {
-                q: isGujarati
-                  ? 'શું સેતુ AI સીધી સરકારમાં અરજી જમા કરે છે?'
-                  : 'Does Setu AI submit the final application directly to the government?',
-                a: isGujarati
-                  ? 'સેતુ AI એ પાત્રતા વિશ્લેષણ અને કિટ તૈયાર કરતું એન્જિન છે. અંતિમ અરજી સબમિટ કરવા માટે સેતુ AI તમને સંબંધિત સત્તાવાર પોર્ટલ (જેમ કે i-Khedut, PM-KISAN વગેરે) ની સીધી લિંક આપે છે અથવા તમે તમારા ગામના VCE ઓપરેટર પાસે પ્રિન્ટેડ કિટ આપીને અરજી કરાવી શકો છો.'
-                  : 'Setu AI functions as your intelligent pre-application adviser and kit generator. For the final statutory submission, we provide direct links to the official government portals (e.g., i-Khedut, PM-KISAN, Agrisnet) or you can submit the printed application kit at your local Gram Panchayat / CSC Kendra.'
-              },
-              {
-                q: isGujarati
-                  ? 'મને કોઈ ટેકનિકલ પ્રશ્ન અથવા યોજના વિશે મુશ્કેલી હોય તો કોનો સંપર્ક કરવો?'
-                  : 'Who can I contact for help regarding government schemes?',
-                a: isGujarati
-                  ? 'તમે સેતુ AI માં કૃષિ સાથી AI સહાયકને તમારી ભાષામાં પૂછી શકો છો. ઉપરાંત, ભારત સરકારના કિસાન કોલ સેન્ટર ટોલ-ફ્રી નંબર ૧૮૦૦-૧૮૦-૧૫૫૧ (અથવા ૧૫૫૧) પર ૨૪x૭ નિઃશુલ્ક વાત કરી શકો છો.'
-                  : 'You can ask our built-in Krishi Sathi AI assistant anytime in your mother tongue. Additionally, you can dial the Government of India Kisan Call Center toll-free helpline at 1800-180-1551 (or 1551), available 24x7 in 22 languages.'
-              }
-            ].map((faq, idx) => {
+            {FAQ_ITEMS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div 
+                <div
                   key={idx}
                   className={`rounded-2xl transition-all duration-200 overflow-hidden ${
-                    isOpen 
-                      ? 'bg-white dark:bg-slate-900 border-2 border-emerald-500/70 dark:border-emerald-500/80 shadow-md ring-1 ring-emerald-500/20' 
+                    isOpen
+                      ? 'bg-white dark:bg-slate-900 border-2 border-emerald-500/70 dark:border-emerald-500/80 shadow-md ring-1 ring-emerald-500/20'
                       : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
                   }`}
                 >
@@ -800,22 +698,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="w-full px-4 sm:px-6 py-4 sm:py-5 text-left font-bold text-xs sm:text-base text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center justify-between gap-3 sm:gap-4 cursor-pointer"
                   >
                     <span className={isOpen ? 'text-emerald-700 dark:text-emerald-400 font-extrabold' : ''}>
-                      {faq.q}
+                      {isGujarati ? faq.qGu : faq.qEn}
                     </span>
                     {isOpen ? (
-                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transform rotate-180 transition-transform" />
+                      <ChevronDown className="w-5 h-5 text-emerald-500 shrink-0 rotate-180 transition-transform duration-200" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 shrink-0 transition-transform" />
+                      <ChevronDown className="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-slate-100 dark:border-slate-800/90 bg-emerald-50/30 dark:bg-slate-950 transition-colors">
+                    <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/80">
                       <div className="flex items-start space-x-2.5 sm:space-x-3">
-                        <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10px] sm:text-xs font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-200 dark:border-emerald-800">
+                        <span className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                           A
                         </span>
                         <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-100 font-medium leading-relaxed">
-                          {faq.a}
+                          {isGujarati ? faq.aGu : faq.aEn}
                         </p>
                       </div>
                     </div>
@@ -827,9 +725,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 8. BOTTOM HERO ACTION BANNER                              */}
-      {/* ========================================================= */}
+      {/* 8. BOTTOM HERO ACTION BANNER */}
       <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/40 rounded-2xl sm:rounded-3xl p-6 sm:p-12 lg:p-14 text-white shadow-2xl relative overflow-hidden text-center space-y-4 sm:space-y-6">
           <div className="max-w-2xl mx-auto space-y-2 sm:space-y-3">
@@ -868,9 +764,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ========================================================= */}
-      {/* 9. PLATFORM FOOTER                                        */}
-      {/* ========================================================= */}
+      {/* 9. PLATFORM FOOTER */}
       <footer className="bg-slate-900 text-slate-400 py-10 sm:py-12 border-t border-slate-800 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-slate-800 pb-6 sm:pb-8">
@@ -906,9 +800,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-center sm:text-left">
             <p>© 2026 Setu AI. Developed for Indian Farmers. All Scheme Data Grounded in Govt Gazettes.</p>
             <div className="flex items-center space-x-4">
-              <a href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">PM-KISAN</a>
-              <a href="https://agricoop.nic.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">AgriCoop</a>
-              <a href="https://digitalindia.gov.in" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Digital India</a>
+              {FOOTER_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition"
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
         </div>

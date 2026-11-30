@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
+import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
 
 interface SidebarProps {
@@ -301,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Dedicated Gujarat i-Khedut Portal Shortcut */}
           <div className="pt-2">
             <a
-              href="https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx"
+              href={IKHEDUT_PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               title={isCollapsed ? "i-Khedut Portal (ગુજરાત)" : undefined}

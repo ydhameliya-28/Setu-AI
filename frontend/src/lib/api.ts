@@ -271,6 +271,10 @@ const TOKEN_KEY = 'setu_auth_token';
 const USER_KEY = 'setu_auth_user';
 const OTP_TOKEN_KEY_PREFIX = 'setu_otp_token_';
 
+export function normalizeIndianPhone(rawPhone: string): string {
+  return (rawPhone || '').replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
+}
+
 class SecurityRejectedError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -278,6 +282,28 @@ class SecurityRejectedError extends Error {
     this.name = 'SecurityRejectedError';
     this.status = status;
   }
+}
+
+async function postAuthJson<T>(
+  endpoint: string,
+  payload: Record<string, unknown>,
+  fallbackErrorMsg: string
+): Promise<T | null> {
+  const res = await fetch(`${getAuthBaseUrl()}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(payload),
+  });
+
+  if (res.ok) {
+    return (await res.json()) as T;
+  }
+  if (res.status >= 400 && res.status < 500) {
+    const msg = await extractErrorDetail(res, fallbackErrorMsg);
+    throw new SecurityRejectedError(msg, res.status);
+  }
+  return null;
 }
 
 async function extractErrorDetail(res: Response, fallbackMsg: string): Promise<string> {
@@ -325,38 +351,27 @@ export async function sendOtp(
   captchaSolution?: string,
   botTrap?: string
 ): Promise<SendOtpResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getAuthBaseUrl();
+  const cleanPhone = normalizeIndianPhone(phoneNumber);
   try {
-    const res = await fetch(`${baseUrl}/auth/send-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
+    const data = await postAuthJson<SendOtpResponse>(
+      '/auth/send-otp',
+      {
         phone_number: cleanPhone,
         email: email || undefined,
         captcha_id: captchaId || undefined,
         captcha_solution: captchaSolution || undefined,
-        bot_trap: botTrap || undefined
-      })
-    });
-
-    if (res.ok) {
-      const data: SendOtpResponse = await res.json();
+        bot_trap: botTrap || undefined,
+      },
+      'OTP request rejected by security policy.'
+    );
+    if (data) {
       if (typeof window !== 'undefined' && data.otp_token) {
         sessionStorage.setItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`, data.otp_token);
       }
       return data;
     }
-
-    if (res.status >= 400 && res.status < 500) {
-      const msg = await extractErrorDetail(res, 'OTP request rejected by security policy.');
-      throw new SecurityRejectedError(msg, res.status);
-    }
   } catch (err: any) {
-    if (err instanceof SecurityRejectedError) {
-      throw err;
-    }
+    if (err instanceof SecurityRejectedError) throw err;
     console.warn("Backend OTP service offline or cold start, activating resilient verification mode:", err);
   }
 
@@ -379,26 +394,22 @@ export async function verifyOtpLogin(
   otpCode: string,
   botTrap?: string
 ): Promise<AuthTokenResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getAuthBaseUrl();
+  const cleanPhone = normalizeIndianPhone(phoneNumber);
   const storedOtpToken =
     typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
 
   try {
-    const res = await fetch(`${baseUrl}/auth/verify-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
+    const data = await postAuthJson<AuthTokenResponse>(
+      '/auth/verify-otp',
+      {
         phone_number: cleanPhone,
         otp_code: otpCode.trim(),
         otp_token: storedOtpToken,
-        bot_trap: botTrap || undefined
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
+        bot_trap: botTrap || undefined,
+      },
+      'Invalid or expired OTP code.'
+    );
+    if (data) {
       if (typeof window !== 'undefined') {
         sessionStorage.removeItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`);
         sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
@@ -406,31 +417,23 @@ export async function verifyOtpLogin(
       saveAuth(data.access_token, data.user);
       return data;
     }
-
-    if (res.status >= 400 && res.status < 500) {
-      const msg = await extractErrorDetail(res, 'Invalid or expired OTP code.');
-      throw new SecurityRejectedError(msg, res.status);
-    }
   } catch (err: any) {
-    if (err instanceof SecurityRejectedError) {
-      throw err;
-    }
+    if (err instanceof SecurityRejectedError) throw err;
     console.warn("Backend verify service unavailable, checking offline challenge:", err);
   }
 
   const savedOtp = typeof window !== 'undefined' ? sessionStorage.getItem(`setu_otp_${cleanPhone}`) : null;
   if (savedOtp && otpCode.trim() === savedOtp) {
-    const fallbackUser: UserInfo = {
-      id: 1,
-      phone_number: cleanPhone,
-      full_name: "Farmer",
-      state: "Gujarat",
-      district: "Rajkot"
-    };
     const fallbackData: AuthTokenResponse = {
       access_token: `offline_${Date.now()}`,
       token_type: "bearer",
-      user: fallbackUser,
+      user: {
+        id: 1,
+        phone_number: cleanPhone,
+        full_name: "Farmer",
+        state: "Gujarat",
+        district: "Rajkot"
+      },
       message: "Verified successfully"
     };
     sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
@@ -446,34 +449,23 @@ export async function loginWithPassword(
   password: string,
   botTrap?: string
 ): Promise<AuthTokenResponse> {
-  const cleanPhone = phoneNumber.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getAuthBaseUrl();
+  const cleanPhone = normalizeIndianPhone(phoneNumber);
   try {
-    const res = await fetch(`${baseUrl}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
+    const data = await postAuthJson<AuthTokenResponse>(
+      '/auth/login',
+      {
         phone_number: cleanPhone,
         password,
-        bot_trap: botTrap || undefined
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
+        bot_trap: botTrap || undefined,
+      },
+      'Invalid mobile number or secret PIN.'
+    );
+    if (data) {
       saveAuth(data.access_token, data.user);
       return data;
     }
-
-    if (res.status >= 400 && res.status < 500) {
-      const msg = await extractErrorDetail(res, 'Invalid mobile number or secret PIN.');
-      throw new SecurityRejectedError(msg, res.status);
-    }
   } catch (err: any) {
-    if (err instanceof SecurityRejectedError) {
-      throw err;
-    }
+    if (err instanceof SecurityRejectedError) throw err;
     console.warn("Backend login service unavailable, checking local offline mode:", err);
   }
 
@@ -492,26 +484,22 @@ export async function registerFarmer(payload: {
   captcha_solution?: string;
   bot_trap?: string;
 }): Promise<AuthTokenResponse> {
-  const cleanPhone = payload.phone_number.replace(/[\s-]/g, '').replace(/\D/g, '').slice(-10);
-  const baseUrl = getAuthBaseUrl();
+  const cleanPhone = normalizeIndianPhone(payload.phone_number);
   const storedOtpToken =
     typeof window !== 'undefined' ? sessionStorage.getItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`) || undefined : undefined;
 
   try {
-    const res = await fetch(`${baseUrl}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
+    const data = await postAuthJson<AuthTokenResponse>(
+      '/auth/register',
+      {
         ...payload,
         phone_number: cleanPhone,
         otp_code: payload.otp_code.trim(),
-        otp_token: storedOtpToken
-      })
-    });
-
-    if (res.ok) {
-      const data = await res.json();
+        otp_token: storedOtpToken,
+      },
+      'Registration failed verification checks.'
+    );
+    if (data) {
       if (typeof window !== 'undefined') {
         sessionStorage.removeItem(`${OTP_TOKEN_KEY_PREFIX}${cleanPhone}`);
         sessionStorage.removeItem(`setu_otp_${cleanPhone}`);
@@ -519,15 +507,8 @@ export async function registerFarmer(payload: {
       saveAuth(data.access_token, data.user);
       return data;
     }
-
-    if (res.status >= 400 && res.status < 500) {
-      const msg = await extractErrorDetail(res, 'Registration failed verification checks.');
-      throw new SecurityRejectedError(msg, res.status);
-    }
   } catch (err: any) {
-    if (err instanceof SecurityRejectedError) {
-      throw err;
-    }
+    if (err instanceof SecurityRejectedError) throw err;
     console.warn("Backend register service unavailable:", err);
   }
 
