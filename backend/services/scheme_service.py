@@ -8,7 +8,7 @@ import logging
 import threading
 from typing import List, Optional, Tuple
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import or_
+from sqlalchemy import or_, func, text
 from fastapi import HTTPException, status
 from backend.models.db_models import Scheme, EligibilityRule
 
@@ -32,7 +32,24 @@ class SchemeService:
             if cls._seeded_confirmed:
                 return 0
             try:
-                if db.query(Scheme.id).limit(1).first() is not None:
+                is_pg = bool(db.bind and db.bind.dialect.name == "postgresql")
+                if is_pg:
+                    db.execute(text("SELECT pg_advisory_xact_lock(929001)"))
+
+                existing_count = db.query(func.count(Scheme.id)).scalar() or 0
+                if existing_count > 929:
+                    # Clean up duplicate rows caused by pre-lock cold-start race
+                    keep_ids_subq = db.query(func.min(Scheme.id)).group_by(Scheme.scheme_name)
+                    dup_ids = [r[0] for r in db.query(Scheme.id).filter(~Scheme.id.in_(keep_ids_subq)).all()]
+                    if dup_ids:
+                        db.query(EligibilityRule).filter(EligibilityRule.scheme_id.in_(dup_ids)).delete(synchronize_session=False)
+                        db.query(Scheme).filter(Scheme.id.in_(dup_ids)).delete(synchronize_session=False)
+                        db.commit()
+                        logger.info(f"Removed {len(dup_ids)} duplicate scheme rows from database.")
+                    cls._seeded_confirmed = True
+                    return 0
+
+                if existing_count > 0:
                     cls._seeded_confirmed = True
                     return 0
 
