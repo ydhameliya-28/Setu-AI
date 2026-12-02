@@ -68,5 +68,5 @@ class RagService:
             logger.error(f"Error executing RAG pipeline for query '{request.question}': {e}", exc_info=True)
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to generate answer for your query: {str(e)}"
+                detail="Unable to generate a response right now. Please try again shortly."
             )

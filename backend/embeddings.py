@@ -125,26 +125,25 @@ class OfflineMultilingualEmbeddings(Embeddings):
 def get_embeddings(force_offline: bool = False) -> Embeddings:
     """
     Returns the appropriate LangChain Embeddings instance:
-    - Gemini 'models/text-embedding-004' if GOOGLE_API_KEY is configured.
-    - OfflineMultilingualEmbeddings (768-dim) fallback when offline / no key is set.
+    - OfflineMultilingualEmbeddings (1536-dim) when offline/testing or matching the built FAISS index.
+    - Gemini 'models/gemini-embedding-001' when GOOGLE_API_KEY is configured and online embeddings are requested.
     """
     is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
     if is_testing or force_offline:
         return OfflineMultilingualEmbeddings(dimension=1536)
 
     api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
-    
+
     if api_key:
         try:
             from langchain_google_genai import GoogleGenerativeAIEmbeddings
-            print("[Setu AI Embeddings] Active model: Gemini 'models/text-embedding-004'")
             return GoogleGenerativeAIEmbeddings(
-                model="models/text-embedding-004",
+                model="models/gemini-embedding-001",
                 google_api_key=api_key
             )
         except Exception as e:
             print(f"[Setu AI Embeddings] Failed to initialize Gemini embeddings: {e}. Falling back to offline mode.")
-    
+
     print("[Setu AI Embeddings] Active model: OfflineMultilingualEmbeddings (1536-dim, local)")
     return OfflineMultilingualEmbeddings(dimension=1536)
 

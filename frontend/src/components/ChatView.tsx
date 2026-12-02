@@ -67,6 +67,18 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
       setMessages(prev => [...prev, assistantMsg]);
     } catch (err) {
       console.error("Chat error:", err);
+      setMessages(prev => [
+        ...prev,
+        {
+          id: (Date.now() + 1).toString(),
+          sender: 'assistant',
+          text:
+            currentLang === 'Gujarati'
+              ? 'માફ કરશો, અત્યારે જવાબ મેળવવામાં ટેકનિકલ ખામી આવી છે. કૃપા કરીને થોડીવાર પછી ફરી પ્રયાસ કરો અથવા 1800-180-1551 પર કૉલ કરો.'
+              : 'Unable to fetch a response right now. Please try again in a moment or call the Kisan Helpline at 1800-180-1551.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
     } finally {
       setIsLoading(false);
     }

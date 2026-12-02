@@ -50,11 +50,14 @@ async def lifespan(app: FastAPI):
     """
     logger.info("Initializing Setu AI Backend API...")
     
-    # 1. Verify / Create database tables & auth schema
+    # 1. Verify / Create database tables, auth schema & seed schemes if DB is fresh
     try:
         engine = get_engine()
         Base.metadata.create_all(bind=engine)
         ensure_user_auth_schema(engine)
+        from backend.services.scheme_service import SchemeService
+        with Session(engine) as seed_db:
+            SchemeService.ensure_schemes_seeded(seed_db)
         db_stat = check_db_connection()
         logger.info(f"Database readiness verified: {db_stat}")
     except Exception as e:

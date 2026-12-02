@@ -222,12 +222,12 @@ def get_gemini_llm():
 
     try:
         from langchain_google_genai import ChatGoogleGenerativeAI
-        # Using gemini-1.5-flash for high speed, reasoning, and multilingual fluency
+        # Use gemini-2.0-flash (current fast generation model) with offline generator fallback
         llm = ChatGoogleGenerativeAI(
-            model="gemini-1.5-flash",
+            model="gemini-2.0-flash",
             temperature=0.2,
             google_api_key=api_key,
-            request_timeout=6.0
+            request_timeout=8.0
         )
         return llm
     except Exception as e:

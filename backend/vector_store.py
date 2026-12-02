@@ -61,13 +61,23 @@ def build_and_save_vector_store(
 
 def load_vector_store(index_dir: str = DEFAULT_INDEX_DIR) -> FAISS:
     """
-    Loads an existing FAISS index from disk.
+    Loads an existing FAISS index from disk using an embedding function whose
+    vector dimension matches the saved FAISS index (preventing dimension mismatch or external API 404s).
     """
-    if not os.path.exists(index_dir) or not os.path.exists(os.path.join(index_dir, "index.faiss")):
+    index_path = os.path.join(index_dir, "index.faiss")
+    if not os.path.exists(index_dir) or not os.path.exists(index_path):
         raise FileNotFoundError(f"FAISS index not found at {index_dir}. Please build it first.")
 
-    embeddings = get_embeddings()
-    print(f"[Setu AI VectorStore] Loading FAISS index from {index_dir}...")
+    use_offline_embeddings = False
+    try:
+        import faiss
+        raw_idx = faiss.read_index(index_path)
+        if raw_idx.d == 1536:
+            use_offline_embeddings = True
+    except Exception:
+        use_offline_embeddings = True
+
+    embeddings = get_embeddings(force_offline=use_offline_embeddings)
     vector_store = FAISS.load_local(
         folder_path=index_dir,
         embeddings=embeddings,
