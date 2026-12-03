@@ -5,6 +5,8 @@ import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } 
 import { getText } from '../lib/translations';
 import {
   IKHEDUT_PORTAL_URL,
+  SITE_URL,
+  buildWhatsAppShareUrl,
   getDirectApplicationFormLink,
   isGujaratIkhedutScheme,
   sanitizeExternalUrl,
@@ -255,6 +257,20 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 ← Edit Profile
               </button>
             )}
+            <a
+              href={buildWhatsAppShareUrl(
+                currentLang === 'Gujarati'
+                  ? `🌾 મેં Setu AI પર મારા ખેતર માટે ${results.eligible_count} સરકારી સબસિડી યોજનાઓ શોધી! તમે પણ ૧૦૦% મફત તપાસો:\n${SITE_URL}`
+                  : `🌾 I found ${results.eligible_count} government farmer subsidies I qualify for on Setu AI! Check your eligibility across 929+ schemes free:\n${SITE_URL}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 px-3.5 py-2.5 rounded-xl text-xs font-bold transition shadow-md flex items-center space-x-1.5 shrink-0"
+              title="Share with farmer friends on WhatsApp"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{currentLang === 'Gujarati' ? 'શેર કરો 📲' : 'Share'}</span>
+            </a>
           </div>
         </div>
 

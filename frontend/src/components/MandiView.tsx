@@ -9,6 +9,7 @@ import {
   fetchMandiDistricts 
 } from '../lib/api';
 import { getText } from '../lib/translations';
+import { SITE_URL, buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -22,7 +23,8 @@ import {
   MapPin,
   Store,
   Clock,
-  Sparkles
+  Sparkles,
+  Share2
 } from 'lucide-react';
 
 interface MandiViewProps {
@@ -248,7 +250,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
             </span>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="flex items-center space-x-1 text-[11px]">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
               <span>{mandiData?.date ? `Updated: ${mandiData.date}` : 'Today\'s Benchmark'}</span>
@@ -256,6 +258,17 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
               e-NAM / AGMARKNET Connected
             </span>
+            <a
+              href={buildWhatsAppShareUrl(
+                `📊 Check live ${selectedCity} (${selectedState}) APMC Mandi crop prices & PMFBY weather advisory on Setu AI:\n${SITE_URL}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center space-x-1 text-[11px] font-bold bg-[#25D366]/15 hover:bg-[#25D366]/25 text-emerald-800 dark:text-emerald-300 border border-[#25D366]/40 px-2.5 py-0.5 rounded-full transition"
+            >
+              <Share2 className="w-3 h-3 text-[#25D366]" />
+              <span>Share Rates</span>
+            </a>
           </div>
         </div>
       </div>

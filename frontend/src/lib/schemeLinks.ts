@@ -130,3 +130,12 @@ export function sanitizeExternalUrl(url: string | undefined | null): string {
   }
   return '#';
 }
+
+export const SITE_URL = 'https://setu-ai-gold.vercel.app';
+
+/** Builds a safe pre-filled WhatsApp share link for viral farmer sharing. */
+export function buildWhatsAppShareUrl(customText?: string): string {
+  const defaultMsg =
+    `🌾 Check which 929+ Central & Gujarat government farmer schemes you qualify for in 30 seconds (100% Free, 11 Languages):\n${SITE_URL}`;
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(customText || defaultMsg)}`;
+}

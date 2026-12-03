@@ -17,8 +17,10 @@ import {
   ArrowUpRight,
   Menu,
   X,
+  Share2,
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
+import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
 
 interface LandingPageProps {
@@ -781,6 +783,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+              <a
+                href={buildWhatsAppShareUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-bold flex items-center justify-center space-x-2 text-xs transition"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span>{isGujarati ? 'ખેડૂત મિત્રોને શેર કરો 📲' : 'Share on WhatsApp 📲'}</span>
+              </a>
               <a
                 href="tel:1551"
                 className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center justify-center space-x-2 text-xs"
