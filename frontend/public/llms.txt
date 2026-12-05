@@ -1,0 +1,32 @@
+# Setu AI (સેતુ AI / सेतु AI)
+
+> Free AI-powered government agricultural welfare scheme finder, rule-based eligibility engine, and multilingual voice assistant covering 929+ Central and State farmer schemes across India.
+
+- Website: https://setu-ai-gold.vercel.app
+- Repository: https://github.com/ydhameliya-28/Setu-AI
+- Cost: 100% Free (`₹0`, zero middleman/agent fees)
+
+## Core Capabilities
+
+- **929+ Scheme Directory:** Searchable catalog of Indian Central & State agricultural subsidies including PM-KISAN, i-Khedut (Gujarat), PM-KUSUM solar pumps, PMFBY crop insurance, SMAM mechanization, and KCC.
+- **Deterministic Eligibility Engine (`POST /eligibility-check`):** Matches landholding size, annual income, state, social category, age, occupation, and gender against structured scheme rules.
+- **Multilingual RAG AI Assistant (`POST /ask`):** FAISS vector retrieval (`1,541` scheme chunks) + Gemini generation with resilient offline synthesis across 11 Indian languages (English, Gujarati, Hindi, Marathi, Punjabi, Bengali, Tamil, Telugu, Kannada, Malayalam, Odia).
+- **Live APMC Mandi Rates & Weather Advisory (`GET /mandi/prices`, `GET /weather/advisory`):** Daily commodity market prices and crop-specific weather advisories across Indian districts.
+- **CSC & KVK Center Locator (`GET /locator/centers`):** Nearest Common Service Centers (CSC / Jan Seva Kendra), Krishi Vigyan Kendras, and authorized equipment dealers by district or 6-digit PIN code.
+- **Document OCR Scanner (`POST /ocr/scan-document`):** Automated field extraction for Gujarat 7/12 land records and Aadhaar cards.
+
+## Architecture
+
+- **Frontend:** Next.js 14 (App Router), React, TypeScript, Tailwind CSS, Vercel Analytics, Vercel Speed Insights
+- **Backend API:** FastAPI (Python), SQLAlchemy, Neon PostgreSQL (with SQLite local fallback), LangChain, FAISS
+- **Security:** HMAC-SHA256 signed CAPTCHA/OTP/JWT sessions, Neon replay-nonce store, brute-force lockout protection, Edge CSRF & sliding-window rate limiting
+
+## Public Endpoints
+
+- `GET /` — Landing page & interactive web application (instant guest preview supported without sign-up)
+- `GET /sitemap.xml` — XML sitemap
+- `GET /robots.txt` — Search crawler rules
+- `GET /health` — Backend health, database & FAISS vector store readiness
+- `GET /schemes/list` — Structured directory of 929+ agricultural schemes
+- `POST /eligibility-check` — Real-time scheme eligibility evaluation
+- `POST /ask` — Multilingual RAG AI scheme assistant

@@ -1,31 +1,27 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
-import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
-import { AuthPageLayout } from '../components/AuthPageLayout';
-import { Sidebar } from '../components/Sidebar';
-import { ProfileForm } from '../components/ProfileForm';
-import { ResultsView } from '../components/ResultsView';
-import { ChatView } from '../components/ChatView';
-import { MandiView } from '../components/MandiView';
-import { LocatorView } from '../components/LocatorView';
-import { SchemeExplorer } from '../components/SchemeExplorer';
-import { AuthModal } from '../components/AuthModal';
-import { DocumentsRegulationsView } from '../components/DocumentsRegulationsView';
 import { 
-  Sprout, 
   Menu, 
   Moon, 
   Sun, 
-  ShieldCheck, 
-  ArrowLeft,
-  Sparkles,
   PhoneCall,
-  Activity
 } from 'lucide-react';
+
+const AuthPageLayout = dynamic(() => import('../components/AuthPageLayout').then((m) => m.AuthPageLayout), { ssr: false });
+const Sidebar = dynamic(() => import('../components/Sidebar').then((m) => m.Sidebar), { ssr: false });
+const ProfileForm = dynamic(() => import('../components/ProfileForm').then((m) => m.ProfileForm), { ssr: false });
+const ResultsView = dynamic(() => import('../components/ResultsView').then((m) => m.ResultsView), { ssr: false });
+const ChatView = dynamic(() => import('../components/ChatView').then((m) => m.ChatView), { ssr: false });
+const MandiView = dynamic(() => import('../components/MandiView').then((m) => m.MandiView), { ssr: false });
+const LocatorView = dynamic(() => import('../components/LocatorView').then((m) => m.LocatorView), { ssr: false });
+const SchemeExplorer = dynamic(() => import('../components/SchemeExplorer').then((m) => m.SchemeExplorer), { ssr: false });
+const AuthModal = dynamic(() => import('../components/AuthModal').then((m) => m.AuthModal), { ssr: false });
+const DocumentsRegulationsView = dynamic(() => import('../components/DocumentsRegulationsView').then((m) => m.DocumentsRegulationsView), { ssr: false });
 
 export type PageType = 'landing' | 'login' | 'signup' | 'dashboard' | 'auth';
 
@@ -40,7 +36,6 @@ export default function Home() {
   // Multi-page navigation state: Starting page is 'landing'
   const [currentPage, setCurrentPage] = useState<PageType>('landing');
   const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
-  const [isMounted, setIsMounted] = useState<boolean>(false);
 
   // Authentication & Guest Gate Modals
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
@@ -53,8 +48,6 @@ export default function Home() {
 
   // Initialize theme & session on mount
   useEffect(() => {
-    setIsMounted(true);
-
     // Theme check
     const savedTheme = localStorage.getItem('setu_theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -196,20 +189,6 @@ export default function Home() {
   const handleResetProfile = () => {
     setEligibilityResults(null);
   };
-
-  // Prevent flash before hydration
-  if (!isMounted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500 flex items-center justify-center animate-spin">
-            <Sprout className="w-6 h-6 text-emerald-400" />
-          </div>
-          <p className="text-sm font-medium text-slate-300">Loading Setu AI Portal...</p>
-        </div>
-      </div>
-    );
-  }
 
   // ==========================================
   // PAGE 1: CREATIVE STARTING MAIN HOMEPAGE

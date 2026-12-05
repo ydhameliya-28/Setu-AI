@@ -66,6 +66,37 @@ export const viewport: Viewport = {
   themeColor: '#059669',
 };
 
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Setu AI',
+  alternateName: ['સેતુ AI', 'सेतु AI'],
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: 'UtilityApplication',
+  operatingSystem: 'Web',
+  inLanguage: ['en', 'gu', 'hi', 'mr', 'bn', 'pa', 'ta', 'te', 'kn', 'ml', 'or'],
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'INR',
+  },
+  featureList: [
+    '929+ Central and State Government Agricultural Schemes',
+    'Deterministic Rule-Based Eligibility Engine',
+    'Multilingual RAG AI Voice & Text Assistant across 11 Languages',
+    'Live APMC Mandi Commodity Rates & Weather Advisory',
+    '7/12 Land Record & Aadhaar Document Scanner',
+    'CSC & KVK Agricultural Center Locator',
+  ],
+  author: {
+    '@type': 'Person',
+    name: 'ydhameliya-28',
+    url: 'https://github.com/ydhameliya-28/Setu-AI',
+  },
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -74,6 +105,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
         {children}
         <Analytics />
         <SpeedInsights />

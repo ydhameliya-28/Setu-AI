@@ -33,6 +33,12 @@ interface LandingPageProps {
   onLogout: () => void;
 }
 
+const INSTANT_DEMO_ACTIONS = [
+  { tab: 'chat', emoji: '💬', en: 'Try AI Assistant', gu: 'AI સહાયક વાપરો' },
+  { tab: 'schemes', emoji: '📚', en: 'Browse 929+ Schemes', gu: '૯૨૯+ યોજનાઓ જુઓ' },
+  { tab: 'mandi', emoji: '📊', en: 'Live Mandi Rates', gu: 'લાઈવ બજાર ભાવ' },
+];
+
 const NAV_SECTIONS = [
   { href: '#about-platform', icon: '💡', en: 'About Setu AI', mobileEn: 'About Platform', gu: 'પ્લેટફોર્મ પરિચય' },
   { href: '#how-to-use', icon: '📖', en: 'How to Use', mobileEn: 'How to Use', gu: 'ઉપયોગ પદ્ધતિ' },
@@ -511,6 +517,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <span>{isGujarati ? 'મફત રજીસ્ટ્રેશન 🌾' : 'Create Farmer Profile 🌾'}</span>
                 </button>
               )}
+            </div>
+
+            {/* Instant Global Demo Banner (1-Click Access Without Sign-Up) */}
+            <div className="pt-2 max-w-2xl mx-auto">
+              <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-emerald-200/80 dark:border-emerald-800/60 shadow-sm backdrop-blur-sm px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
+                  <span>⚡</span>
+                  <span>
+                    {isGujarati
+                      ? 'લોગિન વગર તરત જ અજમાવો:'
+                      : 'Instant Global Demo (No login or +91 OTP needed):'}
+                  </span>
+                </span>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {INSTANT_DEMO_ACTIONS.map((item) => (
+                    <button
+                      key={item.tab}
+                      onClick={() => onNavigate('dashboard', item.tab)}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition flex items-center space-x-1"
+                    >
+                      <span>{item.emoji}</span>
+                      <span>{isGujarati ? item.gu : item.en}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
