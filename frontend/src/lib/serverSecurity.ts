@@ -695,4 +695,37 @@ export function mapRecordToSessionUser(record: {
   };
 }
 
+export function buildAuthSessionResponse(options: {
+  request: NextRequest;
+  user: SessionUser;
+  message: string;
+  savedToDatabase?: boolean;
+  credentialCookie?: string;
+  clearOtpCookie?: boolean;
+}): NextResponse {
+  const token = signJwt(options.user);
+  const body: Record<string, unknown> = {
+    access_token: token,
+    token_type: 'bearer',
+    user: options.user,
+    message: options.message,
+  };
+  if (typeof options.savedToDatabase === 'boolean') {
+    body.saved_to_database = options.savedToDatabase;
+  }
+
+  const response = NextResponse.json(body);
+  const secure = isHttpsRequest(options.request);
+  setSessionCookie(response, token, secure);
+  if (options.credentialCookie) {
+    response.cookies.set(CRED_COOKIE, options.credentialCookie, setCookieOptions(60 * 60 * 24 * 30, secure));
+  }
+  if (options.clearOtpCookie) {
+    response.cookies.set(OTP_COOKIE, '', setCookieOptions(0, secure));
+  }
+  response.cookies.set(LOCK_COOKIE, '', setCookieOptions(0, secure));
+  response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  return response;
+}
+
 export { SESSION_COOKIE, OTP_COOKIE, CRED_COOKIE, LOCK_COOKIE };

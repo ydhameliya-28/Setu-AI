@@ -260,32 +260,32 @@ def health_check():
 # Include Application Routers (Root & /api/v1)
 # ==========================================
 
-# Direct root routes
-app.include_router(schemes_router)
-app.include_router(rag_router)
-app.include_router(eligibility_router)
-app.include_router(profile_router)
-app.include_router(ocr_router)
-app.include_router(whatsapp_router)
-app.include_router(locator_router)
-app.include_router(mandi_weather_router)
-app.include_router(auth_router)
-
-# Versioned /api/v1 routes (for Vercel serverless / standard API proxies)
 from fastapi import APIRouter
+
+_APP_ROUTERS = (
+    schemes_router,
+    rag_router,
+    eligibility_router,
+    profile_router,
+    ocr_router,
+    whatsapp_router,
+    locator_router,
+    mandi_weather_router,
+    auth_router,
+)
+
+# Register both root routes and /api/v1 routes (for Vercel serverless / standard API proxies)
 api_v1_router = APIRouter(prefix="/api/v1")
-api_v1_router.include_router(schemes_router)
-api_v1_router.include_router(rag_router)
-api_v1_router.include_router(eligibility_router)
-api_v1_router.include_router(profile_router)
-api_v1_router.include_router(ocr_router)
-api_v1_router.include_router(whatsapp_router)
-api_v1_router.include_router(locator_router)
-api_v1_router.include_router(mandi_weather_router)
-api_v1_router.include_router(auth_router)
+for _router in _APP_ROUTERS:
+    app.include_router(_router)
+    api_v1_router.include_router(_router)
 app.include_router(api_v1_router)
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)
+    _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    _existing_pypath = os.environ.get("PYTHONPATH", "")
+    if _project_root not in _existing_pypath.split(os.pathsep):
+        os.environ["PYTHONPATH"] = f"{_project_root}{os.pathsep}{_existing_pypath}" if _existing_pypath else _project_root
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True, reload_dirs=[_project_root])

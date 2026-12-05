@@ -5,8 +5,7 @@ import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
 import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
-import { LoginPage } from '../components/LoginPage';
-import { SignupPage } from '../components/SignupPage';
+import { AuthPageLayout } from '../components/AuthPageLayout';
 import { Sidebar } from '../components/Sidebar';
 import { ProfileForm } from '../components/ProfileForm';
 import { ResultsView } from '../components/ResultsView';
@@ -230,43 +229,12 @@ export default function Home() {
   }
 
   // ==========================================
-  // PAGE 2: DEDICATED FARMER LOGIN PAGE
+  // PAGE 2 & 3: DEDICATED FARMER LOGIN / SIGNUP
   // ==========================================
-  if (currentPage === 'login') {
+  if (currentPage === 'login' || currentPage === 'signup' || currentPage === 'auth') {
     return (
-      <LoginPage
-        currentLang={currentLang}
-        onLanguageChange={setCurrentLang}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={handleToggleDarkMode}
-        onLoginSuccess={handleLoginSuccess}
-        onNavigate={handleNavigate}
-        onContinueAsGuest={handleContinueAsGuest}
-      />
-    );
-  }
-
-  // ==========================================
-  // PAGE 3: DEDICATED FARMER SIGNUP / REGISTER
-  // ==========================================
-  if (currentPage === 'signup') {
-    return (
-      <SignupPage
-        currentLang={currentLang}
-        onLanguageChange={setCurrentLang}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={handleToggleDarkMode}
-        onLoginSuccess={handleLoginSuccess}
-        onNavigate={handleNavigate}
-        onContinueAsGuest={handleContinueAsGuest}
-      />
-    );
-  }
-
-  // Fallback for legacy 'auth' route
-  if (currentPage === 'auth') {
-    return (
-      <LoginPage
+      <AuthPageLayout
+        mode={currentPage === 'signup' ? 'signup' : 'login'}
         currentLang={currentLang}
         onLanguageChange={setCurrentLang}
         isDarkMode={isDarkMode}

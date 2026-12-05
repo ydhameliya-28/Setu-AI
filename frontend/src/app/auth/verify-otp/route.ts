@@ -10,13 +10,10 @@ import {
   recordSecurityAuditEvent,
   getClientIpHash,
   mapRecordToSessionUser,
-  signJwt,
-  setSessionCookie,
-  setCookieOptions,
+  buildAuthSessionResponse,
   isHttpsRequest,
   OTP_COOKIE,
   CRED_COOKIE,
-  LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
 import { isDatabaseConfigured, upsertVerifiedOtpUser } from '../../../lib/db';
 
@@ -82,20 +79,13 @@ export async function POST(request: NextRequest) {
       detail: 'OTP authentication succeeded',
     });
 
-    const token = signJwt(user);
-    const response = NextResponse.json({
-      access_token: token,
-      token_type: 'bearer',
+    return buildAuthSessionResponse({
+      request,
       user,
-      saved_to_database: isDatabaseConfigured(),
       message: 'Verified successfully',
+      savedToDatabase: isDatabaseConfigured(),
+      clearOtpCookie: true,
     });
-
-    setSessionCookie(response, token, secure);
-    response.cookies.set(OTP_COOKIE, '', setCookieOptions(0, secure));
-    response.cookies.set(LOCK_COOKIE, '', setCookieOptions(0, secure));
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-    return response;
   } catch {
     return NextResponse.json({ detail: 'OTP verification failed.' }, { status: 400 });
   }

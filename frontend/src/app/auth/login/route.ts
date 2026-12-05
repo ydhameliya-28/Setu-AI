@@ -11,12 +11,9 @@ import {
   recordSecurityAuditEvent,
   getClientIpHash,
   mapRecordToSessionUser,
-  signJwt,
-  setSessionCookie,
-  setCookieOptions,
+  buildAuthSessionResponse,
   isHttpsRequest,
   CRED_COOKIE,
-  LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
 import { isDatabaseConfigured, findUserByPhone, updateLastLogin } from '../../../lib/db';
 
@@ -112,18 +109,11 @@ export async function POST(request: NextRequest) {
       detail: 'PIN authentication succeeded',
     });
 
-    const token = signJwt(user!);
-    const response = NextResponse.json({
-      access_token: token,
-      token_type: 'bearer',
-      user,
+    return buildAuthSessionResponse({
+      request,
+      user: user!,
       message: 'Login successful',
     });
-
-    setSessionCookie(response, token, secure);
-    response.cookies.set(LOCK_COOKIE, '', setCookieOptions(0, secure));
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-    return response;
   } catch {
     return NextResponse.json({ detail: 'Login failed. Please check your credentials.' }, { status: 400 });
   }

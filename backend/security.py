@@ -128,27 +128,16 @@ class InMemoryRateLimiter:
 
         # Identify AI-intensive routes (/ask, /ocr/scan-document)
         is_ai_route = any(path.startswith(p) for p in ["/ask", "/ocr/scan-document"])
+        store = self.ai_requests if is_ai_route else self.requests
+        limit = self.ai_limit if is_ai_route else self.default_limit
 
-        if is_ai_route:
-            timestamps = [ts for ts in self.ai_requests[ip] if ts > cutoff]
-            limit = self.ai_limit
-            if len(timestamps) >= limit:
-                retry_after = int(self.window - (now - timestamps[0])) + 1
-                return False, 0, max(1, retry_after)
-            timestamps.append(now)
-            self.ai_requests[ip] = timestamps
-            remaining = limit - len(timestamps)
-            return True, remaining, 0
-        else:
-            timestamps = [ts for ts in self.requests[ip] if ts > cutoff]
-            limit = self.default_limit
-            if len(timestamps) >= limit:
-                retry_after = int(self.window - (now - timestamps[0])) + 1
-                return False, 0, max(1, retry_after)
-            timestamps.append(now)
-            self.requests[ip] = timestamps
-            remaining = limit - len(timestamps)
-            return True, remaining, 0
+        timestamps = [ts for ts in store[ip] if ts > cutoff]
+        if len(timestamps) >= limit:
+            retry_after = int(self.window - (now - timestamps[0])) + 1
+            return False, 0, max(1, retry_after)
+        timestamps.append(now)
+        store[ip] = timestamps
+        return True, limit - len(timestamps), 0
 
 
 class RateLimitMiddleware:

@@ -133,20 +133,40 @@ export function middleware(request: NextRequest) {
 
   if (isAuthRoute || isApiRoute) {
     if (request.method === 'POST' && lowerPath !== '/auth/logout') {
-      if (!isAllowedSameOriginPost(request)) {
+      const isOcrUploadRoute = lowerPath.startsWith('/api/v1/ocr/');
+      const isWebhookRoute = lowerPath.startsWith('/api/v1/whatsapp/');
+
+      if (!isWebhookRoute && !isAllowedSameOriginPost(request)) {
         return applySecurityHeaders(
           NextResponse.json({ detail: 'Cross-site request blocked.' }, { status: 403 })
         );
       }
 
       const contentType = (request.headers.get('content-type') || '').toLowerCase();
-      if (!contentType.includes('application/json')) {
+      const validContentType = isOcrUploadRoute
+        ? contentType.includes('multipart/form-data')
+        : isWebhookRoute
+        ? contentType.includes('application/json') || contentType.includes('application/x-www-form-urlencoded')
+        : contentType.includes('application/json');
+
+      if (!validContentType) {
         return applySecurityHeaders(
-          NextResponse.json({ detail: 'Content-Type must be application/json.' }, { status: 415 })
+          NextResponse.json(
+            {
+              detail: isOcrUploadRoute
+                ? 'Content-Type must be multipart/form-data.'
+                : 'Content-Type must be application/json.',
+            },
+            { status: 415 }
+          )
         );
       }
 
-      const maxLen = isAuthRoute ? MAX_AUTH_CONTENT_LENGTH : MAX_API_CONTENT_LENGTH;
+      const maxLen = isOcrUploadRoute
+        ? 6 * 1024 * 1024
+        : isAuthRoute
+        ? MAX_AUTH_CONTENT_LENGTH
+        : MAX_API_CONTENT_LENGTH;
       const contentLengthHeader = request.headers.get('content-length');
       if (contentLengthHeader) {
         const len = parseInt(contentLengthHeader, 10);

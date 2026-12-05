@@ -14,13 +14,8 @@ import {
   hashPin,
   signCredentialCookieValue,
   mapRecordToSessionUser,
-  signJwt,
-  setSessionCookie,
-  setCookieOptions,
-  isHttpsRequest,
+  buildAuthSessionResponse,
   OTP_COOKIE,
-  CRED_COOKIE,
-  LOCK_COOKIE,
 } from '../../../lib/serverSecurity';
 import { isDatabaseConfigured, registerDbUser } from '../../../lib/db';
 
@@ -123,22 +118,14 @@ export async function POST(request: NextRequest) {
       detail: `Registered in ${state}/${district}`,
     });
 
-    const token = signJwt(user);
-    const response = NextResponse.json({
-      access_token: token,
-      token_type: 'bearer',
+    return buildAuthSessionResponse({
+      request,
       user,
-      saved_to_database: isDatabaseConfigured(),
       message: `Welcome, ${fullName}!`,
+      savedToDatabase: isDatabaseConfigured(),
+      credentialCookie: signCredentialCookieValue(phoneCheck.clean, pinHash, user),
+      clearOtpCookie: true,
     });
-
-    const secure = isHttpsRequest(request);
-    setSessionCookie(response, token, secure);
-    response.cookies.set(CRED_COOKIE, signCredentialCookieValue(phoneCheck.clean, pinHash, user), setCookieOptions(60 * 60 * 24 * 30, secure));
-    response.cookies.set(OTP_COOKIE, '', setCookieOptions(0, secure));
-    response.cookies.set(LOCK_COOKIE, '', setCookieOptions(0, secure));
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-    return response;
   } catch {
     return NextResponse.json({ detail: 'Registration failed. Please verify your inputs and try again.' }, { status: 400 });
   }

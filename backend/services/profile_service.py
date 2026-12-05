@@ -18,23 +18,59 @@ from backend.services.eligibility_service import EligibilityService
 
 class ProfileService:
     @staticmethod
-    def _compute_matched_schemes_count(db: Session, profile: Optional[UserProfile]) -> int:
-        """
-        Calculates how many schemes the user currently qualifies for based on their profile.
-        """
-        if not profile:
-            return 0
-        req = EligibilityCheckRequest(
+    def _build_eligibility_request(profile: UserProfile) -> EligibilityCheckRequest:
+        """Builds an eligibility check request from a stored UserProfile."""
+        return EligibilityCheckRequest(
             land_size=profile.land_size,
             income=profile.income,
             state=profile.state or "Gujarat",
             category=profile.category or "General",
             age=profile.age,
             occupation=profile.occupation or "Farmer",
-            gender=profile.gender or "Any"
+            gender=profile.gender or "Any",
         )
-        res = EligibilityService.check_eligibility(req, db)
+
+    @staticmethod
+    def _compute_matched_schemes_count(db: Session, profile: Optional[UserProfile]) -> int:
+        """
+        Calculates how many schemes the user currently qualifies for based on their profile.
+        """
+        if not profile:
+            return 0
+        res = EligibilityService.check_eligibility(
+            ProfileService._build_eligibility_request(profile),
+            db,
+        )
         return res.eligible_count
+
+    @staticmethod
+    def _get_user_with_profile_or_404(db: Session, phone_number: str) -> User:
+        """Fetches a user with an existing profile by phone number or raises 404."""
+        clean_phone = phone_number.strip()
+        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
+        if not user or not user.profile:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Profile for phone number '{phone_number}' not found.",
+            )
+        return user
+
+    @staticmethod
+    def _to_profile_response(db: Session, user: User, profile: UserProfile) -> ProfileResponse:
+        """Serializes user + profile ORM rows into ProfileResponse with matched count."""
+        return ProfileResponse(
+            user_id=user.id,
+            phone_number=user.phone_number,
+            created_at=user.created_at,
+            age=profile.age,
+            land_size=profile.land_size,
+            income=profile.income,
+            state=profile.state,
+            category=profile.category,
+            occupation=profile.occupation,
+            gender=profile.gender,
+            matched_schemes_count=ProfileService._compute_matched_schemes_count(db, profile),
+        )
 
     @staticmethod
     def create_or_update_profile(db: Session, data: ProfileCreateRequest) -> ProfileResponse:
@@ -44,20 +80,17 @@ class ProfileService:
         """
         clean_phone = data.phone_number.strip()
 
-        # Find or create user
         user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
         if not user:
             user = User(phone_number=clean_phone)
             db.add(user)
-            db.flush()  # Generates user.id
+            db.flush()
 
-        # Find or create user profile
         profile = user.profile
         if not profile:
             profile = UserProfile(user_id=user.id)
             db.add(profile)
 
-        # Update profile attributes
         profile.age = data.age
         profile.land_size = data.land_size
         profile.income = data.income
@@ -69,53 +102,15 @@ class ProfileService:
         db.commit()
         db.refresh(user)
         db.refresh(profile)
-
-        matched_count = ProfileService._compute_matched_schemes_count(db, profile)
-
-        return ProfileResponse(
-            user_id=user.id,
-            phone_number=user.phone_number,
-            created_at=user.created_at,
-            age=profile.age,
-            land_size=profile.land_size,
-            income=profile.income,
-            state=profile.state,
-            category=profile.category,
-            occupation=profile.occupation,
-            gender=profile.gender,
-            matched_schemes_count=matched_count
-        )
+        return ProfileService._to_profile_response(db, user, profile)
 
     @staticmethod
     def get_profile_by_phone(db: Session, phone_number: str) -> ProfileResponse:
         """
         Retrieves user and profile by phone number. Raises 404 if not found.
         """
-        clean_phone = phone_number.strip()
-        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
-
-        if not user or not user.profile:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile for phone number '{phone_number}' not found."
-            )
-
-        profile = user.profile
-        matched_count = ProfileService._compute_matched_schemes_count(db, profile)
-
-        return ProfileResponse(
-            user_id=user.id,
-            phone_number=user.phone_number,
-            created_at=user.created_at,
-            age=profile.age,
-            land_size=profile.land_size,
-            income=profile.income,
-            state=profile.state,
-            category=profile.category,
-            occupation=profile.occupation,
-            gender=profile.gender,
-            matched_schemes_count=matched_count
-        )
+        user = ProfileService._get_user_with_profile_or_404(db, phone_number)
+        return ProfileService._to_profile_response(db, user, user.profile)
 
     @staticmethod
     def update_profile_by_phone(
@@ -126,40 +121,15 @@ class ProfileService:
         """
         Updates an existing profile by phone number. Raises 404 if user not found.
         """
-        clean_phone = phone_number.strip()
-        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
-
-        if not user or not user.profile:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile for phone number '{phone_number}' not found."
-            )
-
+        user = ProfileService._get_user_with_profile_or_404(db, phone_number)
         profile = user.profile
-        update_data = data.model_dump(exclude_unset=True)
-
-        for key, value in update_data.items():
+        for key, value in data.model_dump(exclude_unset=True).items():
             setattr(profile, key, value)
 
         db.commit()
         db.refresh(user)
         db.refresh(profile)
-
-        matched_count = ProfileService._compute_matched_schemes_count(db, profile)
-
-        return ProfileResponse(
-            user_id=user.id,
-            phone_number=user.phone_number,
-            created_at=user.created_at,
-            age=profile.age,
-            land_size=profile.land_size,
-            income=profile.income,
-            state=profile.state,
-            category=profile.category,
-            occupation=profile.occupation,
-            gender=profile.gender,
-            matched_schemes_count=matched_count
-        )
+        return ProfileService._to_profile_response(db, user, profile)
 
     @staticmethod
     def get_profile_eligible_schemes(
@@ -169,23 +139,8 @@ class ProfileService:
         """
         Fetches personalized eligible schemes tailored to the saved profile.
         """
-        clean_phone = phone_number.strip()
-        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
-
-        if not user or not user.profile:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile for phone number '{phone_number}' not found."
-            )
-
-        profile = user.profile
-        req = EligibilityCheckRequest(
-            land_size=profile.land_size,
-            income=profile.income,
-            state=profile.state or "Gujarat",
-            category=profile.category or "General",
-            age=profile.age,
-            occupation=profile.occupation or "Farmer",
-            gender=profile.gender or "Any"
+        user = ProfileService._get_user_with_profile_or_404(db, phone_number)
+        return EligibilityService.check_eligibility(
+            ProfileService._build_eligibility_request(user.profile),
+            db,
         )
-        return EligibilityService.check_eligibility(req, db)
