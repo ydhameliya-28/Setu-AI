@@ -49,6 +49,11 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    other: {
+      'msvalidate.01': 'A5975CD4DEA0322CFE37F1D50F4183C3',
+    },
+  },
   icons: {
     icon: '/favicon.ico',
   },
