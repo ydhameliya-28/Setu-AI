@@ -44,7 +44,7 @@ export function getAuthBaseUrl(): string {
 export async function checkBackendHealth(): Promise<{ online: boolean; data?: any }> {
   try {
     const controller = new AbortController();
-    const id = setTimeout(() => controller.abort(), 2500);
+    const id = setTimeout(() => controller.abort(), 10000);
     const res = await fetch(`${getApiBaseUrl()}/health`, { signal: controller.signal });
     clearTimeout(id);
     if (res.ok) {

@@ -50,31 +50,36 @@ async def lifespan(app: FastAPI):
     """
     logger.info("Initializing Setu AI Backend API...")
     
-    # 1. Verify / Create database tables, auth schema & seed schemes if DB is fresh
-    try:
-        engine = get_engine()
-        Base.metadata.create_all(bind=engine)
-        ensure_user_auth_schema(engine)
-        from backend.services.scheme_service import SchemeService
-        with Session(engine) as seed_db:
-            SchemeService.ensure_schemes_seeded(seed_db)
-        db_stat = check_db_connection()
-        logger.info(f"Database readiness verified: {db_stat}")
-    except Exception as e:
-        logger.error(f"Database initialization warning: {e}")
-
-    # 2. Check vector store availability
-    try:
-        from backend.retriever import get_retriever_vector_store
-        vs = get_retriever_vector_store()
-        logger.info(f"FAISS vector store loaded successfully. Index count: {vs.index.ntotal}")
-    except Exception as e:
-        logger.warning(f"Vector store loading notice: {e}")
-
-    # 3. Launch automated government scheme watcher task (in production/live server mode)
-    watcher_task = None
+    is_serverless = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
     is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
-    if not is_testing:
+
+    # 1. Verify / Create database tables, auth schema & seed schemes on persistent servers.
+    # On Vercel serverless, Neon PostgreSQL is already provisioned; skipping DDL on every
+    # cold start avoids >20s serverless startup timeouts.
+    if not is_serverless:
+        try:
+            engine = get_engine()
+            Base.metadata.create_all(bind=engine)
+            ensure_user_auth_schema(engine)
+            from backend.services.scheme_service import SchemeService
+            with Session(engine) as seed_db:
+                SchemeService.ensure_schemes_seeded(seed_db)
+            db_stat = check_db_connection()
+            logger.info(f"Database readiness verified: {db_stat}")
+        except Exception as e:
+            logger.error(f"Database initialization warning: {e}")
+
+        # 2. Preload vector store on persistent server startup
+        try:
+            from backend.retriever import get_retriever_vector_store
+            vs = get_retriever_vector_store()
+            logger.info(f"FAISS vector store loaded successfully. Index count: {vs.index.ntotal}")
+        except Exception as e:
+            logger.warning(f"Vector store loading notice: {e}")
+
+    # 3. Launch automated government scheme watcher task only on persistent servers
+    watcher_task = None
+    if not is_testing and not is_serverless:
         async def periodic_scheme_watcher():
             """Monitors official government portals for newly introduced agricultural schemes."""
             await asyncio.sleep(15)  # Initial scan 15s after startup
