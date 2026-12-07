@@ -11,7 +11,8 @@ import {
   CaptchaResponse,
   AlertSubscribeResponse,
   SchemeApplicationRequest,
-  SchemeApplicationResponse
+  SchemeApplicationResponse,
+  DocScanResponse
 } from './types';
 import { getFallbackMandiData, getFallbackWeather, getFallbackCenters, FALLBACK_SCHEMES } from './fallbackData';
 
@@ -683,6 +684,23 @@ export async function submitSchemeApplication(
     message: `Application ${appId} submitted successfully!`,
     direct_whatsapp_url: directUrl
   };
+}
+
+export async function scanDocumentOcr(file: File): Promise<DocScanResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const res = await fetch(`${getApiBaseUrl()}/ocr/scan-document`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (res.ok) {
+    return (await res.json()) as DocScanResponse;
+  }
+
+  const msg = await extractErrorDetail(res, 'Could not extract fields from the uploaded document.');
+  throw new Error(msg);
 }
 
 export async function trackAppVisit(page: string = '/'): Promise<void> {

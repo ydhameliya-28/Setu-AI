@@ -840,6 +840,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-800 pb-4 text-slate-400">
+            <span className="font-bold text-slate-300">Popular Schemes:</span>
+            <a href="/scheme/1" className="hover:text-emerald-400 transition">PM-KISAN</a>
+            <a href="/scheme/2" className="hover:text-emerald-400 transition">PMFBY Crop Insurance</a>
+            <a href="/scheme/3" className="hover:text-emerald-400 transition">Kisan Credit Card (KCC)</a>
+            <a href="/scheme/4" className="hover:text-emerald-400 transition">Soil Health Card</a>
+            <a href="/scheme/5" className="hover:text-emerald-400 transition">PMKSY Micro-Irrigation</a>
+          </div>
+
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-center sm:text-left">
             <p>© 2026 Setu AI. Developed for Indian Farmers. All Scheme Data Grounded in Govt Gazettes.</p>
             <div className="flex items-center space-x-4">

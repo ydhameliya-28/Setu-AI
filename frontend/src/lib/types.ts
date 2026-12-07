@@ -212,6 +212,24 @@ export interface SchemeApplicationResponse {
   direct_whatsapp_url?: string;
 }
 
+export interface DocScanResponse {
+  success: boolean;
+  document_type: string;
+  farmer_name?: string | null;
+  land_size_ha?: number | null;
+  land_size_guntha?: number | null;
+  district?: string | null;
+  taluka?: string | null;
+  village?: string | null;
+  survey_number?: string | null;
+  category?: string | null;
+  age?: number | null;
+  gender?: string | null;
+  state: string;
+  confidence_score: number;
+  extracted_summary: string;
+}
+
 
 
 

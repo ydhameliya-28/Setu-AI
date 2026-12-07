@@ -5,7 +5,8 @@ import { UserProfile, UserInfo } from '../lib/types';
 import { INDIAN_STATES, GUJARAT_DISTRICTS } from '../lib/fallbackData';
 import { getText } from '../lib/translations';
 import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
-import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink } from 'lucide-react';
+import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink, Upload, FileCheck2 } from 'lucide-react';
+import { scanDocumentOcr } from '../lib/api';
 
 interface ProfileFormProps {
   currentLang: string;
@@ -30,6 +31,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   const [age, setAge] = useState<number>(38);
   const [gender, setGender] = useState<'Male' | 'Female' | 'Other'>('Male');
   const [farmerName, setFarmerName] = useState<string>('');
+  const [isScanningOcr, setIsScanningOcr] = useState<boolean>(false);
+  const [ocrStatus, setOcrStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   React.useEffect(() => {
     if (currentUser) {
@@ -104,6 +107,45 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     }
   };
 
+  const handleOcrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsScanningOcr(true);
+    setOcrStatus(null);
+    try {
+      const scan = await scanDocumentOcr(file);
+      if (scan.farmer_name) setFarmerName(scan.farmer_name);
+      if (scan.state && INDIAN_STATES.includes(scan.state)) setState(scan.state);
+      if (scan.district && GUJARAT_DISTRICTS.includes(scan.district)) setDistrict(scan.district);
+      if (typeof scan.land_size_ha === 'number' && scan.land_size_ha >= 0) {
+        setLandUnit('hectare');
+        setLandInputValue(scan.land_size_ha);
+      }
+      if (scan.category && ['General', 'OBC', 'SC', 'ST'].includes(scan.category)) {
+        setCategory(scan.category as 'General' | 'OBC' | 'SC' | 'ST');
+      }
+      if (typeof scan.age === 'number' && scan.age >= 18 && scan.age <= 95) {
+        setAge(scan.age);
+      }
+      if (scan.gender && ['Male', 'Female', 'Other'].includes(scan.gender)) {
+        setGender(scan.gender as 'Male' | 'Female' | 'Other');
+      }
+      setOcrStatus({
+        type: 'success',
+        message: scan.extracted_summary || 'Document scanned and profile fields auto-filled.',
+      });
+    } catch (err: any) {
+      setOcrStatus({
+        type: 'error',
+        message: err?.message || 'Unable to scan document. Please upload a clear JPG/PNG image (under 5 MB).',
+      });
+    } finally {
+      setIsScanningOcr(false);
+    }
+  };
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 md:p-8 transition-colors">
       {/* Header */}
@@ -167,6 +209,42 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               <span>i-Khedut પોર્ટલ</span>
               <ExternalLink className="w-3 h-3" />
             </a>
+          </div>
+        )}
+
+        {/* 7/12 & Aadhaar AI OCR Auto-Fill Upload */}
+        <div className="bg-slate-50 dark:bg-slate-800/70 border border-dashed border-emerald-400/70 dark:border-emerald-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+              <FileCheck2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>AI Document Scanner: Auto-Fill from 7/12 Land Record or Aadhaar</span>
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Upload a JPG/PNG photo (max 5 MB) to auto-extract land size, district, category, and farmer details.
+            </p>
+          </div>
+          <label className="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition shrink-0">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{isScanningOcr ? 'Scanning...' : 'Scan 7/12 / Aadhaar'}</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleOcrUpload}
+              disabled={isScanningOcr}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        {ocrStatus && (
+          <div
+            className={`rounded-xl px-3.5 py-2.5 text-xs font-medium border ${
+              ocrStatus.type === 'success'
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+            }`}
+          >
+            {ocrStatus.message}
           </div>
         )}
 

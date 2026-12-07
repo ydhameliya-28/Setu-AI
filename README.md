@@ -1,203 +1,122 @@
-# 🌾 Setu AI — Multilingual Agritech Scheme Assistant
+# 🌾 Setu AI — Multilingual Agritech Scheme Intelligence & RAG Platform
 
+[![Live App](https://img.shields.io/badge/Live%20Demo-setu--ai--gold.vercel.app-059669?style=for-the-badge&logo=vercel&logoColor=white)](https://setu-ai-gold.vercel.app)
 [![Next.js 14](https://img.shields.io/badge/Next.js-14%20(App%20Router)-black?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React 18](https://img.shields.io/badge/React-18-blue?logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4+-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LangChain](https://img.shields.io/badge/LangChain-RAG%20Pipeline-1C3C3C?logo=langchain&logoColor=white)](https://www.langchain.com/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-1.5%20Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Docker](https://img.shields.io/badge/Docker-Multi--Container-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.11+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/Neon-PostgreSQL-336791?logo=postgresql&logoColor=white)](https://neon.tech/)
+[![FAISS](https://img.shields.io/badge/RAG-Hybrid%20FAISS%20+%20Gemini-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Tests](https://img.shields.io/badge/Pytest-64%20Passed-16a34a)](backend/tests)
 
-> **Setu AI (સેતુ / सेतु)** bridges the critical information divide for India’s farmers by delivering a modern, accessible, multilingual Web application that discovers, explains, and checks eligibility for Central and State (Gujarat) agricultural schemes in **English**, **ગુજરાતી (Gujarati)**, and **हिंदी (Hindi)**.
+> **Live Application:** **[https://setu-ai-gold.vercel.app](https://setu-ai-gold.vercel.app)**
+>
+> **Setu AI (સેતુ / सेतु)** is a production full-stack agritech platform helping Indian farmers discover eligible subsidies across **929+ Central and State government schemes**, evaluate eligibility deterministically, scan **7/12 land records & Aadhaar cards via AI OCR**, check live **APMC Mandi prices**, and ask questions in **11 Indian languages** — completely free (`₹0`).
 
 ---
 
-## 🏗️ Clean Two-Folder Architecture
+## 🏗️ System Architecture
 
-The project is structured into two clean, self-contained, independent folders:
-
-```text
-Setu AI/
-├── backend/                  # 🐍 FastAPI REST Backend Service (Port 8000)
-│   ├── config.py             # Pydantic configuration & CORS settings
-│   ├── database.py           # PostgreSQL engine with SQLite fallback
-│   ├── main.py               # FastAPI gateway, routes & lifespan events
-│   ├── auth.py               # Cryptographic PBKDF2 hashing & JWT tokens
-│   ├── security.py           # OWASP headers, IP rate limiter & input sanitization
-│   ├── chunking.py           # Scheme text chunking & preprocessing
-│   ├── embeddings.py         # Gemini text-embedding-004 & local fallback
-│   ├── retriever.py          # Top-k FAISS vector similarity search
-│   ├── rag_chain.py          # Gemini RAG chain & offline prompt synthesis
-│   ├── vector_store.py       # FAISS index persistence & incremental loader
-│   ├── local_database.db     # Pre-seeded SQLite database
-│   ├── data/                 # Raw texts, structured JSONs & FAISS indices
-│   ├── docs/                 # Documentation, screenshots & roadmaps
-│   ├── models/               # Pydantic schemas & SQLAlchemy ORM models
-│   ├── routers/              # Modular API endpoints (schemes, ask, mandi, locator, etc.)
-│   ├── scripts/              # Ingestion, extraction & maintenance scripts
-│   ├── services/             # Mandi prices, weather advisory, locator services
-│   ├── streamlit_ui/         # Legacy Streamlit prototype
-│   ├── tests/                # Pytest test suite (61 tests)
-│   ├── .env.example          # Backend environment variable template
-│   ├── .gitignore            # Backend-specific ignore rules
-│   ├── Dockerfile            # Standalone backend container
-│   ├── pytest.ini            # Pytest test discovery configuration
-│   ├── README.md             # Backend architecture & API reference
-│   └── requirements.txt      # Python dependencies
-│
-├── frontend/                 # ⚡ Next.js 14 App Router (Port 3000)
-│   ├── public/               # Static assets & icons
-│   ├── src/
-│   │   ├── app/              # App Router (page.tsx, layout.tsx, globals.css)
-│   │   ├── components/       # Modular UI components
-│   │   │   ├── Navbar.tsx        # Top navigation, status pill & language selector
-│   │   │   ├── ProfileForm.tsx   # Farmer profile questionnaire & unit converters
-│   │   │   ├── ResultsView.tsx   # Eligible scheme cards, reasons & printable PDF kit
-│   │   │   ├── ChatView.tsx      # RAG assistant with STT dictation & TTS audio
-│   │   │   ├── MandiView.tsx     # APMC Mandi Bhav rates & PMFBY weather alerts
-│   │   │   ├── LocatorView.tsx   # KVK, CSC Jan Seva & equipment dealer finder
-│   │   │   └── SchemeExplorer.tsx# Searchable catalog of 25+ government schemes
-│   │   └── lib/
-│   │       ├── api.ts            # Resilient API client with timeout & offline fallback
-│   │       ├── fallbackData.ts   # Bundled offline dataset for zero-downtime UX
-│   │       ├── translations.ts   # Multilingual UI dictionary (EN, GU, HI)
-│   │       └── types.ts          # TypeScript domain models & interfaces
-│   ├── .env.example          # Frontend environment variable template
-│   ├── .gitignore            # Node.js & Next.js build exclusion rules
-│   ├── Dockerfile            # Multi-stage standalone production container
-│   ├── next.config.js        # Next.js configuration (standalone output)
-│   ├── package.json          # Node dependencies and scripts
-│   ├── postcss.config.js     # PostCSS styling pipeline
-│   ├── README.md             # Frontend guide & component overview
-│   ├── tailwind.config.js    # Tailwind CSS design system tokens
-│   └── tsconfig.json         # Strict TypeScript configuration
-│
-├── .dockerignore             # Global Docker build exclusions
-├── .gitignore                # Global Git ignore rules
-├── docker-compose.yml        # Multi-container orchestration (FastAPI + Next.js)
-├── README.md                 # Full project documentation & guide
-├── render.yaml               # Cloud deployment blueprint
-├── run_backend.bat           # 1-Click Windows launcher for FastAPI Backend (:8000)
-├── run_frontend.bat          # 1-Click Windows launcher for Next.js Frontend (:3000)
-└── run_project.bat           # 1-Click Windows launcher for Full Stack Stack
+```mermaid
+flowchart LR
+    U["Farmer / Global Visitor\n(Web & Android PWA)"] --> MW["Next.js 14 Edge Middleware\n(CSRF, Rate Limit, OWASP Headers)"]
+    MW --> UI["Next.js App Router\n(/, /scheme/1..929, Auth Routes)"]
+    UI -->|Auth & Analytics| PG["Neon Serverless PostgreSQL\n(HMAC CAPTCHA, OTP, Nonces, Lockouts)"]
+    UI -->|"/api/v1 & FastAPI Rewrites"| API["FastAPI Serverless Backend\n(api/index.py -> backend/main.py)"]
+    API --> RAG["Hybrid RAG Pipeline\n(FAISS 1,541 Chunks + Lexical Rerank + Gemini)"]
+    API --> ELIG["Deterministic Eligibility Engine\n(929 Structured Scheme Rules)"]
+    API --> OCR["Document OCR Service\n(7/12 Land Record & Aadhaar Auto-Fill)"]
+    API --> DATA["APMC Mandi, Weather & CSC Locator"]
+    API --> PG
 ```
 
 ---
 
-## 🌟 Key Features
+## 🌟 Engineering Highlights & Capabilities
 
-### 1. 🚜 Farmer Profile & Instant Eligibility Evaluator
-- **Flexible Landholdings**: Input land in **Acres, Hectares, Bigha, or Guntha** with automatic conversion to standard hectares.
-- **One-Click Demo Personas**: Quickly simulate profiles (Marginal Farmer, Cattle Rearer, Women Agri-Entrepreneur).
-- **Rule-Based Engine**: Transparent, deterministic matching against 25+ agricultural schemes with qualification reasons, required documents checklist, and direct official application links.
+1. **929+ Scheme Eligibility Engine (`POST /eligibility-check`):**
+   - Evaluates landholding (converting Acres/Bighas to Hectares), income, state, category (`General`, `OBC`, `SC`, `ST`), occupation, age, and gender against `929` structured scheme rules stored in PostgreSQL (with SQLite fallback).
+2. **Hybrid Multilingual RAG AI Assistant (`POST /ask`):**
+   - Combines FAISS vector similarity search (`1,541` indexed chunks across 1536-dim Indic-aware hashing embeddings) with lexical title/content re-ranking and **Google Gemini (`gemini-2.0-flash`)**, plus a deterministic multilingual offline synthesizer across **11 languages** (`English`, `Gujarati`, `Hindi`, `Marathi`, `Bengali`, `Punjabi`, `Telugu`, `Tamil`, `Kannada`, `Malayalam`, `Odia`).
+3. **7/12 Land Record & Aadhaar AI OCR Auto-Fill (`POST /ocr/scan-document`):**
+   - Upload a photo directly inside the farmer profile form to extract farmer name, land size in hectares, district, category, age, and gender via Gemini Vision (with heuristic fallback).
+4. **Live APMC Mandi Rates, Weather Advisory & CSC Locator:**
+   - District-level crop rates across Gujarat & major Indian states, PMFBY weather advisories, and nearest KVK / CSC / equipment dealers by district or 6-digit PIN code.
+5. **Production Security Architecture:**
+   - **Next.js Edge Middleware:** Exploit probe blocking, same-origin CSRF enforcement, IP sliding-window rate limits, and payload/Content-Type validation (`multipart/form-data` scoped to `/api/v1/ocr/`).
+   - **Stateless + DB-Backed Auth (`Neon PostgreSQL`):** HMAC-SHA256 signed CAPTCHA, 4-digit OTP tokens, single-use replay-nonce tracking (`used_nonces`), brute-force lockout protection (`auth_lockouts`), and audit logs (`security_audit_logs`).
+6. **SEO, AI Discovery & Android PWA:**
+   - **929 statically generated `/scheme/[id]` pages**, dynamic `sitemap.xml`, `robots.txt`, `opengraph-image`, Google & Bing verification, `WebApplication` + `GovernmentService` JSON-LD, `/llms.txt`, and installable PWA (`manifest.webmanifest` + `/icon`).
 
-### 2. 📄 1-Click Printable Application Kits
-- Farmers can generate and print an official application kit for eligible schemes directly from the browser.
-- Clean A4 print styling ready for physical submission at Taluka Panchayat, Jan Seva Kendras, or Bank branches.
+---
 
-### 3. 💬 Multilingual AI Voice & Chat Assistant (RAG)
-- **Grounded Scheme Q&A**: Answers questions strictly using verified scheme guidelines, citing official government sources and circular numbers.
-- **Voice Dictation (Speech-to-Text)**: Speak queries aloud in Gujarati, Hindi, or English using browser speech recognition.
-- **Voice Narration (Text-to-Speech)**: Audio readback for farmers with limited literacy.
+## 📁 Project Structure
 
-### 4. 📈 APMC Mandi Bhav & Weather Advisory
-- Real-time commodity market prices across Gujarat and national APMC yards.
-- Daily price trend indicators (Rising, Stable, Falling).
-- PMFBY weather risk advisories tailored for crop protection.
-
-### 5. 📍 Resource Center & Dealer Locator
-- Instant lookup for nearest **Krishi Vigyan Kendras (KVK)**, **CSC Jan Seva Kendras**, and authorized farm equipment / solar pump dealers.
-- Direct phone call links and directions.
-
-### 6. 🌐 Indic Multilingualism & Offline Resilience
-- Native UI localization in **English**, **ગુજરાતી (Gujarati)**, and **हिंदी (Hindi)**.
-- **Graceful Offline Fallback**: Bundled fallback data allows the frontend to run smoothly even when the backend API is starting up or disconnected.
+```text
+Setu AI/
+├── api/index.py                  # Vercel Python serverless entrypoint
+├── vercel.json                   # Unified Next.js + FastAPI routing
+├── backend/
+│   ├── main.py                   # FastAPI app, routers (/ & /api/v1), lifespan
+│   ├── config.py / database.py   # Neon PostgreSQL + SQLite fallback configuration
+│   ├── auth.py / security.py     # JWT, PBKDF2, CAPTCHA, rate limiter & upload checks
+│   ├── embeddings.py             # Multilingual 1536-dim embeddings
+│   ├── retriever.py              # Hybrid FAISS + lexical re-ranking retriever
+│   ├── rag_chain.py              # Gemini 2.0 Flash RAG + offline Indic synthesizer
+│   ├── vector_store.py           # FAISS index loader & builder
+│   ├── models/                   # SQLAlchemy ORM & Pydantic schemas
+│   ├── routers/                  # schemes, rag, eligibility, profile, ocr, locator, mandi_weather, auth, whatsapp
+│   ├── services/                 # Business logic & 929-scheme DB auto-seeder
+│   ├── data/structured/          # 929 verified government scheme JSON definitions
+│   └── tests/                    # 64 automated pytest integration & security tests
+└── frontend/
+    ├── public/                   # llms.txt, search console verification, favicon
+    └── src/
+        ├── middleware.ts         # Edge security & rate-limit shield
+        ├── app/                  # App Router pages (/, /scheme/[id], /auth/*, sitemap, manifest, opengraph-image)
+        ├── components/           # LandingPage, ProfileForm (+OCR), ResultsView, ChatView, MandiView, LocatorView, SchemeExplorer
+        └── lib/                  # api.ts, db.ts, serverSecurity.ts, schemeCatalog.ts, schemeLinks.ts, translations.ts
+```
 
 ---
 
 ## 🚀 Quickstart & Local Setup
 
-### Option 1: 1-Click Windows Launchers (Recommended)
-
-Simply double-click:
-```text
-run_project.bat
+### 1-Click Windows Launchers
+```powershell
+.\run_project.bat
 ```
-This automatically launches both services in separate terminal windows:
-- **Next.js Web UI**: [http://localhost:3000](http://localhost:3000)
-- **FastAPI API & Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Frontend UI:** `http://localhost:3000`
+- **Backend API & Docs:** `http://localhost:8000/docs`
 
-To run services independently:
-- Backend: `run_backend.bat`
-- Frontend: `run_frontend.bat`
-
----
-
-### Option 2: Docker Compose (All Platforms)
-
-Ensure Docker Desktop is running, then execute:
-```bash
-docker-compose up --build
-```
-- Frontend: [http://localhost:3000](http://localhost:3000)
-- Backend: [http://localhost:8000](http://localhost:8000)
-- Swagger Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
-
-### Option 3: Manual Terminal Setup
-
-#### 1. Backend (FastAPI)
-```bash
-cd backend
+### Manual Setup (Backend & Frontend)
+```powershell
+# Backend (from project root D:\Setu AI)
 python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
-
+.\venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
-uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-```
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 
-#### 2. Frontend (Next.js)
-```bash
+# Frontend (in another terminal)
 cd frontend
 npm install
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 🧪 Testing & Verification
+## 🧪 Verification & Tests
 
-### Backend Automated Test Suite
-The backend contains 61 comprehensive tests covering authentication, eligibility logic, RAG retrieval, security headers, rate limiting, and OCR endpoints:
-```bash
-# From project root:
-pytest backend/tests -v
+```powershell
+# Backend test suite (64 tests)
+python -m pytest backend/tests -v
 
-# Or from backend directory:
-cd backend
-pytest -v
-```
-**Status: 61 passed in ~6 seconds.**
-
-### Frontend Production Build
-To verify the Next.js production build:
-```bash
+# Frontend TypeScript & production build
 cd frontend
+npx tsc --noEmit
 npm run build
 ```
-**Status: Compiled successfully with zero errors.**
 
 ---
 
 ## 📜 License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
