@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { UserProfile, UserInfo } from '../lib/types';
-import { INDIAN_STATES, GUJARAT_DISTRICTS } from '../lib/fallbackData';
+import { INDIAN_STATES } from '../lib/fallbackData';
+import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
 import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
 import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink, Upload, FileCheck2 } from 'lucide-react';
@@ -37,10 +38,26 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   React.useEffect(() => {
     if (currentUser) {
       if (currentUser.full_name) setFarmerName(currentUser.full_name);
-      if (currentUser.state) setState(currentUser.state);
-      if (currentUser.district) setDistrict(currentUser.district);
+      const nextState = currentUser.state && INDIAN_STATES.includes(currentUser.state) ? currentUser.state : state;
+      if (currentUser.state) setState(nextState);
+      const stateDistricts = getDistrictsForState(nextState);
+      if (currentUser.district && stateDistricts.includes(currentUser.district)) {
+        setDistrict(currentUser.district);
+      } else if (!stateDistricts.includes(district)) {
+        setDistrict(stateDistricts[0] || 'Rajkot');
+      }
     }
   }, [currentUser]);
+
+  const availableDistricts = getDistrictsForState(state);
+
+  const handleStateChange = (nextState: string) => {
+    setState(nextState);
+    const nextDistricts = getDistrictsForState(nextState);
+    if (!nextDistricts.includes(district)) {
+      setDistrict(nextDistricts[0] || '');
+    }
+  };
 
   // Calculate canonical hectares
   const calculateHectares = (value: number, unit: string): number => {
@@ -117,8 +134,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     try {
       const scan = await scanDocumentOcr(file);
       if (scan.farmer_name) setFarmerName(scan.farmer_name);
-      if (scan.state && INDIAN_STATES.includes(scan.state)) setState(scan.state);
-      if (scan.district && GUJARAT_DISTRICTS.includes(scan.district)) setDistrict(scan.district);
+      const targetState = scan.state && INDIAN_STATES.includes(scan.state) ? scan.state : state;
+      if (scan.state && INDIAN_STATES.includes(scan.state)) setState(targetState);
+      const targetDistricts = getDistrictsForState(targetState);
+      if (scan.district && targetDistricts.includes(scan.district)) {
+        setDistrict(scan.district);
+      } else if (!targetDistricts.includes(district)) {
+        setDistrict(targetDistricts[0] || '');
+      }
       if (typeof scan.land_size_ha === 'number' && scan.land_size_ha >= 0) {
         setLandUnit('hectare');
         setLandInputValue(scan.land_size_ha);
@@ -256,7 +279,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             </label>
             <select
               value={state}
-              onChange={(e) => setState(e.target.value)}
+              onChange={(e) => handleStateChange(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
               {INDIAN_STATES.map((s) => (
@@ -277,7 +300,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(e) => setDistrict(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
-              {GUJARAT_DISTRICTS.map((d) => (
+              {availableDistricts.map((d) => (
                 <option key={d} value={d} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1">
                   {d}
                 </option>

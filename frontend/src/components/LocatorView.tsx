@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { CenterInfo } from '../lib/types';
 import { fetchCenters } from '../lib/api';
-import { GUJARAT_DISTRICTS } from '../lib/fallbackData';
+import { INDIAN_STATES } from '../lib/fallbackData';
+import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
 import { 
   MapPin, 
@@ -22,10 +23,20 @@ interface LocatorViewProps {
 }
 
 export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
+  const [selectedState, setSelectedState] = useState<string>('Gujarat');
   const [district, setDistrict] = useState<string>('Rajkot');
   const [pincode, setPincode] = useState<string>('');
   const [centerData, setCenterData] = useState<CenterInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const availableDistricts = getDistrictsForState(selectedState);
+
+  const handleStateChange = (nextState: string) => {
+    setSelectedState(nextState);
+    const nextDistricts = getDistrictsForState(nextState);
+    if (!nextDistricts.includes(district)) {
+      setDistrict(nextDistricts[0] || '');
+    }
+  };
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -58,7 +69,24 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+              State
+            </label>
+            <select
+              value={selectedState}
+              onChange={(e) => handleStateChange(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
+            >
+              {INDIAN_STATES.map((s) => (
+                <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1">
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
               District
@@ -68,7 +96,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
               onChange={(e) => setDistrict(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
-              {GUJARAT_DISTRICTS.map((d) => (
+              {availableDistricts.map((d) => (
                 <option key={d} value={d} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1">
                   {d}
                 </option>
