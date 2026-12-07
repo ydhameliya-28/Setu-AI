@@ -272,9 +272,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onCloseMobile();
                 }}
                 title={isCollapsed ? item.label : undefined}
-                className={`w-full flex items-center rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${
+                className={`w-full flex items-center rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all ${
                   isActive
-                    ? 'bg-emerald-700 text-white dark:bg-emerald-600'
+                    ? 'bg-emerald-700 text-white shadow-xs dark:bg-emerald-600'
                     : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
                 } ${isCollapsed ? 'justify-center' : 'justify-between'}`}
               >
