@@ -6,7 +6,7 @@ import { INDIAN_STATES } from '../lib/fallbackData';
 import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
 import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
-import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink, Upload, FileCheck2 } from 'lucide-react';
+import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink, Upload, FileCheck2, Landmark, Sprout } from 'lucide-react';
 import { scanDocumentOcr } from '../lib/api';
 
 interface ProfileFormProps {
@@ -175,7 +175,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-            <span>🌾</span>
+            <Sprout className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{getText('form_title', currentLang)}</span>
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -186,29 +186,29 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         {/* Quick-Fill Persona Chips */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center space-x-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Quick Demo:</span>
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Sample profiles:</span>
           </span>
           <button
             type="button"
             onClick={() => applyDemoPersona('small_farmer')}
-            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-800 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
           >
-            🚜 Small Farmer
+            Small Farmer
           </button>
           <button
             type="button"
             onClick={() => applyDemoPersona('cattle_rearer')}
-            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 dark:hover:text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-800 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
           >
-            🐄 Dairy Rearer
+            Dairy Rearer
           </button>
           <button
             type="button"
             onClick={() => applyDemoPersona('landless')}
-            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
+            className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-800 dark:hover:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-medium transition"
           >
-            🌾 Landless
+            Landless Labourer
           </button>
         </div>
       </div>
@@ -216,9 +216,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Gujarat i-Khedut Connected Banner */}
         {state === 'Gujarat' && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-2 text-emerald-900 dark:text-emerald-200">
-              <span className="text-base">🚜</span>
+          <div className="bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center space-x-2.5 text-emerald-900 dark:text-emerald-200">
+              <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>
                 <strong>ગુજરાત i-Khedut પોર્ટલ જોડાણ સક્રિય:</strong> તમારા 7/12 અને 8-અ મુજબ ટ્રેક્ટર, વાડ, પાઇપલાઇન અને ગાય સહાય યોજનાઓ આપમેળે ચકાસાશે.
               </span>
@@ -227,9 +227,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               href={IKHEDUT_PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
+              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
             >
-              <span>i-Khedut પોર્ટલ</span>
+              <span>i-Khedut Portal</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -447,7 +447,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl shadow-sm transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
               <>

@@ -19,7 +19,9 @@ import {
   ShieldCheck,
   X,
   FileCheck,
-  ExternalLink
+  ExternalLink,
+  Home,
+  Landmark
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
@@ -208,18 +210,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center space-x-3 overflow-hidden cursor-pointer hover:opacity-90 transition"
             title="Go to Starting Main Page"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-green-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
-              <Sprout className="w-6 h-6 animate-pulse" />
+            <div className="w-9 h-9 rounded-lg bg-emerald-700 dark:bg-emerald-600 flex items-center justify-center text-white shrink-0">
+              <Sprout className="w-5 h-5" />
             </div>
             {!isCollapsed && (
               <div className="flex flex-col min-w-0">
-                <div className="flex items-center space-x-1.5">
-                  <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white">
-                    Setu AI
-                  </span>
-                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white">
+                  Setu AI
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {getText('app_tagline', currentLang)}
                 </span>
               </div>
@@ -244,15 +243,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onGoHome();
                 onCloseMobile();
               }}
-              title={isCollapsed ? "Main Home Page (મુખ્ય પેજ)" : undefined}
-              className={`w-full mb-2 flex items-center rounded-xl px-3 py-2 text-xs font-bold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:hover:bg-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/60 ${
+              title={isCollapsed ? "Home" : undefined}
+              className={`w-full mb-2 flex items-center rounded-lg px-3 py-2 text-xs font-semibold transition-colors bg-slate-50 hover:bg-slate-100 text-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 ${
                 isCollapsed ? 'justify-center' : 'justify-between'
               }`}
             >
               <div className="flex items-center space-x-2.5 min-w-0">
-                <span className="text-base shrink-0">🏠</span>
+                <Home className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">Main Home (મુખ્ય પેજ)</span>
+                  <span className="truncate">Home Overview</span>
                 )}
               </div>
             </button>
@@ -273,9 +272,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onCloseMobile();
                 }}
                 title={isCollapsed ? item.label : undefined}
-                className={`w-full flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                className={`w-full flex items-center rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25 dark:bg-emerald-600'
+                    ? 'bg-emerald-700 text-white dark:bg-emerald-600'
                     : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
                 } ${isCollapsed ? 'justify-center' : 'justify-between'}`}
               >
@@ -305,19 +304,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
               href={IKHEDUT_PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              title={isCollapsed ? "i-Khedut Portal (ગુજરાત)" : undefined}
-              className={`w-full flex items-center rounded-xl px-3 py-2 text-xs font-bold transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700/60 ${
+              title={isCollapsed ? "i-Khedut Portal (Gujarat)" : undefined}
+              className={`w-full flex items-center rounded-lg px-3 py-2 text-xs font-semibold transition-colors bg-emerald-50/80 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 ${
                 isCollapsed ? 'justify-center' : 'justify-between'
               }`}
             >
               <div className="flex items-center space-x-2.5 min-w-0">
-                <span className="text-base shrink-0">🚜</span>
+                <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">i-Khedut Portal (ગુજરાત)</span>
+                  <span className="truncate">i-Khedut Portal (Gujarat)</span>
                 )}
               </div>
               {!isCollapsed && (
-                <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <ExternalLink className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
               )}
             </a>
           </div>
