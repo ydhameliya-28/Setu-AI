@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Star,
   MessageSquarePlus,
@@ -116,6 +116,9 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
   const [formError, setFormError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState<boolean>(false);
+
   const loadReviews = async () => {
     setIsLoadingList(true);
     setLoadError(null);
@@ -130,8 +133,27 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
   };
 
   useEffect(() => {
-    loadReviews();
-  }, []);
+    if (hasLoadedOnce) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setHasLoadedOnce(true);
+      loadReviews();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasLoadedOnce(true);
+          loadReviews();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasLoadedOnce]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,6 +227,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
 
   return (
     <section
+      ref={sectionRef}
       id="reviews-section"
       className="py-16 sm:py-20 bg-white dark:bg-[#0b101b] border-t border-slate-200/80 dark:border-slate-800/80"
     >
@@ -477,9 +500,17 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
             </div>
 
             {isLoadingList ? (
-              <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fafaf9] dark:bg-slate-900/50 text-center text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center space-x-2">
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
-                <span>Loading user reviews...</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-h-[168px]" aria-label="Loading user reviews">
+                {[0, 1].map((slot) => (
+                  <div
+                    key={slot}
+                    className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#fafaf9] dark:bg-slate-900/50 space-y-3 animate-pulse"
+                  >
+                    <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+                    <div className="h-12 w-full rounded bg-slate-200/80 dark:bg-slate-800/80" />
+                    <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                ))}
               </div>
             ) : loadError ? (
               <div className="p-6 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-3">

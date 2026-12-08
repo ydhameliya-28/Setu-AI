@@ -62,8 +62,18 @@ export default function Home() {
       document.documentElement.classList.remove('dark');
     }
 
-    // Track genuine browser session visit in DB
-    trackAppVisit('/');
+    // Track genuine browser session visit after initial paint/idle to protect FCP/LCP
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = win.requestIdleCallback
+      ? win.requestIdleCallback(() => trackAppVisit('/'), { timeout: 2000 })
+      : undefined;
+    if (!idleId) {
+      idleTimer = setTimeout(() => trackAppVisit('/'), 1500);
+    }
 
     // Session check: if farmer was previously signed in, load user and validate token with server
     const { token, user } = getStoredAuth();
@@ -77,6 +87,11 @@ export default function Home() {
         });
       }
     }
+
+    return () => {
+      if (idleId && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (idleTimer) clearTimeout(idleTimer);
+    };
   }, []);
 
   // Auto-logout after 30 minutes of inactivity when signed in
@@ -127,8 +142,10 @@ export default function Home() {
     });
   };
 
-  // Check backend health periodically
+  // Check backend health periodically only while inside the dashboard workspace
   useEffect(() => {
+    if (currentPage !== 'dashboard') return;
+
     checkBackendHealth().then((res) => {
       setIsOnline(res.online);
     });
@@ -140,7 +157,7 @@ export default function Home() {
     }, 20000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [currentPage]);
 
   const handleLoginSuccess = (user: UserInfo) => {
     setCurrentUser(user);
