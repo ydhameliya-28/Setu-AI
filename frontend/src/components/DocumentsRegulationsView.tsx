@@ -175,14 +175,10 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              {currentLang === 'Gujarati'
-                ? 'જરૂરી સરકારી દસ્તાવેજો અને કાયદાકીય નિયમાવલી'
-                : currentLang === 'Hindi'
-                ? 'आवश्यक सरकारी दस्तावेज़ एवं कानूनी दिशानिर्देश'
-                : 'Required Documents & Government Regulations Guide'}
+              {getText('docs_heading', currentLang)}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-              Complete official guide to farmer identity verification, Direct Benefit Transfer (DBT) norms, and privacy rights under the Digital Personal Data Protection Act, 2023.
+              {getText('docs_sub', currentLang)}
             </p>
           </div>
 
@@ -193,10 +189,10 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
             </div>
             <div>
               <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 block">
-                Document Readiness
+                {getText('docs_readiness', currentLang)}
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400">
-                {readyCount} of {totalDocs} documents ready
+                {readyCount} / {totalDocs}
               </span>
             </div>
           </div>
@@ -213,7 +209,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>1. Required Documents List</span>
+            <span>{getText('docs_tab_list', currentLang)}</span>
           </button>
 
           <button
@@ -225,7 +221,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
             }`}
           >
             <Scale className="w-4 h-4" />
-            <span>2. Government Regulations & Laws</span>
+            <span>{getText('docs_tab_laws', currentLang)}</span>
           </button>
 
           <button
@@ -237,7 +233,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
             }`}
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>3. Interactive Readiness Checklist</span>
+            <span>{getText('docs_tab_check', currentLang)}</span>
           </button>
         </div>
       </div>

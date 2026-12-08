@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
-import { getText } from '../lib/translations';
+import { getText, getSpeechLocale } from '../lib/translations';
 import {
   IKHEDUT_PORTAL_URL,
   SITE_URL,
@@ -116,9 +116,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      if (currentLang === 'Gujarati') utterance.lang = 'gu-IN';
-      else if (currentLang === 'Hindi') utterance.lang = 'hi-IN';
-      else utterance.lang = 'en-IN';
+      utterance.lang = getSpeechLocale(currentLang);
       window.speechSynthesis.speak(utterance);
     } else {
       alert("Text-to-Speech is not supported in your browser.");
@@ -254,17 +252,19 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold uppercase tracking-wider mb-2">
-              Evaluation Result
+              {getText('eval_badge', currentLang)}
             </span>
             <h2 className="text-2xl font-bold">
               {results.eligible_count > 0 ? (
-                <>🎉 Found <span className="text-gold-400">{results.eligible_count}</span> Eligible Schemes!</>
+                <span>
+                  {getText('eval_found_tpl', currentLang).replace('{count}', String(results.eligible_count))}
+                </span>
               ) : (
-                <>No exact schemes matched your current profile</>
+                <>{getText('eval_none', currentLang)}</>
               )}
             </h2>
             <p className="text-agri-100 text-sm mt-1">
-              Evaluated across {results.total_schemes_evaluated}+ Central & Gujarat government schemes.
+              {getText('eval_evaluated_tpl', currentLang).replace('{total}', String(results.total_schemes_evaluated))}
             </p>
           </div>
 
@@ -272,11 +272,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           <div className="flex items-center space-x-3">
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-center">
               <span className="block text-2xl font-black text-emerald-300">{results.eligible_count}</span>
-              <span className="text-[11px] text-white/80 font-medium">Eligible</span>
+              <span className="text-[11px] text-white/80 font-medium">{getText('eligible_label', currentLang)}</span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-center">
               <span className="block text-2xl font-black text-amber-300">{results.ineligible_count}</span>
-              <span className="text-[11px] text-white/80 font-medium">Ineligible</span>
+              <span className="text-[11px] text-white/80 font-medium">{getText('ineligible_label', currentLang)}</span>
             </div>
             {onReset && (
               <button
@@ -284,13 +284,15 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white transition"
                 title="Change Profile Details"
               >
-                ← Edit Profile
+                ← {getText('edit_profile', currentLang)}
               </button>
             )}
             <a
               href={buildWhatsAppShareUrl(
                 currentLang === 'Gujarati'
                   ? `🌾 મેં Setu AI પર મારા ખેતર માટે ${results.eligible_count} સરકારી સબસિડી યોજનાઓ શોધી! તમે પણ ૧૦૦% મફત તપાસો:\n${SITE_URL}`
+                  : currentLang === 'Marathi'
+                  ? `🌾 मी Setu AI वर माझ्या शेतासाठी ${results.eligible_count} शासकीय अनुदान योजना शोधल्या! तुम्हीही १००% मोफत तपासा:\n${SITE_URL}`
                   : `🌾 I found ${results.eligible_count} government farmer subsidies I qualify for on Setu AI! Check your eligibility across 929+ schemes free:\n${SITE_URL}`
               )}
               target="_blank"
@@ -299,7 +301,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               title="Share with farmer friends on WhatsApp"
             >
               <MessageCircle className="w-3.5 h-3.5" />
-              <span>{currentLang === 'Gujarati' ? 'શેર કરો 📲' : 'Share'}</span>
+              <span>{getText('share_btn', currentLang)}</span>
             </a>
           </div>
         </div>
@@ -307,10 +309,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         {/* Filter Pills */}
         <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-white/10">
           {[
-            { id: 'all', label: `All Eligible (${results.eligible_count})` },
-            { id: 'central', label: 'Central Govt' },
-            { id: 'gujarat', label: 'Gujarat State' },
-            { id: 'ineligible', label: `Disqualified (${results.ineligible_count})` },
+            { id: 'all', label: `${getText('filter_all', currentLang)} (${results.eligible_count})` },
+            { id: 'central', label: getText('filter_central', currentLang) },
+            { id: 'gujarat', label: getText('filter_gujarat', currentLang) },
+            { id: 'ineligible', label: `${getText('filter_disqualified', currentLang)} (${results.ineligible_count})` },
           ].map(f => (
             <button
               key={f.id}
@@ -426,10 +428,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       <Calendar className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                       <span>
                         {scheme.deadline_status === 'closing_soon' 
-                          ? `Closing Soon (${scheme.days_left || 14} Days Left)` 
+                          ? `${getText('status_closing', currentLang)} (${scheme.days_left || 14})` 
                           : scheme.deadline_status === 'year_round'
-                          ? 'Active Year-Round'
-                          : 'Portal Open'}
+                          ? getText('status_year_round', currentLang)
+                          : getText('status_portal_open', currentLang)}
                       </span>
                     </span>
 
@@ -444,12 +446,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       {isEligible ? (
                         <>
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span>Eligible</span>
+                          <span>{getText('eligible_label', currentLang)}</span>
                         </>
                       ) : (
                         <>
                           <XCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                          <span>Disqualified</span>
+                          <span>{getText('ineligible_label', currentLang)}</span>
                         </>
                       )}
                     </span>
@@ -493,7 +495,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 {/* Disqualification Reason */}
                 {!isEligible && (
                   <div className="mb-4 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl border border-red-200 dark:border-red-900/60 text-xs text-red-800 dark:text-red-300">
-                    <strong>Disqualification reason:</strong> {scheme.disqualification_reasons?.[0] || 'Criteria not met for land size or regional requirement.'}
+                    <strong>{getText('disqual_prefix', currentLang)}</strong> {scheme.disqualification_reasons?.[0] || 'Criteria not met for land size or regional requirement.'}
                   </div>
                 )}
 
@@ -511,7 +513,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>
                         {isIkhedutScheme 
-                          ? (currentLang === 'Gujarati' ? 'i-Khedut પર અરજી કરો' : 'Apply on i-Khedut')
+                          ? getText('ikhedut_apply', currentLang)
                           : getText('btn_apply', currentLang)}
                       </span>
                     </a>

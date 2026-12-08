@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { fetchReviews, submitReview } from '../lib/api';
 import { ReviewItem, ReviewsListResponse } from '../lib/types';
+import { getText, pickLocale } from '../lib/translations';
 
 interface ReviewsSectionProps {
   currentLang: string;
@@ -188,9 +189,12 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
       setCategory('Overall Platform');
       setComment('');
       setSubmitSuccess(
-        isGujarati
-          ? 'આભાર! તમારો પ્રતિભાવ સફળતાપૂર્વક ઉમેરવામાં આવ્યો છે.'
-          : 'Thank you. Your review has been published.'
+        pickLocale(currentLang, {
+          en: 'Thank you. Your review has been published.',
+          gu: 'આભાર! તમારો પ્રતિભાવ સફળતાપૂર્વક ઉમેરવામાં આવ્યો છે.',
+          hi: 'धन्यवाद! आपकी समीक्षा सफलतापूर्वक प्रकाशित हो गई है।',
+          mr: 'धन्यवाद! तुमचा अभिप्राय यशस्वीरित्या नोंदवला गेला आहे.',
+        })
       );
 
       // Refresh full summary from backend; optimistically keep created item visible immediately
@@ -236,17 +240,13 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              {isGujarati ? 'ખેડૂત અને વપરાશકર્તા પ્રતિભાવ' : 'Community Feedback'}
+              {getText('rev_eyebrow', currentLang)}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {isGujarati
-                ? 'ખેડૂતો અને VCE ઓપરેટરોના અનુભવો'
-                : 'Verified reviews from farmers & field users'}
+              {getText('rev_title', currentLang)}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              {isGujarati
-                ? 'તમારો અનુભવ શેર કરો જેથી અન્ય ખેડૂતોને પણ સચોટ માર્ગદર્શન મળી શકે.'
-                : 'Share how Setu AI helped you discover subsidies, verify land documents, or check mandi rates.'}
+              {getText('rev_sub', currentLang)}
             </p>
           </div>
 
@@ -274,7 +274,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
             {/* Rating Breakdown Card */}
             <div className="p-5 rounded-2xl bg-[#fafaf9] dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {isGujarati ? 'રેટિંગ વિતરણ' : 'Rating Distribution'}
+                {getText('rev_dist', currentLang)}
               </h3>
               <div className="space-y-2">
                 {([5, 4, 3, 2, 1] as const).map((star) => {
@@ -313,7 +313,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
               <div className="flex items-center space-x-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <MessageSquarePlus className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {isGujarati ? 'તમારો રિવ્યૂ લખો' : 'Leave a Review'}
+                  {getText('rev_leave', currentLang)}
                 </h3>
               </div>
 
@@ -340,7 +340,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
               {/* Star Selector */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  {isGujarati ? 'રેટિંગ (૧ થી ૫ સ્ટાર)' : 'Rating'} *
+                  {getText('rev_rating', currentLang)} *
                 </label>
                 <div className="flex items-center space-x-1">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -375,7 +375,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                     htmlFor="review-name"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {isGujarati ? 'તમારું નામ' : 'Your Name'} *
+                    {getText('rev_name', currentLang)} *
                   </label>
                   <input
                     id="review-name"
@@ -394,7 +394,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                     htmlFor="review-location"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {isGujarati ? 'જિલ્લો / રાજ્ય' : 'District, State'}
+                    {getText('rev_loc', currentLang)}
                   </label>
                   <input
                     id="review-location"
@@ -414,7 +414,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                   htmlFor="review-category"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  {isGujarati ? 'કઈ સુવિધા માટે' : 'Feature Reviewed'}
+                  {getText('rev_cat', currentLang)}
                 </label>
                 <select
                   id="review-category"
@@ -437,7 +437,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                     htmlFor="review-comment"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
-                    {isGujarati ? 'તમારો અનુભવ' : 'Your Review'} *
+                    {getText('rev_comment', currentLang)} *
                   </label>
                   <span className="text-[11px] text-slate-400 tabular-nums">
                     {comment.trim().length}/600
@@ -467,10 +467,10 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>{isGujarati ? 'મોકલાઈ રહ્યું છે...' : 'Submitting...'}</span>
+                    <span>{getText('rev_submitting', currentLang)}</span>
                   </>
                 ) : (
-                  <span>{isGujarati ? 'રિવ્યૂ સબમિટ કરો' : 'Submit Review'}</span>
+                  <span>{getText('rev_submit', currentLang)}</span>
                 )}
               </button>
             </form>
@@ -527,9 +527,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
               <div className="p-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-[#fafaf9] dark:bg-slate-900/40 text-center space-y-1.5">
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {selectedCategoryFilter === 'All'
-                    ? isGujarati
-                      ? 'હજુ સુધી કોઈ રિવ્યૂ નથી — પ્રથમ રિવ્યૂ લખો!'
-                      : 'No reviews yet — be the first to share your feedback.'
+                    ? getText('rev_empty', currentLang)
                     : `No reviews in "${selectedCategoryFilter}" yet.`}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -36,6 +36,7 @@ import { UserInfo } from '../lib/types';
 import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
 import { ReviewsSection } from './ReviewsSection';
+import { pickLocale, getText } from '../lib/translations';
 
 interface LandingPageProps {
   currentLang: string;
@@ -48,24 +49,24 @@ interface LandingPageProps {
 }
 
 const INSTANT_DEMO_ACTIONS = [
-  { tab: 'chat', icon: MessageSquare, en: 'Try AI Assistant', gu: 'AI સહાયક વાપરો' },
-  { tab: 'schemes', icon: BookOpen, en: 'Browse 929+ Schemes', gu: '૯૨૯+ યોજનાઓ જુઓ' },
-  { tab: 'mandi', icon: BarChart3, en: 'Live Mandi Rates', gu: 'લાઈવ બજાર ભાવ' },
+  { tab: 'chat', icon: MessageSquare, en: 'Try AI Assistant', gu: 'AI સહાયક વાપરો', hi: 'AI सहायक आज़माएं', mr: 'AI सहाय्यक वापरा' },
+  { tab: 'schemes', icon: BookOpen, en: 'Browse 929+ Schemes', gu: '૯૨૯+ યોજનાઓ જુઓ', hi: '929+ योजनाएं देखें', mr: '९२९+ योजना पहा' },
+  { tab: 'mandi', icon: BarChart3, en: 'Live Mandi Rates', gu: 'લાઈવ બજાર ભાવ', hi: 'लाइव मंडी भाव', mr: 'थेट बाजार भाव' },
 ];
 
 const NAV_SECTIONS = [
-  { href: '#about-platform', en: 'Overview', mobileEn: 'Overview', gu: 'પરિચય' },
-  { href: '#how-to-use', en: 'Workflow', mobileEn: 'Workflow', gu: 'ઉપયોગ પદ્ધતિ' },
-  { href: '#core-features', en: 'Modules', mobileEn: 'Modules', gu: 'સુવિધાઓ' },
-  { href: '#reviews-section', en: 'Reviews', mobileEn: 'Reviews', gu: 'પ્રતિભાવો' },
-  { href: '#faq-section', en: 'FAQ', mobileEn: 'FAQ', gu: 'પ્રશ્નોત્તરી' },
+  { href: '#about-platform', en: 'Overview', mobileEn: 'Overview', gu: 'પરિચય', hi: 'परिचय', mr: 'माहिती' },
+  { href: '#how-to-use', en: 'Workflow', mobileEn: 'Workflow', gu: 'ઉપયોગ પદ્ધતિ', hi: 'प्रक्रिया', mr: 'कार्यपद्धती' },
+  { href: '#core-features', en: 'Modules', mobileEn: 'Modules', gu: 'સુવિધાઓ', hi: 'सुविधाएं', mr: 'सुविधा' },
+  { href: '#reviews-section', en: 'Reviews', mobileEn: 'Reviews', gu: 'પ્રતિભાવો', hi: 'समीक्षाएं', mr: 'अभिप्राय' },
+  { href: '#faq-section', en: 'FAQ', mobileEn: 'FAQ', gu: 'પ્રશ્નોત્તરી', hi: 'प्रश्नोत्तर', mr: 'प्रश्नोत्तरे' },
 ];
 
 const TRUST_METRICS = [
-  { value: '929+', labelEn: 'Central & State Schemes', labelGu: 'ચકાસાયેલ સરકારી યોજનાઓ', sub: 'Gazette rulebooks' },
-  { value: '36', labelEn: 'States & UTs Covered', labelGu: 'રાજ્યો અને કેન્દ્રશાસિત પ્રદેશ', sub: 'District-level mapping' },
-  { value: '11', labelEn: 'Indian Languages', labelGu: 'ભારતીય ભાષાઓમાં ઉપલબ્ધ', sub: 'Voice + text support' },
-  { value: '₹0', labelEn: 'Zero Agent Fees', labelGu: 'કોઈ વચેટીયા કે ફી નહીં', sub: 'Direct govt portals' },
+  { value: '929+', labelEn: 'Central & State Schemes', labelGu: 'ચકાસાયેલ સરકારી યોજનાઓ', labelHi: 'केंद्र व राज्य योजनाएं', labelMr: 'केंद्र व राज्य योजना', sub: 'Gazette rulebooks' },
+  { value: '36', labelEn: 'States & UTs Covered', labelGu: 'રાજ્યો અને કેન્દ્રશાસિત પ્રદેશ', labelHi: 'राज्य और केंद्र शासित प्रदेश', labelMr: 'राज्ये आणि केंद्रशासित प्रदेश', sub: 'District-level mapping' },
+  { value: '11', labelEn: 'Indian Languages', labelGu: 'ભારતીય ભાષાઓમાં ઉપલબ્ધ', labelHi: 'भारतीय भाषाओं में उपलब्ध', labelMr: 'भारतीय भाषांमध्ये उपलब्ध', sub: 'Voice + text support' },
+  { value: '₹0', labelEn: 'Zero Agent Fees', labelGu: 'કોઈ વચેટીયા કે ફી નહીં', labelHi: 'शून्य एजेंट शुल्क', labelMr: 'शून्य दलाली शुल्क', sub: 'Direct govt portals' },
 ];
 
 const PREVIEW_SCHEMES = [
@@ -341,7 +342,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href={nav.href}
                 className="px-3.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition"
               >
-                {isGujarati ? nav.gu : nav.en}
+                {pickLocale(currentLang, nav)}
               </a>
             ))}
           </nav>
@@ -380,13 +381,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onClick={() => onNavigate('login')}
                     className="px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition"
                   >
-                    Sign in
+                    {getText('sign_in', currentLang)}
                   </button>
                   <button
                     onClick={() => onNavigate('dashboard')}
                     className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center space-x-1.5 whitespace-nowrap"
                   >
-                    <span>Open App</span>
+                    <span>{pickLocale(currentLang, { en: 'Open App', gu: 'એપ ખોલો', hi: 'ऐप खोलें', mr: 'अॅप उघडा' })}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -414,7 +415,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                 >
-                  {isGujarati ? nav.gu : nav.mobileEn}
+                  {pickLocale(currentLang, { en: nav.mobileEn, gu: nav.gu, hi: nav.hi, mr: nav.mr })}
                 </a>
               ))}
             </div>
@@ -486,9 +487,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-semibold border border-emerald-200/90 dark:border-emerald-800/70 shadow-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                 <span>
-                  {isGujarati
-                    ? 'ભારતીય ખેડૂતો માટે સત્તાવાર કૃષિ સહાય માર્ગદર્શક'
-                    : 'Indian Agricultural Welfare & Subsidy Intelligence'}
+                  {pickLocale(currentLang, {
+                    en: 'Indian Agricultural Welfare & Subsidy Intelligence',
+                    gu: 'ભારતીય ખેડૂતો માટે સત્તાવાર કૃષિ સહાય માર્ગદર્શક',
+                    hi: 'भारतीय किसानों के लिए आधिकारिक कृषि सहायता मार्गदर्शक',
+                    mr: 'भारतीय शेतकऱ्यांसाठी अधिकृत कृषी अनुदान व योजना मार्गदर्शक',
+                  })}
                 </span>
               </div>
 
@@ -498,6 +502,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     ખેડૂતો અને સરકારી સબસિડી વચ્ચેનો{' '}
                     <span className="text-emerald-700 dark:text-emerald-400">
                       વિશ્વસનીય ડિજિટલ સેતુ
+                    </span>
+                  </>
+                ) : currentLang === 'Marathi' ? (
+                  <>
+                    तुम्ही पात्र असलेले प्रत्येक कृषी अनुदान{' '}
+                    <span className="text-emerald-700 dark:text-emerald-400">
+                      एका मिनिटापेक्षा कमी वेळात शोधा.
+                    </span>
+                  </>
+                ) : currentLang === 'Hindi' ? (
+                  <>
+                    आपके लिए पात्र हर सरकारी कृषि सब्सिडी{' '}
+                    <span className="text-emerald-700 dark:text-emerald-400">
+                      एक मिनट से कम समय में खोजें।
                     </span>
                   </>
                 ) : (
@@ -511,9 +529,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                {isGujarati
-                  ? 'સેતુ AI ખેડૂતોને તેમની જમીન, પાક અને શ્રેણી મુજબ મળવાપાત્ર ૯૨૯+ કેન્દ્રીય અને રાજ્ય સબસિડીઓની પાત્રતા ગણતરી, 7/12 દસ્તાવેજ સ્કેન અને સત્તાવાર અરજી માર્ગદર્શન ૧૦૦% મફતમાં પૂરું પાડે છે.'
-                  : 'Setu AI evaluates 929+ Central and State scheme rulebooks against your farmland profile, auto-fills fields from 7/12 land records, tracks APMC mandi rates, and answers in 11 languages — with zero middlemen.'}
+                {pickLocale(currentLang, {
+                  en: 'Setu AI evaluates 929+ Central and State scheme rulebooks against your farmland profile, auto-fills fields from 7/12 land records, tracks APMC mandi rates, and answers in 11 languages — with zero middlemen.',
+                  gu: 'સેતુ AI ખેડૂતોને તેમની જમીન, પાક અને શ્રેણી મુજબ મળવાપાત્ર ૯૨૯+ કેન્દ્રીય અને રાજ્ય સબસિડીઓની પાત્રતા ગણતરી, 7/12 દસ્તાવેજ સ્કેન અને સત્તાવાર અરજી માર્ગદર્શન ૧૦૦% મફતમાં પૂરું પાડે છે.',
+                  hi: 'सेतु AI आपकी जमीन और फसल के अनुसार 929+ केंद्र व राज्य योजनाओं की पात्रता जांच, 7/12 स्कैन और लाइव मंडी भाव 11 भाषाओं में 100% मुफ्त प्रदान करता है।',
+                  mr: 'सेतू AI तुमच्या जमिनीनुसार ९२९+ केंद्र व राज्य शासकीय योजनांची पात्रता तपासणी, ७/१२ कागदपत्र स्कॅन आणि थेट मंडी भाव ११ भाषांमध्ये १००% मोफत उपलब्ध करून देते.',
+                })}
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
@@ -521,7 +542,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => onNavigate('dashboard')}
                   className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition flex items-center justify-center space-x-2"
                 >
-                  <span>{isGujarati ? 'ખેડૂત ડેશબોર્ડ ખોલો' : 'Check Eligibility Now'}</span>
+                  <span>
+                    {pickLocale(currentLang, {
+                      en: 'Check Eligibility Now',
+                      gu: 'ખેડૂત ડેશબોર્ડ ખોલો',
+                      hi: 'पात्रता जांचें',
+                      mr: 'आताच पात्रता तपासा',
+                    })}
+                  </span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
 
@@ -530,7 +558,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="px-5 py-3.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-sm rounded-xl border border-slate-300 dark:border-slate-700 shadow-xs transition flex items-center justify-center space-x-2"
                 >
                   <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                  <span>{isGujarati ? 'ઉપયોગ માર્ગદર્શિકા' : 'How it works'}</span>
+                  <span>
+                    {pickLocale(currentLang, {
+                      en: 'How it works',
+                      gu: 'ઉપયોગ માર્ગદર્શિકા',
+                      hi: 'यह कैसे काम करता है',
+                      mr: 'हे कसे कार्य करते',
+                    })}
+                  </span>
                 </a>
 
                 {!currentUser && (
@@ -539,7 +574,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="px-4 py-3.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-1.5"
                   >
                     <UserPlus className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span>{isGujarati ? 'મફત રજીસ્ટ્રેશન' : 'Create Profile'}</span>
+                    <span>
+                      {pickLocale(currentLang, {
+                        en: 'Create Profile',
+                        gu: 'મફત રજીસ્ટ્રેશન',
+                        hi: 'प्रोफ़ाइल बनाएं',
+                        mr: 'प्रोफाइल तयार करा',
+                      })}
+                    </span>
                   </button>
                 )}
               </div>
@@ -548,7 +590,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="pt-2">
                 <div className="inline-flex flex-col sm:flex-row items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {isGujarati ? 'લોગિન વગર તરત અજમાવો:' : 'Instant Demo (no sign-in):'}
+                    {pickLocale(currentLang, {
+                      en: 'Instant Demo (no sign-in):',
+                      gu: 'લોગિન વગર તરત અજમાવો:',
+                      hi: 'लॉगिन के बिना तुरंत आज़माएं:',
+                      mr: 'लॉगिनशिवाय लगेच वापरा:',
+                    })}
                   </span>
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {INSTANT_DEMO_ACTIONS.map((item) => {
@@ -560,7 +607,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center space-x-1.5 shadow-2xs"
                         >
                           <Icon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                          <span>{isGujarati ? item.gu : item.en}</span>
+                          <span>{pickLocale(currentLang, item)}</span>
                         </button>
                       );
                     })}
@@ -657,7 +704,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   {m.value}
                 </span>
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1 block">
-                  {isGujarati ? m.labelGu : m.labelEn}
+                  {pickLocale(currentLang, { en: m.labelEn, gu: m.labelGu, hi: m.labelHi, mr: m.labelMr })}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
                   {m.sub}
@@ -871,14 +918,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Free Public Service
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              {isGujarati
-                ? 'આજે જ તમારા ખેતર માટે મળવાપાત્ર સબસિડીઓ શોધો'
-                : 'Check your eligible farmland subsidies now'}
+              {pickLocale(currentLang, {
+                en: 'Check your eligible farmland subsidies now',
+                gu: 'આજે જ તમારા ખેતર માટે મળવાપાત્ર સબસિડીઓ શોધો',
+                hi: 'अभी अपने खेत के लिए पात्र सरकारी सब्सिडी जांचें',
+                mr: 'आताच तुमच्या शेतासाठी पात्र शासकीय अनुदाने तपासा',
+              })}
             </h2>
             <p className="text-slate-300 text-sm">
-              {isGujarati
-                ? 'ઝીરો ખર્ચ, કોઈ એજન્ટ નહીં. સેતુ AI ડેશબોર્ડ ખોલો અને સરકારી યોજનાઓનો લાભ મેળવો.'
-                : 'Zero subscription fees, zero middlemen. Open the workspace to evaluate 929+ schemes.'}
+              {pickLocale(currentLang, {
+                en: 'Zero subscription fees, zero middlemen. Open the workspace to evaluate 929+ schemes.',
+                gu: 'ઝીરો ખર્ચ, કોઈ એજન્ટ નહીં. સેતુ AI ડેશબોર્ડ ખોલો અને સરકારી યોજનાઓનો લાભ મેળવો.',
+                hi: 'शून्य शुल्क, कोई बिचौलिया नहीं। 929+ योजनाओं की जांच के लिए डैशबोर्ड खोलें।',
+                mr: 'शून्य शुल्क, कोणताही दलाल नाही. ९२९+ योजना तपासण्यासाठी डॅशबोर्ड उघडा.',
+              })}
             </p>
           </div>
 
@@ -887,7 +940,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => onNavigate('dashboard')}
               className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-2"
             >
-              <span>{isGujarati ? 'ડેશબોર્ડ ખોલો' : 'Launch Workspace'}</span>
+              <span>
+                {pickLocale(currentLang, {
+                  en: 'Launch Workspace',
+                  gu: 'ડેશબોર્ડ ખોલો',
+                  hi: 'डैशबोर्ड खोलें',
+                  mr: 'डॅशबोर्ड उघडा',
+                })}
+              </span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 

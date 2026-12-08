@@ -346,7 +346,12 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                 {mandiData.commodities.map((item, idx) => {
                   const isUp = item.trend === 'up';
-                  const cropName = currentLang === 'Gujarati' ? item.crop_gu : currentLang === 'Hindi' ? item.crop_hi : item.crop_en;
+                  const cropName =
+                    currentLang === 'Gujarati'
+                      ? item.crop_gu
+                      : currentLang === 'Hindi' || currentLang === 'Marathi'
+                      ? item.crop_hi
+                      : item.crop_en;
 
                   return (
                     <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">

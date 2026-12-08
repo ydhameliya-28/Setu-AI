@@ -13,6 +13,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { UserProfile } from '../lib/types';
+import { getText } from '../lib/translations';
 import {
   BenefitEstimateSummary,
   KccSavingsResult,
@@ -46,7 +47,6 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
   userProfile,
   currentLang,
 }) => {
-  const isGujarati = currentLang === 'Gujarati';
   const [copied, setCopied] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
@@ -79,14 +79,12 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
           </div>
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {isGujarati
-                ? 'અંદાજિત કુલ સરકારી સહાય અને KCC બચત'
-                : 'Estimated Subsidy Value & KCC Credit Savings'}
+              {getText('est_title', currentLang)}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isGujarati
-                ? `${estimate.eligibleCount} પાત્ર યોજનાઓ અને ${userProfile?.land_size ?? 1.5} હેક્ટર જમીનના આધારે ગણતરી`
-                : `Computed deterministically across ${estimate.eligibleCount} eligible schemes for your ${userProfile?.land_size ?? 1.5} Ha profile`}
+              {getText('est_sub_tpl', currentLang)
+                .replace('{count}', String(estimate.eligibleCount))
+                .replace('{land}', String(userProfile?.land_size ?? 1.5))}
             </p>
           </div>
         </div>
@@ -100,13 +98,13 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
             <>
               <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="text-emerald-700 dark:text-emerald-400">
-                {isGujarati ? 'સારાંશ કોપી થયો' : 'Summary Copied'}
+                {getText('est_copied', currentLang)}
               </span>
             </>
           ) : (
             <>
               <Copy className="w-3.5 h-3.5" />
-              <span>{isGujarati ? 'સારાંશ કોપી કરો' : 'Copy Benefit Summary'}</span>
+              <span>{getText('est_copy', currentLang)}</span>
             </>
           )}
         </button>
@@ -118,51 +116,48 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
           {/* Card 1: Annual Recurring DBT */}
           <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-              <span>{isGujarati ? 'વાર્ષિક સીધી રોકડ સહાય (DBT)' : 'Recurring Income / Input DBT'}</span>
+              <span>{getText('est_dbt_label', currentLang)}</span>
               <Landmark className="w-4 h-4 shrink-0" />
             </div>
             <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {estimate.annualCashMaxInr > 0
                 ? `${formatInrRange(estimate.annualCashMinInr, estimate.annualCashMaxInr)}`
-                : `${estimate.recurringCashCount} Schemes`}
+                : `${estimate.recurringCashCount}`}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              {estimate.annualCashMaxInr > 0
-                ? `Estimated / year across ${estimate.recurringCashCount} recurring schemes`
-                : 'PM-KISAN & recurring state farmer DBT entitlements'}
+              {getText('est_dbt_sub_tpl', currentLang).replace('{count}', String(estimate.recurringCashCount))}
             </p>
           </div>
 
           {/* Card 2: Capital & Equipment Subsidies */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <span>{isGujarati ? 'સાધન અને મૂડી સબસિડી' : 'Equipment & Capital Grants'}</span>
+              <span>{getText('est_cap_label', currentLang)}</span>
               <Tractor className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             </div>
             <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {estimate.capitalGrantMaxInr > 0
-                ? `Up to ${formatInr(estimate.capitalGrantMaxInr)}`
-                : `${estimate.capitalSubsidyCount} Schemes`}
+                ? formatInr(estimate.capitalGrantMaxInr)
+                : `${estimate.capitalSubsidyCount}`}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              {estimate.capitalSubsidyCount} eligible asset schemes
-              {estimate.highestSubsidyPercent > 0 ? ` • up to ${estimate.highestSubsidyPercent}% subsidy` : ''}
+              {getText('est_cap_sub_tpl', currentLang).replace('{count}', String(estimate.capitalSubsidyCount))}
+              {estimate.highestSubsidyPercent > 0 ? ` • ${estimate.highestSubsidyPercent}%` : ''}
             </p>
           </div>
 
           {/* Card 3: Crop Insurance & Institutional Credit */}
           <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-300">
-              <span>{isGujarati ? 'વીમો અને સસ્તું ધિરાણ' : 'Insurance & 4% KCC Credit'}</span>
+              <span>{getText('est_ins_label', currentLang)}</span>
               <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             </div>
             <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {formatInr(kccResult.annualSavingsInr)} saved
+              {formatInr(kccResult.annualSavingsInr)} {getText('est_saved_word', currentLang)}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              {estimate.insuranceCount} protection scheme(s)
-              {estimate.insuranceCoverMaxInr > 0 ? ` (up to ${formatInr(estimate.insuranceCoverMaxInr)} cover)` : ''}
-              {` • ${estimate.creditCount} credit scheme(s)`}
+              {estimate.insuranceCount} + {estimate.creditCount} {getText('eligible_label', currentLang)}
+              {estimate.insuranceCoverMaxInr > 0 ? ` (${formatInr(estimate.insuranceCoverMaxInr)})` : ''}
             </p>
           </div>
         </div>
@@ -177,8 +172,8 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
             >
               <span>
                 {showBreakdown
-                  ? 'Hide top scheme benefit breakdown'
-                  : `See how these totals were estimated (${estimate.topContributors.length} key schemes)`}
+                  ? getText('est_breakdown_hide', currentLang)
+                  : `${getText('est_breakdown_show', currentLang)} (${estimate.topContributors.length})`}
               </span>
               {showBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
@@ -213,9 +208,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
             <div className="flex items-center space-x-2">
               <Calculator className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                {isGujarati
-                  ? 'કિસાન ક્રેડિટ કાર્ડ (KCC 4%) વ્યાજ બચત કેલ્ક્યુલેટર'
-                  : 'Kisan Credit Card (4% Effective Interest) Savings Calculator'}
+                {getText('kcc_calc_title', currentLang)}
               </h4>
             </div>
 
@@ -223,7 +216,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="kcc-loan-slider" className="font-semibold text-slate-700 dark:text-slate-300">
-                  {isGujarati ? 'પાક ધિરાણની રકમ:' : 'Crop Loan Amount:'}
+                  {getText('kcc_loan_amt', currentLang)}
                 </label>
                 <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {formatInr(kccResult.loanAmountInr)}
@@ -241,7 +234,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
               />
               <div className="flex justify-between text-[11px] text-slate-400 tabular-nums">
                 <span>₹25,000</span>
-                <span>₹1,60,000 (Collateral-Free Limit)</span>
+                <span>₹1,60,000 ({getText('kcc_limit_note', currentLang)})</span>
                 <span>₹3,00,000</span>
               </div>
             </div>
@@ -250,9 +243,13 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
-                  Compare vs:
+                  {getText('kcc_compare_vs', currentLang)}
                 </span>
-                {INFORMAL_RATE_OPTIONS.map((opt) => {
+                {[
+                  { rate: 18, label: getText('rate_private', currentLang) },
+                  { rate: 24, label: getText('rate_moneylender', currentLang) },
+                  { rate: 36, label: getText('rate_informal', currentLang) },
+                ].map((opt) => {
                   const active = kccResult.informalRatePct === opt.rate;
                   return (
                     <button
@@ -294,7 +291,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
           <div className="lg:col-span-5 p-5 rounded-2xl bg-[#fafaf9] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-300">
-                Bank KCC (4% with timely repayment)
+                {getText('kcc_bank_label', currentLang)}
               </span>
               <span className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatInr(kccResult.kccInterestInr)}
@@ -309,7 +306,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
 
             <div className="flex items-center justify-between text-xs pt-1">
               <span className="text-slate-600 dark:text-slate-300">
-                Informal Credit ({kccResult.informalRatePct}% p.a.)
+                {getText('kcc_informal_label', currentLang)} ({kccResult.informalRatePct}% p.a.)
               </span>
               <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                 {formatInr(kccResult.informalInterestInr)}
@@ -319,7 +316,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
 
             <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {isGujarati ? 'તમારી કુલ વ્યાજ બચત' : `Net Savings (${kccResult.tenureMonths} mo)`}
+                {getText('kcc_net_savings', currentLang)} ({kccResult.tenureMonths} mo)
               </span>
               <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatInr(kccResult.annualSavingsInr)}

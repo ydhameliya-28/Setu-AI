@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
+import { getText } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
 import { 
   Menu, 
@@ -51,6 +52,12 @@ export default function Home() {
 
   // Initialize theme & session on mount
   useEffect(() => {
+    // Restore saved UI language if set
+    const savedLang = localStorage.getItem('setu_lang');
+    if (savedLang) {
+      setCurrentLang(savedLang);
+    }
+
     // Theme check
     const savedTheme = localStorage.getItem('setu_theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -119,6 +126,15 @@ export default function Home() {
       events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
     };
   }, [currentUser]);
+
+  const handleLanguageChange = (lang: string) => {
+    setCurrentLang(lang);
+    try {
+      localStorage.setItem('setu_lang', lang);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const handleNavigate = (page: PageType, tab?: string) => {
     setCurrentPage(page);
@@ -217,7 +233,7 @@ export default function Home() {
     return (
       <LandingPage
         currentLang={currentLang}
-        onLanguageChange={setCurrentLang}
+        onLanguageChange={handleLanguageChange}
         isDarkMode={isDarkMode}
         onToggleDarkMode={handleToggleDarkMode}
         currentUser={currentUser}
@@ -235,7 +251,7 @@ export default function Home() {
       <AuthPageLayout
         mode={currentPage === 'signup' ? 'signup' : 'login'}
         currentLang={currentLang}
-        onLanguageChange={setCurrentLang}
+        onLanguageChange={handleLanguageChange}
         isDarkMode={isDarkMode}
         onToggleDarkMode={handleToggleDarkMode}
         onLoginSuccess={handleLoginSuccess}
@@ -253,7 +269,7 @@ export default function Home() {
       {/* Collapsible Classic Sidebar */}
       <Sidebar
         currentLang={currentLang}
-        onLanguageChange={setCurrentLang}
+        onLanguageChange={handleLanguageChange}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         isDarkMode={isDarkMode}
@@ -289,18 +305,18 @@ export default function Home() {
               title="Return to Overview Page"
             >
               <HomeIcon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span>Overview</span>
+              <span>{getText('nav_overview', currentLang)}</span>
             </button>
 
             {/* Current View Indicator Breadcrumb */}
             <div className="hidden sm:flex items-center space-x-2">
               <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
-                {activeTab === 'eligibility' && 'Scheme Eligibility'}
-                {activeTab === 'chat' && 'Kisan AI Assistant'}
-                {activeTab === 'mandi' && 'Mandi Bhav & Weather'}
-                {activeTab === 'locator' && 'CSC Kendra Locator'}
-                {activeTab === 'schemes' && '929+ Scheme Directory'}
-                {activeTab === 'documents' && 'Documents & Regulations'}
+                {activeTab === 'eligibility' && getText('tab_eligibility', currentLang)}
+                {activeTab === 'chat' && getText('tab_chat', currentLang)}
+                {activeTab === 'mandi' && getText('tab_mandi', currentLang)}
+                {activeTab === 'locator' && getText('tab_locator', currentLang)}
+                {activeTab === 'schemes' && getText('tab_schemes', currentLang)}
+                {activeTab === 'documents' && getText('tab_documents', currentLang)}
               </span>
             </div>
           </div>
@@ -319,7 +335,7 @@ export default function Home() {
                 className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
+                <span>{getText('sign_in', currentLang)}</span>
               </button>
             )}
 
@@ -327,7 +343,7 @@ export default function Home() {
             <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-rose-500'}`} />
               <span className="text-slate-600 dark:text-slate-300 hidden sm:inline">
-                {isOnline ? 'API Connected' : 'Offline Fallback'}
+                {isOnline ? getText('status_online', currentLang) : getText('status_offline', currentLang)}
               </span>
             </div>
 
@@ -347,7 +363,7 @@ export default function Home() {
               title="Kisan Call Center: 1551 (Toll Free)"
             >
               <PhoneCall className="w-3.5 h-3.5" />
-              <span>Helpline: 1551</span>
+              <span>{getText('helpline_label', currentLang)}</span>
             </a>
           </div>
         </header>
@@ -357,10 +373,10 @@ export default function Home() {
           <div className="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 min-w-0">
               <span className="font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 text-[11px] border border-slate-200 dark:border-slate-700 shrink-0">
-                Guest Mode
+                {getText('guest_mode', currentLang)}
               </span>
               <span className="truncate">
-                Explore schemes & tools freely. Create a free account to generate and save personalized eligibility kits.
+                {getText('guest_notice', currentLang)}
               </span>
             </div>
             <button
@@ -370,7 +386,7 @@ export default function Home() {
               }}
               className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg text-xs transition cursor-pointer shrink-0"
             >
-              Create Account
+              {getText('create_account', currentLang)}
             </button>
           </div>
         )}

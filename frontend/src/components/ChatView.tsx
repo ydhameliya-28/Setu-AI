@@ -178,6 +178,14 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
         "सोलर पंप योजना (PM-KUSUM) की जानकारी दीजिए",
         "किसान क्रेडिट कार्ड (KCC) कैसे बनवाएं?"
       ]
+    : currentLang === 'Marathi'
+    ? [
+        "महाडीबीटी पोर्टलवर ट्रॅक्टर आणि ठिबक सिंचन सबसिडीसाठी अर्ज कसा करावा?",
+        "पीएम किसान योजनेअंतर्गत वार्षिक किती रुपये मिळतात?",
+        "सोलर पंप योजना (PM-KUSUM) साठी कोण पात्र आहे?",
+        "किसान क्रेडिट कार्ड (KCC) चे व्याजदर किती आहेत?",
+        "पीक विमा योजना (PMFBY) साठी कोणती कागदपत्रे लागतात?"
+      ]
     : [
         "How to apply for tractor and wire fencing subsidy on i-Khedut Gujarat?",
         "How much subsidy is provided for tractor purchase?",
