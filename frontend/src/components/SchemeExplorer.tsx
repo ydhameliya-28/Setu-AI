@@ -93,13 +93,13 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               <span>{getText('nav_browse_schemes', currentLang)}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Browse and search across <span className="font-semibold text-emerald-600 dark:text-emerald-400">{schemes.length}</span> active Central and State government welfare schemes.
+              {getText('exp_desc_tpl', currentLang).replace('{count}', String(schemes.length))}
             </p>
           </div>
 
           <div className="flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Showing {filteredSchemes.length} schemes</span>
+            <span>{getText('exp_showing_tpl', currentLang).replace('{count}', String(filteredSchemes.length))}</span>
           </div>
         </div>
 
@@ -112,7 +112,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by scheme name or keyword (e.g. tractor, solar, kisan credit, subsidy)..."
+              placeholder={getText('exp_search_ph', currentLang)}
               className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition"
             />
             {searchTerm && (
@@ -138,13 +138,13 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
                   value="All" 
                   className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1"
                 >
-                  🌐 All Regions (All India & States)
+                  🌐 {getText('exp_all_regions', currentLang)}
                 </option>
                 <option 
                   value="All India" 
                   className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 py-1 font-semibold"
                 >
-                  🇮🇳 All India / Central Govt Schemes
+                  🇮🇳 {getText('exp_all_india', currentLang)}
                 </option>
                 <optgroup 
                   label="── Indian States & UTs ──" 
@@ -174,7 +174,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
         <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 flex items-center space-x-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Popular:</span>
+            <span>{getText('exp_popular', currentLang)}</span>
           </span>
           <button
             onClick={() => {
@@ -210,7 +210,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               }}
               className="text-xs text-rose-600 dark:text-rose-400 hover:underline font-semibold ml-auto"
             >
-              Reset Filters
+              {getText('exp_reset', currentLang)}
             </button>
           )}
         </div>
@@ -249,9 +249,9 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
       {filteredSchemes.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
           <Building2 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">No schemes found</h3>
+          <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">{getText('exp_none_title', currentLang)}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-            No agricultural schemes matched your search for &quot;{searchTerm}&quot; in state &quot;{selectedState}&quot;. Try resetting your filters.
+            No agricultural schemes matched your search for &quot;{searchTerm}&quot; in state &quot;{selectedState}&quot;.
           </p>
           <button
             onClick={() => {
@@ -260,7 +260,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             }}
             className="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition"
           >
-            Show All 929 Schemes
+            {getText('exp_show_all', currentLang)}
           </button>
         </div>
       ) : (

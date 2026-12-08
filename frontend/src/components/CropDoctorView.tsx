@@ -18,7 +18,7 @@ import {
 import { analyzeCropOrSoil } from '../lib/api';
 import { CropSoilAnalysisResponse } from '../lib/types';
 import { getDirectApplicationFormLink, sanitizeExternalUrl } from '../lib/schemeLinks';
-import { getSpeechLocale, getText, pickLocale } from '../lib/translations';
+import { getSpeechLocale, getText } from '../lib/translations';
 
 interface CropDoctorViewProps {
   currentLang: string;
@@ -110,18 +110,13 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
           <div className="space-y-1">
             <div className="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               <ScanLine className="w-4 h-4" />
-              <span>Gemini Multimodal Vision</span>
+              <span>{getText('cd_vision_tag', currentLang)}</span>
             </div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               {getText('tab_crop_doctor', currentLang)}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              {pickLocale(currentLang, {
-                en: 'Upload a diseased crop leaf photo or Soil Health Card to get AI diagnostics, organic/ICAR action steps, and matching subsidy schemes.',
-                gu: 'પાકના રોગગ્રસ્ત પાનનો ફોટો અથવા સોઈલ હેલ્થ કાર્ડ અપલોડ કરો અને AI નિદાન, ઉપાયો અને સરકારી સબસિડી મેળવો.',
-                hi: 'फसल की रोगग्रस्त पत्ती या मृदा स्वास्थ्य कार्ड की फोटो अपलोड करें और AI जांच, समाधान और संबंधित सरकारी योजनाएं पाएं।',
-                mr: 'पिकाच्या रोगट पानाचा फोटो किंवा मृदा आरोग्य पत्रिका (Soil Health Card) अपलोड करा आणि AI निदान, उपाय व शासकीय योजना मिळवा.',
-              })}
+              {getText('cd_desc', currentLang)}
             </p>
           </div>
         </div>
@@ -131,29 +126,24 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
             <div className="md:col-span-7 space-y-1.5">
               <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                {pickLocale(currentLang, {
-                  en: 'Scan Mode',
-                  gu: 'સ્કેન પ્રકાર',
-                  hi: 'स्कैन प्रकार',
-                  mr: 'तपासणी प्रकार',
-                })}
+                {getText('cd_mode_label', currentLang)}
               </span>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   {
                     id: 'auto' as const,
                     icon: Sparkles,
-                    label: pickLocale(currentLang, { en: 'Auto Detect', gu: 'ઓટો', hi: 'ऑटो', mr: 'आपोआप' }),
+                    label: getText('cd_mode_auto', currentLang),
                   },
                   {
                     id: 'crop_leaf' as const,
                     icon: Leaf,
-                    label: pickLocale(currentLang, { en: 'Crop Leaf', gu: 'પાકનું પાન', hi: 'फसल पत्ती', mr: 'पिकाचे पान' }),
+                    label: getText('cd_mode_leaf', currentLang),
                   },
                   {
                     id: 'soil_health_card' as const,
                     icon: FlaskConical,
-                    label: pickLocale(currentLang, { en: 'Soil Card', gu: 'સોઈલ કાર્ડ', hi: 'मृदा कार्ड', mr: 'माती कार्ड' }),
+                    label: getText('cd_mode_soil', currentLang),
                   },
                 ].map((opt) => {
                   const Icon = opt.icon;
@@ -182,12 +172,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                 htmlFor="crop-hint-input"
                 className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
               >
-                {pickLocale(currentLang, {
-                  en: 'Crop / Sample Name (Optional)',
-                  gu: 'પાકનું નામ (વૈકલ્પિક)',
-                  hi: 'फसल का नाम (वैकल्पिक)',
-                  mr: 'पिकाचे नाव (ऐच्छिक)',
-                })}
+                {getText('cd_crop_label', currentLang)}
               </label>
               <input
                 id="crop-hint-input"
@@ -195,7 +180,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                 maxLength={60}
                 value={cropHint}
                 onChange={(e) => setCropHint(e.target.value)}
-                placeholder="e.g. Cotton, Tomato, Wheat, Groundnut"
+                placeholder={getText('cd_crop_placeholder', currentLang)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
               />
             </div>
@@ -210,15 +195,15 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                 </div>
                 <div>
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {selectedFile ? selectedFile.name : 'Choose a clear photo of leaf or Soil Health Card'}
+                    {selectedFile ? selectedFile.name : getText('cd_upload_prompt', currentLang)}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    JPG, PNG, or WEBP up to 5 MB • Use natural daylight for best leaf accuracy
+                    {getText('cd_upload_hint', currentLang)}
                   </p>
                 </div>
               </div>
               <span className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">
-                Browse Photo
+                {getText('cd_browse', currentLang)}
               </span>
               <input
                 type="file"
@@ -247,19 +232,12 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                 {isAnalyzing ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Analyzing Photo...</span>
+                    <span>{getText('cd_analyzing', currentLang)}</span>
                   </>
                 ) : (
                   <>
                     <ScanLine className="w-4 h-4" />
-                    <span>
-                      {pickLocale(currentLang, {
-                        en: 'Run AI Diagnosis',
-                        gu: 'AI તપાસ શરૂ કરો',
-                        hi: 'AI जांच शुरू करें',
-                        mr: 'AI तपासणी सुरू करा',
-                      })}
-                    </span>
+                    <span>{getText('cd_run_btn', currentLang)}</span>
                   </>
                 )}
               </button>
@@ -286,17 +264,20 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                    {result.analysis_mode === 'soil_health_card' ? 'Soil Health Card' : 'Crop Foliage Diagnosis'}
+                    {result.analysis_mode === 'soil_health_card'
+                      ? getText('cd_tag_soil', currentLang)
+                      : getText('cd_tag_leaf', currentLang)}
                   </span>
                   <span
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                       SEVERITY_BADGE_CLASS[result.severity] || SEVERITY_BADGE_CLASS.Moderate
                     }`}
                   >
-                    Severity: {result.severity}
+                    {getText('cd_severity_label', currentLang)}:{' '}
+                    {getText(`sev_${result.severity.toLowerCase()}`, currentLang)}
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Confidence: {Math.round(result.confidence_score * 100)}%
+                    {getText('cd_confidence_label', currentLang)}: {Math.round(result.confidence_score * 100)}%
                   </span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
@@ -321,11 +302,11 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
             {result.soil_metrics && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {[
-                  { label: 'Soil pH', val: result.soil_metrics.ph },
-                  { label: 'Organic Carbon', val: result.soil_metrics.organic_carbon },
-                  { label: 'Nitrogen (N)', val: result.soil_metrics.nitrogen },
-                  { label: 'Phosphorus (P)', val: result.soil_metrics.phosphorus },
-                  { label: 'Potassium (K)', val: result.soil_metrics.potassium },
+                  { label: getText('cd_soil_ph', currentLang), val: result.soil_metrics.ph },
+                  { label: getText('cd_soil_oc', currentLang), val: result.soil_metrics.organic_carbon },
+                  { label: getText('cd_soil_n', currentLang), val: result.soil_metrics.nitrogen },
+                  { label: getText('cd_soil_p', currentLang), val: result.soil_metrics.phosphorus },
+                  { label: getText('cd_soil_k', currentLang), val: result.soil_metrics.potassium },
                 ]
                   .filter((m) => m.val)
                   .map((m) => (
@@ -348,7 +329,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/60 space-y-2.5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  Recommended Field Actions
+                  {getText('cd_actions_title', currentLang)}
                 </h4>
                 <ul className="space-y-2">
                   {result.action_steps.map((step, i) => (
@@ -362,7 +343,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Preventive & Soil Care Tips
+                  {getText('cd_preventive_title', currentLang)}
                 </h4>
                 <ul className="space-y-2">
                   {result.preventive_tips.map((tip, i) => (
@@ -378,12 +359,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
             {/* Matched Official Subsidies & Helpline */}
             <div className="space-y-3 pt-2">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                {pickLocale(currentLang, {
-                  en: 'Matching Government Schemes & Insurance Support',
-                  gu: 'સંબંધિત સરકારી સબસિડી અને વીમા યોજનાઓ',
-                  hi: 'संबंधित सरकारी सब्सिडी और बीमा योजनाएं',
-                  mr: 'संबंधित शासकीय अनुदान व पीक विमा योजना',
-                })}
+                {getText('cd_schemes_title', currentLang)}
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {result.recommended_schemes.map((scheme) => {
@@ -414,7 +390,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                         rel="noopener noreferrer"
                         className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                       >
-                        <span>Official Portal</span>
+                        <span>{getText('cd_official_portal', currentLang)}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>

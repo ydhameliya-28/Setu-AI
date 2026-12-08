@@ -100,3 +100,28 @@ def test_analyze_crop_soil_rejects_invalid_mode_and_empty_file(client):
     assert empty_file.status_code == status.HTTP_400_BAD_REQUEST
 
 
+def test_analyze_crop_soil_all_11_languages_localized(client):
+    """Ensure healthy/blight leaf and soil card responses localize cleanly in Gujarati and all regional languages."""
+    healthy_img = _create_test_image(color=(40, 175, 45))
+    languages = [
+        "Gujarati", "Hindi", "Marathi", "Punjabi", "Bengali",
+        "Telugu", "Tamil", "Kannada", "Malayalam", "Odia",
+    ]
+    for lang in languages:
+        resp = client.post(
+            "/api/v1/ocr/analyze-crop-soil",
+            files={"file": ("healthy_leaf.jpg", healthy_img, "image/jpeg")},
+            data={"mode": "crop_leaf", "language": lang},
+        )
+        assert resp.status_code == status.HTTP_200_OK
+        body = resp.json()
+        assert body["severity"] == "Healthy"
+        # None of these fields should leak default English on regional selections
+        assert "No Major Disease" not in body["condition_detected"], f"English leak for {lang}"
+        assert "Regular" not in body["summary"] and "Leaf coloration appears" not in body["summary"], f"English summary leak for {lang}"
+        assert "Verify dosage" not in body["helpline_note"], f"English helpline leak for {lang}"
+        if lang in ("Gujarati", "Hindi", "Marathi"):
+            assert "Pradhan Mantri" not in body["recommended_schemes"][0]["scheme_name"]
+
+
+

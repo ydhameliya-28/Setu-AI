@@ -151,7 +151,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
-              Live APMC mandi auction rates connected directly with proactive PMFBY weather risk advisories across India.
+              {getText('mandi_desc', currentLang)}
             </p>
           </div>
 
@@ -160,7 +160,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
             {/* Step 1: Select State */}
             <div className="relative min-w-[170px]">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-                1. Select State
+                {getText('mandi_step_state', currentLang)}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3 top-3 pointer-events-none" />
@@ -190,7 +190,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
             {/* Step 2: Select City / APMC Yard */}
             <div className="relative min-w-[210px]">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 flex items-center justify-between">
-                <span>2. Select City / APMC</span>
+                <span>{getText('mandi_step_city', currentLang)}</span>
                 {isLoadingCities && (
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 animate-pulse lowercase font-normal">
                     loading...
@@ -268,7 +268,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
               className="inline-flex items-center space-x-1 text-[11px] font-bold bg-[#25D366]/15 hover:bg-[#25D366]/25 text-emerald-800 dark:text-emerald-300 border border-[#25D366]/40 px-2.5 py-0.5 rounded-full transition"
             >
               <Share2 className="w-3 h-3 text-[#25D366]" />
-              <span>Share Rates</span>
+              <span>{getText('mandi_share', currentLang)}</span>
             </a>
           </div>
         </div>
@@ -328,7 +328,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
               <span>{mandiData.apmc_name}</span>
             </h3>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Showing {mandiData.commodities?.length || 0} major agricultural commodities
+              {getText('mandi_showing_tpl', currentLang).replace('{count}', String(mandiData.commodities?.length || 0))}
             </span>
           </div>
 
@@ -336,11 +336,11 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50/40 dark:bg-slate-800/30">
-                  <th className="py-3.5 px-4 sm:px-6">Commodity / Crop</th>
-                  <th className="py-3.5 px-4">Rate (20 Kg / મણ)</th>
-                  <th className="py-3.5 px-4">Quintal Rate</th>
-                  <th className="py-3.5 px-4">Market Trend</th>
-                  <th className="py-3.5 px-4 sm:px-6 text-right">Arrivals</th>
+                  <th className="py-3.5 px-4 sm:px-6">{getText('mandi_col_crop', currentLang)}</th>
+                  <th className="py-3.5 px-4">{getText('mandi_col_20kg', currentLang)}</th>
+                  <th className="py-3.5 px-4">{getText('mandi_col_quintal', currentLang)}</th>
+                  <th className="py-3.5 px-4">{getText('mandi_col_trend', currentLang)}</th>
+                  <th className="py-3.5 px-4 sm:px-6 text-right">{getText('mandi_col_arrivals', currentLang)}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">

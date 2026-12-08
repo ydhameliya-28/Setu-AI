@@ -72,7 +72,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
         <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-              State
+              {getText('loc_state', currentLang)}
             </label>
             <select
               value={selectedState}
@@ -89,7 +89,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-              District
+              {getText('loc_district', currentLang)}
             </label>
             <select
               value={district}
@@ -106,14 +106,14 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-              Pincode (Optional)
+              {getText('loc_pincode', currentLang)}
             </label>
             <input
               type="text"
               maxLength={6}
               value={pincode}
               onChange={(e) => setPincode(e.target.value)}
-              placeholder="e.g. 360003"
+              placeholder={getText('loc_pincode_ph', currentLang)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition"
             />
           </div>
@@ -173,7 +173,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
                   <span>{getText('csc_heading', currentLang)}</span>
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {centerData.csc_centers.length} center(s) found in {district}
+                  {centerData.csc_centers.length} {getText('loc_centers_found', currentLang)} {district}
                 </span>
               </div>
 

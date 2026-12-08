@@ -171,7 +171,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                 <FileCheck className="w-5 h-5" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Official Compliance & Farmer Handbook
+                {getText('docs_badge', currentLang)}
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -273,21 +273,21 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>Purpose:</strong> {currentLang === 'Gujarati' ? doc.purposeGu : doc.purpose}
+                  <strong>{getText('docs_purpose', currentLang)}</strong> {currentLang === 'Gujarati' ? doc.purposeGu : doc.purpose}
                 </p>
 
                 <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-xs text-slate-600 dark:text-slate-400 space-y-1">
                   <div>
-                    <strong className="text-slate-700 dark:text-slate-200">How to get:</strong> {currentLang === 'Gujarati' ? doc.howToGetGu : doc.howToGet}
+                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_how_to_get', currentLang)}</strong> {currentLang === 'Gujarati' ? doc.howToGetGu : doc.howToGet}
                   </div>
                   <div>
-                    <strong className="text-slate-700 dark:text-slate-200">Needed for:</strong> <span className="text-emerald-700 dark:text-emerald-400 font-medium">{doc.mandatoryFor}</span>
+                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_needed_for', currentLang)}</strong> <span className="text-emerald-700 dark:text-emerald-400 font-medium">{doc.mandatoryFor}</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400">Official Portal:</span>
+                <span className="text-[11px] text-slate-400">{getText('docs_official_portal', currentLang)}</span>
                 <a
                   href={doc.portalUrl}
                   target="_blank"
@@ -389,10 +389,10 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Farmer Document Readiness Checklist
+                {getText('docs_checklist_title', currentLang)}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Select the documents you currently hold in physical or DigiLocker format to test your application readiness.
+                {getText('docs_checklist_desc', currentLang)}
               </p>
             </div>
 
@@ -401,7 +401,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                 {readinessPercent}%
               </span>
               <span className="text-[11px] block text-slate-400">
-                {readinessPercent === 100 ? '100% Application Ready' : 'In Progress'}
+                {readinessPercent === 100 ? getText('docs_ready_pct', currentLang) : getText('docs_pending', currentLang)}
               </span>
             </div>
           </div>
@@ -444,7 +444,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                       ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
                       : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
                   }`}>
-                    {isChecked ? 'Ready ✓' : 'Pending'}
+                    {isChecked ? getText('docs_ready', currentLang) : getText('docs_pending', currentLang)}
                   </span>
                 </div>
               );
@@ -465,7 +465,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center space-x-1.5 shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Print Checklist</span>
+              <span>{getText('docs_print', currentLang)}</span>
             </button>
           </div>
         </div>
