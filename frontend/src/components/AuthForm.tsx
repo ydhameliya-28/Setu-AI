@@ -310,7 +310,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             <div>
               <h2 className="text-base font-bold">{getText('auth_modal_title', currentLang)}</h2>
               <p className="text-[10px] text-emerald-100 dark:text-gray-400">
-                Sign in to save your profile, generate PDF kits, and get alerts
+                {getText('auth_subtitle', currentLang)}
               </p>
             </div>
           </div>
@@ -396,7 +396,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               <div className="flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
                 <span className="font-semibold flex items-center space-x-1">
                   <Clock className="w-3.5 h-3.5" />
-                  <span>Enter 4-Digit Verification Code</span>
+                  <span>{getText('auth_verify_otp_label', currentLang)}</span>
                 </span>
                 {devOtpHint && (
                   <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 font-bold">
@@ -441,7 +441,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Farmer Secret PIN / Password
+              {getText('auth_secret_pin_label', currentLang)}
             </label>
             <div className="relative">
               <input
@@ -449,7 +449,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
                 maxLength={32}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter your secret PIN"
+                placeholder={getText('auth_secret_pin_ph', currentLang)}
                 autoComplete="current-password"
                 className={`${AUTH_INPUT_CLASS} pr-10`}
               />
@@ -479,20 +479,20 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           <BotTrapField value={botTrap} onChange={setBotTrap} />
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Farmer Full Name (ખેડૂતનું પૂરું નામ) *
+              {getText('auth_reg_name_req', currentLang)}
             </label>
             <input
               type="text"
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
-              placeholder="e.g. Rameshbhai Patel"
+              placeholder={getText('auth_name_placeholder', currentLang)}
               className={AUTH_INPUT_CLASS}
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-              Mobile Number (મોબાઈલ નંબર) *
+              {getText('auth_reg_phone_req', currentLang)}
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <IndianPhoneInput
@@ -522,7 +522,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                State (રાજ્ય)
+                {getText('auth_reg_state', currentLang)}
               </label>
               <select
                 value={regState}
@@ -538,7 +538,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                District (જિલ્લો)
+                {getText('auth_reg_district', currentLang)}
               </label>
               <input
                 type="text"
@@ -553,7 +553,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Create Secret PIN (Min 4 chars) *
+                {getText('auth_create_pin_label', currentLang)}
               </label>
               {regPin.length > 0 && (
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getPinStrengthBadge().classes}`}>
@@ -588,7 +588,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
           <div className="pt-1">
             <div className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300 mb-1">
-              <span className="font-semibold">Verification OTP *</span>
+              <span className="font-semibold">{getText('auth_otp_field_label', currentLang)}</span>
               {regDevOtpHint && (
                 <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold">
                   {getText('auth_otp_demo_hint', currentLang)} {regDevOtpHint}
@@ -600,7 +600,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               maxLength={4}
               value={regOtpCode}
               onChange={(e) => setRegOtpCode(e.target.value.replace(/\D/g, ''))}
-              placeholder="Enter 4-digit OTP sent to mobile"
+              placeholder={getText('auth_otp_field_ph', currentLang)}
               className="w-full text-center tracking-widest text-lg font-bold py-2 border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             />
           </div>
@@ -615,7 +615,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
 
           <div className="flex items-center justify-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
             <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-            <span>Protected by HMAC-SHA256 Signed Tokens &amp; PBKDF2 Encryption</span>
+            <span>{getText('auth_security_note', currentLang)}</span>
           </div>
         </form>
       )}
@@ -627,11 +627,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({
             onClick={onContinueAsGuest}
             className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"
           >
-            <span>Explore Dashboard Directly 🌾</span>
+            <span>{getText('auth_guest_btn', currentLang)}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
           <p className="text-[11px] text-slate-500">
-            Explore 929+ schemes, i-Khedut Gujarat portal, and live mandi rates without login.
+            {getText('auth_guest_note', currentLang)}
           </p>
         </div>
       )}

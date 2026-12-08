@@ -13,15 +13,11 @@ interface ChatViewProps {
 }
 
 export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
       sender: 'assistant',
-      text: currentLang === 'Gujarati'
-        ? "🌾 **નમસ્તે ખેડૂત મિત્ર!** હું તમારો AI કૃષિ સાથી છું. સરકારી યોજનાઓ, સબસિડી, પાક વીમા અથવા અરજી કરવાની પ્રક્રિયા વિશે કોઈ પણ પ્રશ્ન પૂછો."
-        : currentLang === 'Hindi'
-        ? "🌾 **नमस्ते किसान भाई!** मैं आपका AI कृषि साथी हूँ। सरकारी योजनाओं, सब्सिडी, फसल बीमा या आवेदन की प्रक्रिया के बारे में कोई भी प्रश्न पूछें।"
-        : "🌾 **Hello Farmer Friend!** I am your AI Krishi Sathi. Ask me anything about government schemes, subsidies, crop insurance, or application procedures.",
+      text: getText('chat_welcome_msg', currentLang),
       timestamp: 'Just now'
     }
   ]);
@@ -29,6 +25,14 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === 'welcome' ? { ...m, text: getText('chat_welcome_msg', currentLang) } : m
+      )
+    );
+  }, [currentLang]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -72,10 +76,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
         {
           id: (Date.now() + 1).toString(),
           sender: 'assistant',
-          text:
-            currentLang === 'Gujarati'
-              ? 'માફ કરશો, અત્યારે જવાબ મેળવવામાં ટેકનિકલ ખામી આવી છે. કૃપા કરીને થોડીવાર પછી ફરી પ્રયાસ કરો અથવા 1800-180-1551 પર કૉલ કરો.'
-              : 'Unable to fetch a response right now. Please try again in a moment or call the Kisan Helpline at 1800-180-1551.',
+          text: getText('chat_err_msg', currentLang),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -161,38 +162,14 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
     }
   };
 
-  // Suggested Prompts
-  const suggestedQueries = currentLang === 'Gujarati'
-    ? [
-        "i-Khedut પોર્ટલ પર ટ્રેક્ટર સહાય માટે અરજી કેવી રીતે કરવી?",
-        "ગુજરાત કાંટાળી તારની વાડ અને દેશી ગાય સહાય યોજના",
-        "પીએમ કિસાન યોજના હેઠળ કેટલા રૂપિયા મળે છે?",
-        "સોલાર પંપ યોજના (PM-KUSUM) માટે કોણ પાત્ર છે?",
-        "કિસાન ક્રેડિટ કાર્ડ (KCC) ના વ્યાજ દર કેટલા છે?"
-      ]
-    : currentLang === 'Hindi'
-    ? [
-        "गुजरात i-Khedut पोर्टल पर ट्रैक्टर सब्सिडी आवेदन कैसे करें?",
-        "ट्रैक्टर सब्सिडी योजना के लिए क्या पात्रता है?",
-        "प्रधानमंत्री किसान सम्मान निधि में कितने पैसे मिलते हैं?",
-        "सोलर पंप योजना (PM-KUSUM) की जानकारी दीजिए",
-        "किसान क्रेडिट कार्ड (KCC) कैसे बनवाएं?"
-      ]
-    : currentLang === 'Marathi'
-    ? [
-        "महाडीबीटी पोर्टलवर ट्रॅक्टर आणि ठिबक सिंचन सबसिडीसाठी अर्ज कसा करावा?",
-        "पीएम किसान योजनेअंतर्गत वार्षिक किती रुपये मिळतात?",
-        "सोलर पंप योजना (PM-KUSUM) साठी कोण पात्र आहे?",
-        "किसान क्रेडिट कार्ड (KCC) चे व्याजदर किती आहेत?",
-        "पीक विमा योजना (PMFBY) साठी कोणती कागदपत्रे लागतात?"
-      ]
-    : [
-        "How to apply for tractor and wire fencing subsidy on i-Khedut Gujarat?",
-        "How much subsidy is provided for tractor purchase?",
-        "How much financial support is given under PM-KISAN?",
-        "Who is eligible for PM-KUSUM Solar Pump scheme?",
-        "What are the benefits of Kisan Credit Card (KCC)?"
-      ];
+  // Suggested Prompts across all 11 languages
+  const suggestedQueries = [
+    getText('chat_q1', currentLang),
+    getText('chat_q2', currentLang),
+    getText('chat_q3', currentLang),
+    getText('chat_q4', currentLang),
+    getText('chat_q5', currentLang),
+  ];
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-agri-100 dark:border-slate-800 flex flex-col h-[calc(100vh-140px)] min-h-[480px] max-h-[720px] overflow-hidden transition-colors">

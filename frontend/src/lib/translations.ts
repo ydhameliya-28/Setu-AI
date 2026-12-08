@@ -1,4 +1,5 @@
 import { Language } from './types';
+import { PAGE_TRANSLATIONS } from './pageTranslations';
 
 export const TRANSLATIONS: Record<string, Record<string, string>> = {
   English: {
@@ -2531,6 +2532,12 @@ for (const [lang, ext] of Object.entries(REGIONAL_EXTENDED_PACK)) {
   }
 }
 
+for (const [lang, ext] of Object.entries(PAGE_TRANSLATIONS)) {
+  if (TRANSLATIONS[lang]) {
+    Object.assign(TRANSLATIONS[lang], ext);
+  }
+}
+
 const KEY_ALIASES: Record<string, string> = {
   nav_check_eligibility: 'nav_eligibility',
   nav_ai_chat: 'nav_chat',
@@ -2585,12 +2592,34 @@ export function getSpeechLocale(lang: string): string {
 
 export function pickLocale(
   lang: string,
-  variants: { en: string; gu?: string; hi?: string; mr?: string }
+  variants: {
+    en: string;
+    gu?: string;
+    hi?: string;
+    mr?: string;
+    pa?: string;
+    bn?: string;
+    te?: string;
+    ta?: string;
+    kn?: string;
+    ml?: string;
+    or?: string;
+  }
 ): string {
-  if (lang === 'Gujarati' && variants.gu) return variants.gu;
-  if (lang === 'Hindi' && variants.hi) return variants.hi;
-  if (lang === 'Marathi' && variants.mr) return variants.mr;
-  return variants.en;
+  const codeMap: Record<string, keyof typeof variants> = {
+    Gujarati: 'gu',
+    Hindi: 'hi',
+    Marathi: 'mr',
+    Punjabi: 'pa',
+    Bengali: 'bn',
+    Telugu: 'te',
+    Tamil: 'ta',
+    Kannada: 'kn',
+    Malayalam: 'ml',
+    Odia: 'or',
+  };
+  const key = codeMap[lang];
+  return (key && variants[key]) || variants.en;
 }
 
 

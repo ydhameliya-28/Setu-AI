@@ -227,10 +227,10 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               <span className="text-xs text-emerald-300">ikhedut.gujarat.gov.in</span>
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white">
-              ગુજરાત રાજ્યની તમામ સરકારી કૃષિ સબસિડી યોજનાઓ
+              {getText('exp_guj_banner_title', currentLang)}
             </h3>
             <p className="text-xs text-emerald-100/90 max-w-xl">
-              ટ્રેક્ટર સહાય, કાંટાળી તારની વાડ, ડ્રીપ ઇરીગેશન (GGRC), દેશી ગાય નિભાવ અને પાણીની પાઇપલાઇન સહાય માટે સત્તાવાર પોર્ટલ.
+              {getText('exp_guj_banner_desc', currentLang)}
             </p>
           </div>
           <a
@@ -239,7 +239,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
             rel="noopener noreferrer"
             className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-2 shrink-0 self-start sm:self-auto"
           >
-            <span>i-Khedut પોર્ટલ ખોલો 🚜</span>
+            <span>{getText('exp_guj_banner_btn', currentLang)}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -251,7 +251,9 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
           <Building2 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">{getText('exp_none_title', currentLang)}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-            No agricultural schemes matched your search for &quot;{searchTerm}&quot; in state &quot;{selectedState}&quot;.
+            {getText('exp_none_desc_tpl', currentLang)
+              .replace('{term}', searchTerm)
+              .replace('{state}', selectedState)}
           </p>
           <button
             onClick={() => {
@@ -297,7 +299,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
 
                   {scheme.benefit && (
                     <p className="text-xs text-emerald-950 dark:text-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-3 rounded-xl font-medium mb-3">
-                      <strong className="text-emerald-700 dark:text-emerald-400">Benefit:</strong> {scheme.benefit}
+                      <strong className="text-emerald-700 dark:text-emerald-400">{getText('exp_benefit_label', currentLang)}</strong> {scheme.benefit}
                     </p>
                   )}
                 </div>
@@ -308,7 +310,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
                     className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
                   >
                     <FileText className="w-3.5 h-3.5" />
-                    <span>View Details & Guidelines</span>
+                    <span>{getText('exp_view_details', currentLang)}</span>
                   </button>
 
                   {directLink && (
@@ -318,7 +320,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
                       rel="noreferrer"
                       className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-sm transition"
                     >
-                      <span>{isIkhedutScheme ? 'Apply on i-Khedut 🚜' : 'Apply'}</span>
+                      <span>{isIkhedutScheme ? getText('ikhedut_apply', currentLang) : getText('exp_apply_short', currentLang)}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
@@ -352,19 +354,19 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
 
             <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
               <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">Department</h4>
+                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_dept_heading', currentLang)}</h4>
                 <p>{selectedScheme.department || 'Ministry of Agriculture & Farmers Welfare'}</p>
               </div>
 
               <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">Financial Benefits</h4>
+                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_fin_heading', currentLang)}</h4>
                 <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 font-medium">
                   {selectedScheme.benefit || 'Direct government grant/subsidy assistance.'}
                 </div>
               </div>
 
               <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">Required Documents</h4>
+                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_docs_heading', currentLang)}</h4>
                 <ul className="list-disc pl-5 space-y-1">
                   {(selectedScheme.documents_needed || [
                     'Aadhaar Card of Applicant',

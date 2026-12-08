@@ -130,9 +130,8 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
 
   // Helper to format clean city display without parentheses
   const formatCityLabel = (cityName: string): string => {
-    // If string is "Pune (Maharashtra)", return "Pune APMC Yard"
     const cleaned = cityName.replace(/\s*\([^)]*\)/g, '').trim();
-    return `${cleaned} APMC Yard`;
+    return `${cleaned} ${getText('mandi_yard_word', currentLang)}`;
   };
 
   return (
@@ -232,7 +231,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
                 title="Refresh Live Commodity Rates"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-                <span className="sm:hidden text-xs font-semibold">Refresh Rates</span>
+                <span className="sm:hidden text-xs font-semibold">{getText('mandi_refresh', currentLang)}</span>
               </button>
             </div>
           </div>
@@ -254,10 +253,10 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="flex items-center space-x-1 text-[11px]">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>{mandiData?.date ? `Updated: ${mandiData.date}` : 'Today\'s Benchmark'}</span>
+              <span>{mandiData?.date ? `${getText('mandi_updated', currentLang)} ${mandiData.date}` : getText('mandi_today', currentLang)}</span>
             </span>
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
-              e-NAM / AGMARKNET Connected
+              {getText('mandi_enam', currentLang)}
             </span>
             <a
               href={buildWhatsAppShareUrl(
@@ -286,7 +285,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
                 <span>{weather.district} ({selectedState})</span>
               </div>
               <h3 className="text-xl font-bold mb-2">
-                {weather.condition} Conditions ({weather.temp_c}°C)
+                {weather.condition} • {getText('mandi_cond_suffix', currentLang)} ({weather.temp_c}°C)
               </h3>
               <p className="text-sm text-blue-100 max-w-2xl leading-relaxed">
                 {currentLang === 'Gujarati'
@@ -302,17 +301,17 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
               <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
                 <Thermometer className="w-4 h-4 text-amber-300 mx-auto mb-1" />
                 <span className="block text-base font-bold">{weather.temp_c}°C</span>
-                <span className="text-[10px] text-white/70">Temp</span>
+                <span className="text-[10px] text-white/70">{getText('mandi_temp', currentLang)}</span>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
                 <Droplets className="w-4 h-4 text-blue-300 mx-auto mb-1" />
                 <span className="block text-base font-bold">{weather.humidity_pct}%</span>
-                <span className="text-[10px] text-white/70">Humidity</span>
+                <span className="text-[10px] text-white/70">{getText('mandi_humidity', currentLang)}</span>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 rounded-xl text-center">
                 <CloudRain className="w-4 h-4 text-teal-300 mx-auto mb-1" />
                 <span className="block text-base font-bold">{weather.rain_probability_pct}%</span>
-                <span className="text-[10px] text-white/70">Rain Prob</span>
+                <span className="text-[10px] text-white/70">{getText('mandi_rain', currentLang)}</span>
               </div>
             </div>
           </div>
@@ -365,7 +364,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
                       <td className="py-4 px-4 font-bold text-emerald-900 dark:text-emerald-300">
                         ₹{item.modal_price_20kg}
                         <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                          Range: ₹{item.min_price_20kg} - ₹{item.max_price_20kg}
+                          {getText('mandi_range', currentLang)}: ₹{item.min_price_20kg} - ₹{item.max_price_20kg}
                         </span>
                       </td>
 

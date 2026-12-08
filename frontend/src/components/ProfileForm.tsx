@@ -219,9 +219,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           <div className="bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center space-x-2.5 text-emerald-900 dark:text-emerald-200">
               <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>
-                <strong>ગુજરાત i-Khedut પોર્ટલ જોડાણ સક્રિય:</strong> તમારા 7/12 અને 8-અ મુજબ ટ્રેક્ટર, વાડ, પાઇપલાઇન અને ગાય સહાય યોજનાઓ આપમેળે ચકાસાશે.
-              </span>
+              <span>{getText('pf_ikhedut_banner', currentLang)}</span>
             </div>
             <a
               href={IKHEDUT_PORTAL_URL}
@@ -229,7 +227,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               rel="noopener noreferrer"
               className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
             >
-              <span>i-Khedut Portal</span>
+              <span>{getText('sb_ikhedut_gujarat', currentLang)}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -318,10 +316,10 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(e) => setCategory(e.target.value as any)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
-              <option value="General" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">General (સામાન્ય / सामान्य)</option>
-              <option value="OBC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">OBC (સામાજિક રીતે પછાત / अन्य पिछड़ा वर्ग)</option>
-              <option value="SC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">SC (અનુસૂચિત જાતિ / अनुसूचित जाति)</option>
-              <option value="ST" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">ST (અનુસૂચિત જનજાતિ / अनुसूचित जनजाति)</option>
+              <option value="General" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_cat_general', currentLang)}</option>
+              <option value="OBC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_cat_obc', currentLang)}</option>
+              <option value="SC" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_cat_sc', currentLang)}</option>
+              <option value="ST" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_cat_st', currentLang)}</option>
             </select>
           </div>
 
@@ -358,9 +356,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   onChange={(e) => setLandUnit(e.target.value as any)}
                   className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
                 >
-                  <option value="hectare" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Hectare (હેક્ટર)</option>
-                  <option value="acre" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Acre (એકર)</option>
-                  <option value="bigha" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Bigha (વીઘા)</option>
+                  <option value="hectare" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_unit_ha', currentLang)}</option>
+                  <option value="acre" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_unit_acre', currentLang)}</option>
+                  <option value="bigha" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_unit_bigha', currentLang)}</option>
                 </select>
               </div>
             </div>
@@ -400,12 +398,12 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(e) => setOccupation(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
-              <option value="Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Farmer (ખેડૂત / किसान)</option>
-              <option value="Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Cattle Rearer / Dairy (પશુપાલક / पशुपालक)</option>
-              <option value="Farmer & Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Farmer & Cattle Rearer (ખેતી અને પશુપાલન)</option>
-              <option value="Tenant Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Tenant Farmer / Sharecropper (ગણોતિયા)</option>
-              <option value="Agricultural Labourer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Agricultural Labourer (ખેતમજૂર / भूमिहीन मजदूर)</option>
-              <option value="Rural Artisan" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Rural Artisan / Craftsman (ગ્રામીણ કારીગર)</option>
+              <option value="Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_farmer', currentLang)}</option>
+              <option value="Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_cattle', currentLang)}</option>
+              <option value="Farmer & Cattle Rearer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_both', currentLang)}</option>
+              <option value="Tenant Farmer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_tenant', currentLang)}</option>
+              <option value="Agricultural Labourer" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_labour', currentLang)}</option>
+              <option value="Rural Artisan" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_occ_artisan', currentLang)}</option>
             </select>
           </div>
 
@@ -435,9 +433,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(e) => setGender(e.target.value as any)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
-              <option value="Male" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Male (પુરુષ / पुरुष)</option>
-              <option value="Female" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Female (સ્ત્રી / महिला - Special Subsidies)</option>
-              <option value="Other" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">Other (અન્ય)</option>
+              <option value="Male" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_gen_male', currentLang)}</option>
+              <option value="Female" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_gen_female', currentLang)}</option>
+              <option value="Other" className="bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">{getText('pf_gen_other', currentLang)}</option>
             </select>
           </div>
         </div>

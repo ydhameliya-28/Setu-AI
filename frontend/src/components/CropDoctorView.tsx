@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ScanLine,
   Upload,
@@ -42,6 +42,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<CropSoilAnalysisResponse | null>(null);
+  const lastAnalyzedLangRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -51,16 +52,45 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     };
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (!selectedFile || !result || lastAnalyzedLangRef.current === currentLang) return;
+    let cancelled = false;
+    setIsAnalyzing(true);
+    setErrorMsg(null);
+    analyzeCropOrSoil(selectedFile, {
+      mode,
+      language: currentLang,
+      crop_hint: cropHint,
+    })
+      .then((response) => {
+        if (!cancelled) {
+          lastAnalyzedLangRef.current = currentLang;
+          setResult(response);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setErrorMsg(err instanceof Error ? err.message : getText('cd_err_generic', currentLang));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsAnalyzing(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentLang, selectedFile, result, mode, cropHint]);
+
   const handleFilePick = (file: File | null) => {
     setErrorMsg(null);
     if (!file) return;
 
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
-      setErrorMsg('Please select a valid JPG, PNG, or WEBP photo.');
+      setErrorMsg(getText('cd_err_type', currentLang));
       return;
     }
     if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
-      setErrorMsg('Image size must be between 1 byte and 5 MB.');
+      setErrorMsg(getText('cd_err_size', currentLang));
       return;
     }
 
@@ -68,12 +98,13 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     setResult(null);
+    lastAnalyzedLangRef.current = null;
   };
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setErrorMsg('Please upload a crop leaf or Soil Health Card photo first.');
+      setErrorMsg(getText('cd_err_nofile', currentLang));
       return;
     }
 
@@ -85,9 +116,10 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
         language: currentLang,
         crop_hint: cropHint,
       });
+      lastAnalyzedLangRef.current = currentLang;
       setResult(response);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to analyze image right now.');
+      setErrorMsg(err instanceof Error ? err.message : getText('cd_err_generic', currentLang));
     } finally {
       setIsAnalyzing(false);
     }
@@ -373,7 +405,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                     >
                       <div className="space-y-1">
                         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          {scheme.department || 'Ministry of Agriculture'}
+                          {scheme.department || getText('cd_default_dept', currentLang)}
                         </p>
                         <h5 className="text-sm font-bold text-slate-900 dark:text-white">
                           {scheme.scheme_name}

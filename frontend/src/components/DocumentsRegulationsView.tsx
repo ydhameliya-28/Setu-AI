@@ -25,17 +25,8 @@ interface DocumentsRegulationsViewProps {
 
 interface DocumentItem {
   id: string;
-  title: string;
-  titleGu: string;
-  titleHi: string;
-  purpose: string;
-  purposeGu: string;
-  howToGet: string;
-  howToGetGu: string;
-  portalName: string;
+  keyPrefix: string;
   portalUrl: string;
-  mandatoryFor: string;
-  tag: string;
 }
 
 export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> = ({
@@ -52,104 +43,13 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
   });
 
   const documentsList: DocumentItem[] = [
-    {
-      id: 'ikhedut',
-      title: 'i-Khedut Gujarat Portal (ખેડૂત સબસિડી પોર્ટલ)',
-      titleGu: 'આઈ-ખેડૂત પોર્ટલ (સત્તાવાર ઓનલાઇન અરજી ફોર્મ)',
-      titleHi: 'आई-खेड़ूत पोर्टल (गुजरात सरकारी कृषि सब्सिडी)',
-      purpose: 'Single window online application portal for all Gujarat agriculture, horticulture, dairy, and farm equipment subsidies.',
-      purposeGu: 'ગુજરાતના ખેડૂતો માટે ટ્રેક્ટર, વાડ, ડ્રીપ, ગાય સહાય અને પાઇપલાઇન સબસિડી માટે અરજી કરવાનું સત્તાવાર પોર્ટલ.',
-      howToGet: 'Apply online directly with 7/12 & Aadhaar or visit Gram Panchayat VCE (Computer Operator).',
-      howToGetGu: '7/12 અને આધાર કાર્ડ સાથે ઓનલાઇન અરજી કરો અથવા તમારા ગામના VCE (ગ્રામ પંચાયત કોમ્પ્યુટર ઓપરેટર) પાસે કરાવો.',
-      portalName: 'i-Khedut Gujarat Government Portal',
-      portalUrl: IKHEDUT_PORTAL_URL,
-      mandatoryFor: 'All Gujarat State Farmer Subsidies (Tractor, Wire Fencing, Drip, Cow Sahay)',
-      tag: 'Gujarat Official / ગુજરાત'
-    },
-    {
-      id: 'aadhaar',
-      title: 'Aadhaar Card (UIDAI)',
-      titleGu: 'આધાર કાર્ડ (મોબાઈલ નંબર લિંક થયેલું)',
-      titleHi: 'आधार कार्ड (मोबाइल नंबर से जुड़ा हुआ)',
-      purpose: 'Primary identity proof and e-KYC verification for Direct Benefit Transfer (DBT).',
-      purposeGu: 'સરકારી DBT સહાય સીધી બેંકમાં જમા કરવા માટે પ્રાથમિક ઓળખ પુરાવો.',
-      howToGet: 'Download e-Aadhaar online or update mobile number at nearest Aadhaar Seva Kendra.',
-      howToGetGu: 'UIDAI પોર્ટલ પરથી ડાઉનલોડ કરો અથવા નજીકના આધાર સેવા કેન્દ્ર પર જઈને અપડેટ કરાવો.',
-      portalName: 'UIDAI myAadhaar Portal',
-      portalUrl: 'https://myaadhaar.uidai.gov.in/',
-      mandatoryFor: 'All Central & State Schemes (PM-KISAN, PMFBY, Solar)',
-      tag: 'Mandatory / અનિવાર્ય'
-    },
-    {
-      id: 'satbara',
-      title: '7/12 & 8-A Land Records (Satbara Utara)',
-      titleGu: 'જમીનનો 7/12 અને 8-અ ઉતારો (AnyRoR)',
-      titleHi: 'जमीन का 7/12 एवं 8-ए खसरा खतौनी',
-      purpose: 'Proves agricultural land ownership, survey number, and exact landholding area (Bigha/Hectare).',
-      purposeGu: 'ખેતીની જમીનની માલિકી, સર્વે નંબર અને જમીનનું ક્ષેત્રફળ સાબિત કરવા માટે.',
-      howToGet: 'Download digital signed copy from AnyRoR Gujarat or visit Gram Panchayat E-Dhara Kendra.',
-      howToGetGu: 'AnyRoR ગુજરાત પોર્ટલ પરથી ડિજિટલ સહી વાળો ઉતારો ડાઉનલોડ કરો.',
-      portalName: 'AnyRoR Gujarat Revenue Portal',
-      portalUrl: 'https://anyror.gujarat.gov.in/',
-      mandatoryFor: 'Tractor Sahay, PM-KUSUM Solar, Drip Irrigation',
-      tag: 'Mandatory / અનિવાર્ય'
-    },
-    {
-      id: 'passbook',
-      title: 'Bank Passbook with Aadhaar-NPCI Seeding',
-      titleGu: 'બેંક પાસબુક (Aadhaar DBT સક્રિય ખાતું)',
-      titleHi: 'बैंक पासबुक (आधार-NPCI डीबीटी लिंक खाता)',
-      purpose: 'Required for direct money transfer into bank account via Public Financial Management System (PFMS).',
-      purposeGu: 'સરકારી સબસિડીના નાણાં સીધા બેંક ખાતામાં જમા થવા માટે (PFMS / DBT).',
-      howToGet: 'Visit your bank branch and submit the Aadhaar-NPCI DBT linking mandate form.',
-      howToGetGu: 'તમારી બેંક શાખામાં જઈને આધાર DBT મેન્ડેટ ફોર્મ ભરીને લિંક કરાવો.',
-      portalName: 'UIDAI myAadhaar / Bank Seeding',
-      portalUrl: 'https://myaadhaar.uidai.gov.in/',
-      mandatoryFor: 'All Cash Subsidies & Compensation',
-      tag: 'Mandatory / અનિવાર્ય'
-    },
-    {
-      id: 'caste',
-      title: 'Caste / Category Certificate (SC/ST/OBC/SEBC)',
-      titleGu: 'જાતિનો દાખલો (SC / ST / OBC / SEBC પ્રમાણપત્ર)',
-      titleHi: 'जाति प्रमाण पत्र (आरक्षित वर्ग सब्सिडी हेतु)',
-      purpose: 'Unlocks special high-subsidy benefits (50% to 75% subsidy instead of normal 40%).',
-      purposeGu: 'અનામત વર્ગના ખેડૂતો માટે વિશેષ 50% થી 75% ઊંચી સબસિડી મેળવવા માટે.',
-      howToGet: 'Apply online on Digital Gujarat or visit Taluka Mamlatdar / Jan Seva Kendra.',
-      howToGetGu: 'ડિજિટલ ગુજરાત પોર્ટલ પરથી અથવા મામલતદાર કચેરી/જન સેવા કેન્દ્રમાંથી મેળવો.',
-      portalName: 'Digital Gujarat Jan Seva Portal',
-      portalUrl: 'https://www.digitalgujarat.gov.in/',
-      mandatoryFor: 'SC/ST/OBC Priority Agricultural Subsidies',
-      tag: 'Subsidies Boost'
-    },
-    {
-      id: 'income',
-      title: 'Annual Family Income Certificate (Aavak no Dakhlo)',
-      titleGu: 'વાર્ષિક આવકનો દાખલો (આવક પ્રમાણપત્ર)',
-      titleHi: 'वार्षिक पारिवारिक आय प्रमाण पत्र',
-      purpose: 'Required for schemes reserved for small, marginal, and low-income farmer families.',
-      purposeGu: 'નાના, સીમાંત અને ઓછી આવક ધરાવતા ખેડૂત પરિવારોની યોજનાઓ માટે.',
-      howToGet: 'Issued by Talati-cum-Mantri or Mamlatdar office with 3-year financial validity.',
-      howToGetGu: 'તલાટી-કમ-મંત્રી અથવા મામલતદાર કચેરી દ્વારા 3 વર્ષની માન્યતા સાથે જારી કરાય છે.',
-      portalName: 'Digital Gujarat Citizen Services',
-      portalUrl: 'https://www.digitalgujarat.gov.in/',
-      mandatoryFor: 'Marginal Farmer Welfare Schemes',
-      tag: 'Income Welfare'
-    },
-    {
-      id: 'ration',
-      title: 'Ration Card / Kisan Credit Card (KCC)',
-      titleGu: 'રેશન કાર્ડ / કિસાન ક્રેડિટ કાર્ડ (KCC)',
-      titleHi: 'राशन कार्ड / किसान क्रेडिट कार्ड (केसीसी)',
-      purpose: 'Family member verification and proof of existing concessional 4% crop loan facility.',
-      purposeGu: 'પરિવારના સભ્યોની ખરાઈ અને 4% રાહત દરે પાક ધિરાણ ખાતરી માટે.',
-      howToGet: 'Contact local Primary Agricultural Credit Society (PACS) or nationalized bank.',
-      howToGetGu: 'સ્થાનિક સેવા સહકારી મંડળી (PACS) અથવા રાષ્ટ્રીયકૃત બેંકમાંથી મેળવો.',
-      portalName: 'Department of Agriculture & Farmers Welfare',
-      portalUrl: 'https://agriwelfare.gov.in/',
-      mandatoryFor: 'Crop Insurance (PMFBY) & Subsidized Seeds',
-      tag: 'Supporting / સહાયક'
-    }
+    { id: 'ikhedut', keyPrefix: 'doc_ikhedut', portalUrl: IKHEDUT_PORTAL_URL },
+    { id: 'aadhaar', keyPrefix: 'doc_aadhaar', portalUrl: 'https://myaadhaar.uidai.gov.in/' },
+    { id: 'satbara', keyPrefix: 'doc_satbara', portalUrl: 'https://anyror.gujarat.gov.in/' },
+    { id: 'passbook', keyPrefix: 'doc_passbook', portalUrl: 'https://myaadhaar.uidai.gov.in/' },
+    { id: 'caste', keyPrefix: 'doc_caste', portalUrl: 'https://www.digitalgujarat.gov.in/' },
+    { id: 'income', keyPrefix: 'doc_income', portalUrl: 'https://www.digitalgujarat.gov.in/' },
+    { id: 'ration', keyPrefix: 'doc_ration', portalUrl: 'https://agriwelfare.gov.in/' },
   ];
 
   const toggleDoc = (id: string) => {
@@ -250,6 +150,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center space-x-2">
                     <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+                      {doc.id === 'ikhedut' && '🚜'}
                       {doc.id === 'aadhaar' && '🆔'}
                       {doc.id === 'satbara' && '📜'}
                       {doc.id === 'passbook' && '🏦'}
@@ -259,29 +160,29 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        {currentLang === 'Gujarati' ? doc.titleGu : currentLang === 'Hindi' ? doc.titleHi : doc.title}
+                        {getText(`${doc.keyPrefix}_title`, currentLang)}
                       </h3>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {doc.title}
+                        {getText(`${doc.keyPrefix}_title`, 'English')}
                       </span>
                     </div>
                   </div>
 
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                    {doc.tag}
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                    {getText(`${doc.keyPrefix}_tag`, currentLang)}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>{getText('docs_purpose', currentLang)}</strong> {currentLang === 'Gujarati' ? doc.purposeGu : doc.purpose}
+                  <strong>{getText('docs_purpose', currentLang)}</strong> {getText(`${doc.keyPrefix}_purpose`, currentLang)}
                 </p>
 
                 <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-xs text-slate-600 dark:text-slate-400 space-y-1">
                   <div>
-                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_how_to_get', currentLang)}</strong> {currentLang === 'Gujarati' ? doc.howToGetGu : doc.howToGet}
+                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_how_to_get', currentLang)}</strong> {getText(`${doc.keyPrefix}_how`, currentLang)}
                   </div>
                   <div>
-                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_needed_for', currentLang)}</strong> <span className="text-emerald-700 dark:text-emerald-400 font-medium">{doc.mandatoryFor}</span>
+                    <strong className="text-slate-700 dark:text-slate-200">{getText('docs_needed_for', currentLang)}</strong> <span className="text-emerald-700 dark:text-emerald-400 font-medium">{getText(`${doc.keyPrefix}_for`, currentLang)}</span>
                   </div>
                 </div>
               </div>
@@ -294,7 +195,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                 >
-                  <span>{doc.portalName}</span>
+                  <span>{getText(`${doc.keyPrefix}_portal`, currentLang)}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -314,20 +215,20 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  1. Digital Personal Data Protection Act, 2023 (DPDP Act) Compliance
+                  {getText('law_1_title', currentLang)}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Government of India Ministry of Electronics & IT (MeitY) Data Privacy Norms
+                  {getText('law_1_sub', currentLang)}
                 </span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Setu AI follows the statutory provisions of the <strong>Digital Personal Data Protection Act, 2023</strong>. Farmer beneficiary data (full name, mobile number, landholding size, village district) is encrypted in transit and at rest.
+              {getText('law_1_desc', currentLang)}
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
-              <li><strong>Zero Unmasked Aadhaar Storage:</strong> Raw Aadhaar numbers are never stored in databases; only masked identification or OTP e-KYC tokens are verified.</li>
-              <li><strong>Zero Commercial Monetization:</strong> Farmer personal data is strictly prohibited from being sold or leased to third-party marketing companies.</li>
-              <li><strong>Right to Erase:</strong> Farmers can delete their profile anytime from Setu AI settings.</li>
+              <li>{getText('law_1_b1', currentLang)}</li>
+              <li>{getText('law_1_b2', currentLang)}</li>
+              <li>{getText('law_1_b3', currentLang)}</li>
             </ul>
           </div>
 
@@ -339,20 +240,20 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  2. Direct Benefit Transfer (DBT) & Aadhaar-NPCI Seeding Guidelines
+                  {getText('law_2_title', currentLang)}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Cabinet Secretariat DBT Mission & Public Financial Management System (PFMS)
+                  {getText('law_2_sub', currentLang)}
                 </span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Under DBT regulations, government subsidies for agricultural equipment, PM-KISAN ₹6,000 installments, and PMFBY crop loss insurance can only be credited directly into an <strong>Aadhaar-seeded bank account</strong>.
+              {getText('law_2_desc', currentLang)}
             </p>
             <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl text-xs text-amber-900 dark:text-amber-300 flex items-start space-x-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
               <span>
-                <strong>Important Notice for Farmers:</strong> Having your mobile number linked to your bank account is not the same as Aadhaar-NPCI DBT mapping. Request your branch manager to enable "NPCI Aadhaar Payment Bridge (APB) mapping" so subsidies are not rejected by PFMS.
+                {getText('law_2_note', currentLang)}
               </span>
             </div>
           </div>
@@ -365,19 +266,19 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  3. Zero Application Fees & Anti-Corruption Safeguards
+                  {getText('law_3_title', currentLang)}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Department of Agriculture & Farmers Welfare Anti-Fraud Policy
+                  {getText('law_3_sub', currentLang)}
                 </span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Applying for all Central and State government welfare schemes (PM-KISAN, Tractor Sahay, i-Khedut Gujarat, Soil Health Card) is <strong>100% free of charge</strong> on official government portals.
+              {getText('law_3_desc', currentLang)}
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
-              <li>Common Service Centers (CSC) are authorized to charge only the nominal government printing/scanning facilitation fee (max ₹20 to ₹50).</li>
-              <li>Report any person demanding bribes or commission to the Kisan Helpline: <strong>1800-180-1551</strong> (24x7 Toll-Free).</li>
+              <li>{getText('law_3_b1', currentLang)}</li>
+              <li>{getText('law_3_b2', currentLang)}</li>
             </ul>
           </div>
         </div>
@@ -431,10 +332,10 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                       <span className={`text-sm font-bold block ${
                         isChecked ? 'text-emerald-900 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-200'
                       }`}>
-                        {currentLang === 'Gujarati' ? doc.titleGu : doc.title}
+                        {getText(`${doc.keyPrefix}_title`, currentLang)}
                       </span>
                       <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {doc.mandatoryFor}
+                        {getText(`${doc.keyPrefix}_for`, currentLang)}
                       </span>
                     </div>
                   </div>
@@ -456,7 +357,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
             <div className="flex items-center space-x-2 text-xs text-slate-600 dark:text-slate-300">
               <Info className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                Keep physical copies and scanned PDFs of your verified documents ready before visiting the Gram Panchayat or CSC center.
+                {getText('docs_checklist_footer', currentLang)}
               </span>
             </div>
 

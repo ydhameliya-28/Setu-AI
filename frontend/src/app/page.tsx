@@ -200,7 +200,7 @@ export default function Home() {
 
     // If user is exploring in Guest Mode, require signup to generate official eligibility report
     if (!currentUser && !bypassAuthCheck) {
-      setAuthModalPrompt("Farmer Registration Required: Please create your free account or sign in to calculate your personalized eligibility report and download application kits.");
+      setAuthModalPrompt(getText('auth_modal_prompt_eval', currentLang));
       setIsAuthModalOpen(true);
       return;
     }
@@ -383,7 +383,7 @@ export default function Home() {
             </div>
             <button
               onClick={() => {
-                setAuthModalPrompt("Create your free farmer account to evaluate eligibility, save your profile, and download printable kits.");
+                setAuthModalPrompt(getText('auth_modal_prompt_kit', currentLang));
                 setIsAuthModalOpen(true);
               }}
               className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg text-xs transition cursor-pointer shrink-0"

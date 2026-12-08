@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ShieldCheck, RefreshCw, AlertCircle, CheckCircle2, Lock, Loader2 } from 'lucide-react';
 import { fetchCaptchaChallenge } from '../lib/api';
+import { getText } from '../lib/translations';
 
 interface SecurityCheckpointProps {
   onVerify: (isVerified: boolean, captchaId?: string, solution?: string) => void;
@@ -94,35 +95,9 @@ export const SecurityCheckpoint: React.FC<SecurityCheckpointProps> = ({
     }
   };
 
-  const getLabel = () => {
-    if (currentLang === 'Gujarati') {
-      return 'રોબોટ વિરોધી સુરક્ષા તપાસ (માનવ ચકાસણી)';
-    }
-    if (currentLang === 'Hindi') {
-      return 'रोबोट रोधी सुरक्षा जांच (मानव सत्यापन)';
-    }
-    return 'Anti-Bot Security Checkpoint (Human Verification)';
-  };
-
-  const getSubLabel = () => {
-    if (currentLang === 'Gujarati') {
-      return 'ઓટોમેટેડ બોટ્સ અને નકલી ખાતા અટકાવવા ગણિત પ્રશ્નનો સાચો જવાબ આપો:';
-    }
-    if (currentLang === 'Hindi') {
-      return 'स्वचालित बॉट्स और फर्जी खातों को रोकने के लिए सही उत्तर दें:';
-    }
-    return 'Solve this challenge to verify you are a genuine human user:';
-  };
-
-  const getChangeBtnText = () => {
-    if (currentLang === 'Gujarati') {
-      return 'પ્રશ્ન બદલો';
-    }
-    if (currentLang === 'Hindi') {
-      return 'प्रश्न बदलें';
-    }
-    return 'Change';
-  };
+  const getLabel = () => getText('sec_title', currentLang);
+  const getSubLabel = () => getText('sec_sub', currentLang);
+  const getChangeBtnText = () => getText('sec_change', currentLang);
 
   return (
     <div className="rounded-2xl p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5 transition-colors">

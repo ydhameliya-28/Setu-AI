@@ -192,8 +192,8 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
                       {item.estimatedMaxInr > 0
                         ? formatInrRange(item.estimatedMinInr, item.estimatedMaxInr)
                         : item.maxPercent
-                        ? `${item.maxPercent}% Subsidy`
-                        : 'Eligible'}
+                        ? `${item.maxPercent}% ${getText('est_subsidy_pct', currentLang)}`
+                        : getText('eligible_label', currentLang)}
                     </span>
                   </div>
                 ))}
@@ -280,7 +280,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
                     }`}
                   >
-                    {mo} mo
+                    {mo} {getText('est_mo_word', currentLang)}
                   </button>
                 ))}
               </div>
@@ -316,7 +316,7 @@ export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
 
             <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {getText('kcc_net_savings', currentLang)} ({kccResult.tenureMonths} mo)
+                {getText('kcc_net_savings', currentLang)} ({kccResult.tenureMonths} {getText('est_mo_word', currentLang)})
               </span>
               <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatInr(kccResult.annualSavingsInr)}

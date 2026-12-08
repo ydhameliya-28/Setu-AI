@@ -36,7 +36,7 @@ import { UserInfo } from '../lib/types';
 import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
 import { ReviewsSection } from './ReviewsSection';
-import { pickLocale, getText } from '../lib/translations';
+import { getText } from '../lib/translations';
 
 interface LandingPageProps {
   currentLang: string;
@@ -49,129 +49,62 @@ interface LandingPageProps {
 }
 
 const INSTANT_DEMO_ACTIONS = [
-  { tab: 'chat', icon: MessageSquare, en: 'Try AI Assistant', gu: 'AI સહાયક વાપરો', hi: 'AI सहायक आज़माएं', mr: 'AI सहाय्यक वापरा' },
-  { tab: 'crop_doctor', icon: ScanLine, en: 'Crop & Soil Doctor', gu: 'પાક અને જમીન ડૉક્ટર', hi: 'फसल व मिट्टी डॉक्टर', mr: 'पीक व माती तपासणी' },
-  { tab: 'schemes', icon: BookOpen, en: 'Browse 929+ Schemes', gu: '૯૨૯+ યોજનાઓ જુઓ', hi: '929+ योजनाएं देखें', mr: '९२९+ योजना पहा' },
-  { tab: 'mandi', icon: BarChart3, en: 'Live Mandi Rates', gu: 'લાઈવ બજાર ભાવ', hi: 'लाइव मंडी भाव', mr: 'थेट बाजार भाव' },
+  { tab: 'chat', icon: MessageSquare, key: 'lp_demo_chat' },
+  { tab: 'crop_doctor', icon: ScanLine, key: 'lp_demo_crop' },
+  { tab: 'schemes', icon: BookOpen, key: 'lp_demo_schemes' },
+  { tab: 'mandi', icon: BarChart3, key: 'lp_demo_mandi' },
 ];
 
 const NAV_SECTIONS = [
-  { href: '#about-platform', en: 'Overview', mobileEn: 'Overview', gu: 'પરિચય', hi: 'परिचय', mr: 'माहिती' },
-  { href: '#how-to-use', en: 'Workflow', mobileEn: 'Workflow', gu: 'ઉપયોગ પદ્ધતિ', hi: 'प्रक्रिया', mr: 'कार्यपद्धती' },
-  { href: '#core-features', en: 'Modules', mobileEn: 'Modules', gu: 'સુવિધાઓ', hi: 'सुविधाएं', mr: 'सुविधा' },
-  { href: '#reviews-section', en: 'Reviews', mobileEn: 'Reviews', gu: 'પ્રતિભાવો', hi: 'समीक्षाएं', mr: 'अभिप्राय' },
-  { href: '#faq-section', en: 'FAQ', mobileEn: 'FAQ', gu: 'પ્રશ્નોત્તરી', hi: 'प्रश्नोत्तर', mr: 'प्रश्नोत्तरे' },
+  { href: '#about-platform', key: 'lp_nav_overview' },
+  { href: '#how-to-use', key: 'lp_nav_workflow' },
+  { href: '#core-features', key: 'lp_nav_modules' },
+  { href: '#reviews-section', key: 'lp_nav_reviews' },
+  { href: '#faq-section', key: 'lp_nav_faq' },
 ];
 
 const TRUST_METRICS = [
-  { value: '929+', labelEn: 'Central & State Schemes', labelGu: 'ચકાસાયેલ સરકારી યોજનાઓ', labelHi: 'केंद्र व राज्य योजनाएं', labelMr: 'केंद्र व राज्य योजना', sub: 'Gazette rulebooks' },
-  { value: '36', labelEn: 'States & UTs Covered', labelGu: 'રાજ્યો અને કેન્દ્રશાસિત પ્રદેશ', labelHi: 'राज्य और केंद्र शासित प्रदेश', labelMr: 'राज्ये आणि केंद्रशासित प्रदेश', sub: 'District-level mapping' },
-  { value: '11', labelEn: 'Indian Languages', labelGu: 'ભારતીય ભાષાઓમાં ઉપલબ્ધ', labelHi: 'भारतीय भाषाओं में उपलब्ध', labelMr: 'भारतीय भाषांमध्ये उपलब्ध', sub: 'Voice + text support' },
-  { value: '₹0', labelEn: 'Zero Agent Fees', labelGu: 'કોઈ વચેટીયા કે ફી નહીં', labelHi: 'शून्य एजेंट शुल्क', labelMr: 'शून्य दलाली शुल्क', sub: 'Direct govt portals' },
+  { value: '929+', labelKey: 'lp_m1_label', subKey: 'lp_m1_sub' },
+  { value: '36', labelKey: 'lp_m2_label', subKey: 'lp_m2_sub' },
+  { value: '11', labelKey: 'lp_m3_label', subKey: 'lp_m3_sub' },
+  { value: '₹0', labelKey: 'lp_m4_label', subKey: 'lp_m4_sub' },
 ];
 
 const PREVIEW_SCHEMES = [
-  {
-    name: 'PM-KISAN Samman Nidhi',
-    benefit: '₹6,000 / year Direct DBT',
-    tag: 'Central Sector',
-    match: 'Eligible',
-  },
-  {
-    name: 'i-Khedut Tractor Sahay',
-    benefit: 'Up to ₹60,000 Subsidy',
-    tag: 'Gujarat State',
-    match: 'Eligible',
-  },
-  {
-    name: 'PM-KUSUM Solar Pump',
-    benefit: '60% Govt Subsidy Support',
-    tag: 'MNRE / State',
-    match: 'Eligible',
-  },
+  { name: 'PM-KISAN Samman Nidhi', benefit: '₹6,000 / year Direct DBT', tag: 'Central Sector' },
+  { name: 'i-Khedut Tractor Sahay', benefit: 'Up to ₹60,000 Subsidy', tag: 'Gujarat State' },
+  { name: 'PM-KUSUM Solar Pump', benefit: '60% Govt Subsidy Support', tag: 'MNRE / State' },
 ];
 
 const PLATFORM_PILLARS = [
   {
     icon: Landmark,
     accent: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200/80 dark:border-emerald-800/70',
-    titleEn: 'Official Gazette Grounded',
-    titleGu: 'અધિકૃત સરકારી નિયમો',
-    descEn:
-      'Every eligibility rule and subsidy percentage is aligned with verified government notifications and ministry portals (PM-KISAN, SMAM, PMFBY, NFSM, MIDH, i-Khedut).',
-    descGu:
-      'તમામ યોજનાઓની પાત્રતા અને શરતો કેન્દ્ર સરકાર અને રાજ્ય કૃષિ વિભાગના સત્તાવાર પરિપત્રો અને જી.આર. (G.R.) મુજબ ચકાસવામાં આવે છે.',
-    badge: 'Verified Scheme Rules',
+    titleKey: 'lp_p1_title',
+    descKey: 'lp_p1_desc',
+    badgeKey: 'lp_p1_badge',
   },
   {
     icon: ShieldCheck,
     accent: 'text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/70 border-sky-200/80 dark:border-sky-800/70',
-    titleEn: 'Zero Middleman Access',
-    titleGu: 'ઝીરો વચેટીયા અને દલાલી',
-    descEn:
-      'No commissions or hidden fees. Farmers receive direct links to official application forms alongside a print-ready document checklist.',
-    descGu:
-      'ખેડૂતોને કોઈ પણ એજન્ટને કમિશન ચૂકવવાની જરૂર નથી. સેતુ AI તમને સીધા સરકારી પોર્ટલ પર અરજી કરવાની લિંક અને જરૂરી કાગળોની કિટ આપે છે.',
-    badge: 'Direct DBT to Bank Account',
+    titleKey: 'lp_p2_title',
+    descKey: 'lp_p2_desc',
+    badgeKey: 'lp_p2_badge',
   },
   {
     icon: Languages,
     accent: 'text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/70 border-violet-200/80 dark:border-violet-800/70',
-    titleEn: 'Multilingual & Voice-First',
-    titleGu: 'માતૃભાષા અને વોઈસ સપોર્ટ',
-    descEn:
-      'Designed for rural India with voice input and 11 native languages so farmers can search, evaluate, and read requirements effortlessly.',
-    descGu:
-      'ગુજરાતી, હિન્દી સહિત ૧૧ ભારતીય ભાષાઓમાં ઉપલબ્ધ. ખેડૂતો બોલીને પ્રશ્નો પૂછી શકે છે અને સરળ ભાષામાં માર્ગદર્શન મેળવી શકે છે.',
-    badge: '11 Native Languages',
+    titleKey: 'lp_p3_title',
+    descKey: 'lp_p3_desc',
+    badgeKey: 'lp_p3_badge',
   },
 ];
 
 const HOW_TO_STEPS = [
-  {
-    step: '01',
-    icon: Clock,
-    titleEn: 'Enter Farm Profile',
-    titleGu: 'ખેતીની વિગતો દાખલ કરો',
-    descEn:
-      'Pick your State, District, landholding size (Bigha, Acre, or Hectare), occupation, and category — or scan a 7/12 record photo.',
-    descGu:
-      'ડેશબોર્ડમાં જઈ તમારું રાજ્ય, જિલ્લો, જમીનનું કદ (વીઘા અથવા હેક્ટર), પાક પ્રકાર અને સામાજિક કેટેગરી પસંદ કરો.',
-    meta: 'Under 30 seconds',
-  },
-  {
-    step: '02',
-    icon: Cpu,
-    titleEn: 'Instant Rule Evaluation',
-    titleGu: 'પાત્રતાનું AI વિશ્લેષણ',
-    descEn:
-      'The rule engine evaluates your profile against 929+ scheme criteria and highlights exact benefits and reasons.',
-    descGu:
-      'સેતુ AI ૯૨૯+ યોજનાઓના નિયમો સામે તમારી પ્રોફાઇલ સરખાવશે અને તમે કઈ યોજના માટે લાયક છો તેનો સ્પષ્ટ અહેવાલ દર્શાવશે.',
-    meta: '929+ schemes checked',
-  },
-  {
-    step: '03',
-    icon: FileCheck2,
-    titleEn: 'Prepare Document Kit',
-    titleGu: 'PDF કિટ ડાઉનલોડ કરો',
-    descEn:
-      'Review the exact required documents (7/12, 8-A, Aadhaar, passbook) and generate a print-ready summary for CSC/VCE.',
-    descGu:
-      'જરૂરી દસ્તાવેજોની ચેકલિસ્ટ (૭/૧૨, ૮-અ, આધાર કાર્ડ, બેંક પાસબુક) સાથે પ્રી-ફિલ્ડ અરજી ફોર્મ PDF એક ક્લિકમાં ડાઉનલોડ કરો.',
-    meta: 'Print-ready kit',
-  },
-  {
-    step: '04',
-    icon: Compass,
-    titleEn: 'Apply on Official Portal',
-    titleGu: 'સત્તાવાર પોર્ટલ પર અરજી',
-    descEn:
-      'Open the verified government portal directly from your match card or submit with your printed kit at a Jan Seva Kendra.',
-    descGu:
-      'સેતુ AI માં આપેલી સત્તાવાર પોર્ટલ લિંક પર ક્લિક કરી સીધા સરકારના પોર્ટલ પર જાતે અથવા ગ્રામ પંચાયત VCE દ્વારા અરજી પૂર્ણ કરો.',
-    meta: 'Direct portal links',
-  },
+  { step: '01', icon: Clock, titleKey: 'lp_s1_title', descKey: 'lp_s1_desc', metaKey: 'lp_s1_meta' },
+  { step: '02', icon: Cpu, titleKey: 'lp_s2_title', descKey: 'lp_s2_desc', metaKey: 'lp_s2_meta' },
+  { step: '03', icon: FileCheck2, titleKey: 'lp_s3_title', descKey: 'lp_s3_desc', metaKey: 'lp_s3_meta' },
+  { step: '04', icon: Compass, titleKey: 'lp_s4_title', descKey: 'lp_s4_desc', metaKey: 'lp_s4_meta' },
 ];
 
 const CORE_FEATURES = [
@@ -180,106 +113,57 @@ const CORE_FEATURES = [
     icon: Target,
     tag: 'Rules + 7/12 OCR',
     iconBg: 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800/70',
-    titleEn: 'Eligibility Calculator',
-    titleGu: 'પાત્રતા કેલ્ક્યુલેટર',
-    descEn:
-      'Deterministic evaluation across landholding, state, income, occupation, and category — with 7/12 & Aadhaar photo auto-fill.',
-    descGu:
-      'તમારી જમીન અને પાકના આધારે સેતુ AI તરત જ નક્કી કરે છે કે તમે કઈ સબસિડી યોજનાઓ માટે લાયક છો.',
+    titleKey: 'lp_f1_title',
+    descKey: 'lp_f1_desc',
   },
   {
     tab: 'schemes',
     icon: BookOpen,
     tag: '929+ Schemes',
     iconBg: 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-400 border-blue-200/80 dark:border-blue-800/70',
-    titleEn: 'Scheme Directory',
-    titleGu: '૯૨૯+ યોજનાઓની ડિરેક્ટરી',
-    descEn:
-      'Search Central and State schemes by state, department, or keyword with subsidy breakdowns and direct application links.',
-    descGu:
-      'કેન્દ્ર અને તમામ રાજ્યોની ખેતી, બાગાયત, પશુપાલન અને કૃષિ ઓજારોની સબસિડીઓ શોધો અને ફિલ્ટર કરો.',
+    titleKey: 'lp_f2_title',
+    descKey: 'lp_f2_desc',
   },
   {
     tab: 'chat',
     icon: MessageSquare,
     tag: 'Hybrid FAISS RAG',
     iconBg: 'bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-400 border-violet-200/80 dark:border-violet-800/70',
-    titleEn: 'Krishi Sathi AI Assistant',
-    titleGu: 'કૃષિ સાથી AI સહાયક',
-    descEn:
-      'Ask scheme questions via text or voice in 11 languages, backed by hybrid vector + keyword retrieval and official citations.',
-    descGu:
-      'તમારી માતૃભાષામાં બોલીને કે લખીને યોજનાઓ, અરજી પ્રક્રિયા અને સરકારી સહાય અંગે કોઈપણ પ્રશ્ન પૂછો.',
+    titleKey: 'lp_f3_title',
+    descKey: 'lp_f3_desc',
   },
   {
     tab: 'mandi',
     icon: BarChart3,
     tag: 'Daily APMC + PMFBY',
     iconBg: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border-amber-200/80 dark:border-amber-800/70',
-    titleEn: 'Mandi Rates & Weather',
-    titleGu: 'APMC મંડી ભાવ & હવામાન',
-    descEn:
-      'District commodity prices across APMC yards paired with PMFBY weather advisories to help time harvest and sales.',
-    descGu:
-      'તમારા જિલ્લાની મંડીઓમાં કપાસ, મગફળી, ઘઉં અને જીરાના તાજા દૈનિક બજાર ભાવ અને હવામાનની આગાહી જુઓ.',
+    titleKey: 'lp_f4_title',
+    descKey: 'lp_f4_desc',
   },
   {
     tab: 'locator',
     icon: MapPin,
     tag: 'All 36 States & PINs',
     iconBg: 'bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-400 border-teal-200/80 dark:border-teal-800/70',
-    titleEn: 'KVK & CSC Center Locator',
-    titleGu: 'કૃષિ કેન્દ્ર & CSC લોકેટર',
-    descEn:
-      'Locate Krishi Vigyan Kendras, Common Service Centers, and authorized equipment dealers by state, district, or PIN code.',
-    descGu:
-      'તમારા વિસ્તારના કૃષિ વિજ્ઞાન કેન્દ્રો (KVK), સામાન્ય સેવા કેન્દ્રો (CSC) અને ગ્રામ પંચાયત કચેરીઓ શોધો.',
+    titleKey: 'lp_f5_title',
+    descKey: 'lp_f5_desc',
   },
   {
     tab: 'documents',
     icon: FileText,
     tag: 'Checklist & Portals',
     iconBg: 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/70',
-    titleEn: 'Documents & Regulations',
-    titleGu: 'દસ્તાવેજો & પ્રિન્ટેબલ કિટ',
-    descEn:
-      'Step-by-step checklists for 7/12, 8-A, NPCI Aadhaar seeding, and official portal requirements before submitting.',
-    descGu:
-      'ગ્રામ પંચાયતના VCE ઓપરેટર અથવા બેંકમાં રજૂ કરવા માટે સંપૂર્ણ તૈયાર પીડીએફ કિટ અને દસ્તાવેજ માર્ગદર્શિકા જુઓ.',
+    titleKey: 'lp_f6_title',
+    descKey: 'lp_f6_desc',
   },
 ];
 
 const FAQ_ITEMS = [
-  {
-    qEn: 'Is Setu AI completely free to use?',
-    qGu: 'શું સેતુ AI નો ઉપયોગ કરવા માટે કોઈ ફી ચૂકવવી પડે છે?',
-    aEn: 'Yes. Setu AI is 100% free for Indian farmers, village VCEs, and citizens. There are no subscription charges, registration fees, or middleman commissions.',
-    aGu: 'ના, સેતુ AI ખેડૂતો માટે ૧૦૦% સંપૂર્ણ મફત છે. કોઈપણ યોજના તપાસવા, પાત્રતા ગણવા કે પીડીએફ કિટ ડાઉનલોડ કરવા માટે એક પણ રૂપિયો ચૂકવવો પડતો નથી.',
-  },
-  {
-    qEn: 'Do I need an account to explore the platform?',
-    qGu: 'શું મારે વેબસાઇટ જોવા માટે ખાતું (Account) બનાવવું જરૂરી છે?',
-    aEn: 'No account is required to browse all 929+ schemes, test the AI assistant, or check APMC Mandi rates and center locations. Creating a free account is optional to save your profile.',
-    aGu: 'ના! તમે ડેશબોર્ડમાં સીધા ગેસ્ટ (અતિથિ) તરીકે પ્રવેશીને તમામ યોજનાઓ અને AI સહાયક વાપરી શકો છો. જો તમે તમારી જમીનની માહિતી સાચવી રાખવા માંગતા હોવ તો મફત રજીસ્ટ્રેશન કરી શકો છો.',
-  },
-  {
-    qEn: 'Which documents are usually required for agricultural subsidies?',
-    qGu: 'સરકારી સબસિડીની અરજી માટે સામાન્ય રીતે કયા દસ્તાવેજોની જરૂર પડે છે?',
-    aEn: 'Most schemes require: (1) 7/12 & 8-A land records / RoR, (2) Aadhaar Card, (3) Aadhaar-seeded Bank Passbook with IFSC, (4) Caste certificate (if claiming SC/ST/OBC benefits), and (5) Aadhaar-linked mobile number.',
-    aGu: 'મુખ્ય દસ્તાવેજોમાં: (૧) જમીનનો ૭/૧૨ અને ૮-અ ઉતારો, (૨) આધાર કાર્ડ, (૩) બેંક પાસબુક (Aadhaar સાથે લિંક), (૪) જાતિનું પ્રમાણપત્ર (જો લાગુ પડતું હોય), અને (૫) મોબાઈલ નંબર જે આધાર સાથે જોડાયેલ હોય.',
-  },
-  {
-    qEn: 'Does Setu AI submit the application directly to the government?',
-    qGu: 'શું સેતુ AI સીધી સરકારમાં અરજી જમા કરે છે?',
-    aEn: 'Setu AI prepares your eligibility assessment and document checklist, then links you directly to official government portals (i-Khedut, PM-KISAN, PMFBY) or helps you submit with your printed kit at a local CSC.',
-    aGu: 'સેતુ AI એ પાત્રતા વિશ્લેષણ અને કિટ તૈયાર કરતું એન્જિન છે. અંતિમ અરજી સબમિટ કરવા માટે સેતુ AI તમને સંબંધિત સત્તાવાર પોર્ટલ (જેમ કે i-Khedut, PM-KISAN વગેરે) ની સીધી લિંક આપે છે.',
-  },
-  {
-    qEn: 'Who can I contact for official scheme support?',
-    qGu: 'મને કોઈ ટેકનિકલ પ્રશ્ન અથવા યોજના વિશે મુશ્કેલી હોય તો કોનો સંપર્ક કરવો?',
-    aEn: 'You can ask Krishi Sathi AI anytime in your preferred language, or dial the Government of India Kisan Call Center toll-free helpline at 1800-180-1551 (or 1551), available 24x7 in 22 languages.',
-    aGu: 'તમે સેતુ AI માં કૃષિ સાથી AI સહાયકને તમારી ભાષામાં પૂછી શકો છો. ઉપરાંત, ભારત સરકારના કિસાન કોલ સેન્ટર ટોલ-ફ્રી નંબર ૧૮૦૦-૧૮૦-૧૫૫૧ (અથવા ૧૫૫૧) પર ૨૪x૭ નિઃશુલ્ક વાત કરી શકો છો.',
-  },
+  { qKey: 'lp_q1', aKey: 'lp_a1' },
+  { qKey: 'lp_q2', aKey: 'lp_a2' },
+  { qKey: 'lp_q3', aKey: 'lp_a3' },
+  { qKey: 'lp_q4', aKey: 'lp_a4' },
+  { qKey: 'lp_q5', aKey: 'lp_a5' },
 ];
 
 const FOOTER_LINKS = [
@@ -303,8 +187,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const toggleFaq = (index: number) => {
     setOpenFaq((prev) => (prev === index ? null : index));
   };
-
-  const isGujarati = currentLang === 'Gujarati';
 
   return (
     <div className="min-h-screen bg-[#fafaf9] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
@@ -331,7 +213,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </span>
               </div>
               <span className="hidden md:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                Agritech Welfare Intelligence
+                {getText('lp_tagline', currentLang)}
               </span>
             </div>
           </div>
@@ -343,7 +225,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 href={nav.href}
                 className="px-3.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition"
               >
-                {pickLocale(currentLang, nav)}
+                {getText(nav.key, currentLang)}
               </a>
             ))}
           </nav>
@@ -373,7 +255,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onClick={onLogout}
                     className="px-2.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition"
                   >
-                    Sign Out
+                    {getText('sb_sign_out', currentLang)}
                   </button>
                 </>
               ) : (
@@ -388,7 +270,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onClick={() => onNavigate('dashboard')}
                     className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center space-x-1.5 whitespace-nowrap"
                   >
-                    <span>{pickLocale(currentLang, { en: 'Open App', gu: 'એપ ખોલો', hi: 'ऐप खोलें', mr: 'अॅप उघडा' })}</span>
+                    <span>{getText('lp_open_app', currentLang)}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -416,7 +298,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                 >
-                  {pickLocale(currentLang, { en: nav.mobileEn, gu: nav.gu, hi: nav.hi, mr: nav.mr })}
+                  {getText(nav.key, currentLang)}
                 </a>
               ))}
             </div>
@@ -430,7 +312,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg flex items-center justify-center space-x-2"
               >
                 <LayoutDashboard className="w-4 h-4" />
-                <span>{isGujarati ? 'ડેશબોર્ડ ખોલો' : 'Open Eligibility Workspace'}</span>
+                <span>{getText('lp_open_workspace', currentLang)}</span>
               </button>
 
               {!currentUser ? (
@@ -443,7 +325,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="py-2 px-3 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg flex items-center justify-center space-x-1.5"
                   >
                     <LogIn className="w-3.5 h-3.5" />
-                    <span>Sign in</span>
+                    <span>{getText('sign_in', currentLang)}</span>
                   </button>
                   <button
                     onClick={() => {
@@ -453,7 +335,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="py-2 px-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs rounded-lg flex items-center justify-center space-x-1.5"
                   >
                     <UserPlus className="w-3.5 h-3.5" />
-                    <span>Register</span>
+                    <span>{getText('lp_register', currentLang)}</span>
                   </button>
                 </div>
               ) : (
@@ -464,7 +346,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   }}
                   className="w-full py-2 text-rose-600 font-semibold text-xs rounded-lg text-center"
                 >
-                  Sign out
+                  {getText('sb_sign_out', currentLang)}
                 </button>
               )}
             </div>
@@ -488,54 +370,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-semibold border border-emerald-200/90 dark:border-emerald-800/70 shadow-xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                 <span>
-                  {pickLocale(currentLang, {
-                    en: 'Indian Agricultural Welfare & Subsidy Intelligence',
-                    gu: 'ભારતીય ખેડૂતો માટે સત્તાવાર કૃષિ સહાય માર્ગદર્શક',
-                    hi: 'भारतीय किसानों के लिए आधिकारिक कृषि सहायता मार्गदर्शक',
-                    mr: 'भारतीय शेतकऱ्यांसाठी अधिकृत कृषी अनुदान व योजना मार्गदर्शक',
-                  })}
+                  {getText('lp_hero_pill', currentLang)}
                 </span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
-                {isGujarati ? (
-                  <>
-                    ખેડૂતો અને સરકારી સબસિડી વચ્ચેનો{' '}
-                    <span className="text-emerald-700 dark:text-emerald-400">
-                      વિશ્વસનીય ડિજિટલ સેતુ
-                    </span>
-                  </>
-                ) : currentLang === 'Marathi' ? (
-                  <>
-                    तुम्ही पात्र असलेले प्रत्येक कृषी अनुदान{' '}
-                    <span className="text-emerald-700 dark:text-emerald-400">
-                      एका मिनिटापेक्षा कमी वेळात शोधा.
-                    </span>
-                  </>
-                ) : currentLang === 'Hindi' ? (
-                  <>
-                    आपके लिए पात्र हर सरकारी कृषि सब्सिडी{' '}
-                    <span className="text-emerald-700 dark:text-emerald-400">
-                      एक मिनट से कम समय में खोजें।
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Find every agricultural subsidy you qualify for,{' '}
-                    <span className="text-emerald-700 dark:text-emerald-400">
-                      in under a minute.
-                    </span>
-                  </>
-                )}
+                {getText('lp_hero_h1_pre', currentLang)}{' '}
+                <span className="text-emerald-700 dark:text-emerald-400">
+                  {getText('lp_hero_h1_hi', currentLang)}
+                </span>
               </h1>
 
               <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                {pickLocale(currentLang, {
-                  en: 'Setu AI evaluates 929+ Central and State scheme rulebooks against your farmland profile, auto-fills fields from 7/12 land records, tracks APMC mandi rates, and answers in 11 languages — with zero middlemen.',
-                  gu: 'સેતુ AI ખેડૂતોને તેમની જમીન, પાક અને શ્રેણી મુજબ મળવાપાત્ર ૯૨૯+ કેન્દ્રીય અને રાજ્ય સબસિડીઓની પાત્રતા ગણતરી, 7/12 દસ્તાવેજ સ્કેન અને સત્તાવાર અરજી માર્ગદર્શન ૧૦૦% મફતમાં પૂરું પાડે છે.',
-                  hi: 'सेतु AI आपकी जमीन और फसल के अनुसार 929+ केंद्र व राज्य योजनाओं की पात्रता जांच, 7/12 स्कैन और लाइव मंडी भाव 11 भाषाओं में 100% मुफ्त प्रदान करता है।',
-                  mr: 'सेतू AI तुमच्या जमिनीनुसार ९२९+ केंद्र व राज्य शासकीय योजनांची पात्रता तपासणी, ७/१२ कागदपत्र स्कॅन आणि थेट मंडी भाव ११ भाषांमध्ये १००% मोफत उपलब्ध करून देते.',
-                })}
+                {getText('lp_hero_sub', currentLang)}
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
@@ -543,14 +390,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => onNavigate('dashboard')}
                   className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition flex items-center justify-center space-x-2"
                 >
-                  <span>
-                    {pickLocale(currentLang, {
-                      en: 'Check Eligibility Now',
-                      gu: 'ખેડૂત ડેશબોર્ડ ખોલો',
-                      hi: 'पात्रता जांचें',
-                      mr: 'आताच पात्रता तपासा',
-                    })}
-                  </span>
+                  <span>{getText('lp_cta_check', currentLang)}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
 
@@ -559,14 +399,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="px-5 py-3.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-sm rounded-xl border border-slate-300 dark:border-slate-700 shadow-xs transition flex items-center justify-center space-x-2"
                 >
                   <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                  <span>
-                    {pickLocale(currentLang, {
-                      en: 'How it works',
-                      gu: 'ઉપયોગ માર્ગદર્શિકા',
-                      hi: 'यह कैसे काम करता है',
-                      mr: 'हे कसे कार्य करते',
-                    })}
-                  </span>
+                  <span>{getText('lp_cta_how', currentLang)}</span>
                 </a>
 
                 {!currentUser && (
@@ -575,14 +408,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     className="px-4 py-3.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-1.5"
                   >
                     <UserPlus className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span>
-                      {pickLocale(currentLang, {
-                        en: 'Create Profile',
-                        gu: 'મફત રજીસ્ટ્રેશન',
-                        hi: 'प्रोफ़ाइल बनाएं',
-                        mr: 'प्रोफाइल तयार करा',
-                      })}
-                    </span>
+                    <span>{getText('lp_cta_create', currentLang)}</span>
                   </button>
                 )}
               </div>
@@ -591,12 +417,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="pt-2">
                 <div className="inline-flex flex-col sm:flex-row items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {pickLocale(currentLang, {
-                      en: 'Instant Demo (no sign-in):',
-                      gu: 'લોગિન વગર તરત અજમાવો:',
-                      hi: 'लॉगिन के बिना तुरंत आज़माएं:',
-                      mr: 'लॉगिनशिवाय लगेच वापरा:',
-                    })}
+                    {getText('lp_demo_label', currentLang)}
                   </span>
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {INSTANT_DEMO_ACTIONS.map((item) => {
@@ -608,7 +429,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center space-x-1.5 shadow-2xs"
                         >
                           <Icon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                          <span>{pickLocale(currentLang, item)}</span>
+                          <span>{getText(item.key, currentLang)}</span>
                         </button>
                       );
                     })}
@@ -625,11 +446,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="flex items-center space-x-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      Eligibility Snapshot • Gujarat (1.5 Ha)
+                      {getText('lp_preview_header', currentLang)}
                     </span>
                   </div>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                    52 Matched
+                    {getText('lp_preview_matched', currentLang)}
                   </span>
                 </div>
 
@@ -656,7 +477,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </div>
                       <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-md bg-emerald-100/80 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold shrink-0">
                         <Check className="w-3 h-3" />
-                        <span>{s.match}</span>
+                        <span>{getText('lp_preview_eligible', currentLang)}</span>
                       </span>
                     </div>
                   ))}
@@ -669,10 +490,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     >
                       <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
                         <ScanLine className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                        <span>7/12 OCR Scan</span>
+                        <span>{getText('lp_preview_ocr', currentLang)}</span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Auto-fill from photo
+                        {getText('lp_preview_ocr_sub', currentLang)}
                       </p>
                     </button>
                     <button
@@ -681,10 +502,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     >
                       <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
                         <BarChart3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        <span>APMC Rajkot</span>
+                        <span>{getText('lp_preview_apmc', currentLang)}</span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Live daily mandi rates
+                        {getText('lp_preview_apmc_sub', currentLang)}
                       </p>
                     </button>
                   </div>
@@ -705,10 +526,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   {m.value}
                 </span>
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1 block">
-                  {pickLocale(currentLang, { en: m.labelEn, gu: m.labelGu, hi: m.labelHi, mr: m.labelMr })}
+                  {getText(m.labelKey, currentLang)}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
-                  {m.sub}
+                  {getText(m.subKey, currentLang)}
                 </span>
               </div>
             ))}
@@ -720,15 +541,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section id="about-platform" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-            Platform Architecture
+            {getText('lp_arch_eyebrow', currentLang)}
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
-            {isGujarati ? 'સેતુ AI શું છે અને ખેડૂતોને કઈ રીતે મદદ કરે છે?' : 'Built for clarity, accuracy, and rural accessibility'}
+            {getText('lp_arch_title', currentLang)}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">
-            {isGujarati
-              ? 'હજારો સરકારી યોજનાઓ હોવા છતાં, માહિતીના અભાવ અને વચેટીયાઓના કારણે લાખો ખેડૂતો તેમના હકની સબસિડી મેળવી શકતા નથી. સેતુ AI આ સમસ્યાનો કાયમી ડિજિટલ ઉકેલ છે.'
-              : 'Millions of farmers miss subsidies due to fragmented PDFs and middlemen. Setu AI pairs deterministic rule matching with multilingual guidance.'}
+            {getText('lp_arch_sub', currentLang)}
           </p>
         </div>
 
@@ -737,7 +556,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             const Icon = pillar.icon;
             return (
               <div
-                key={pillar.titleEn}
+                key={pillar.titleKey}
                 className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.05)] hover:shadow-md transition-shadow flex flex-col justify-between"
               >
                 <div className="space-y-4">
@@ -745,15 +564,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    {isGujarati ? pillar.titleGu : pillar.titleEn}
+                    {getText(pillar.titleKey, currentLang)}
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {isGujarati ? pillar.descGu : pillar.descEn}
+                    {getText(pillar.descKey, currentLang)}
                   </p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
-                  <span>{pillar.badge}</span>
+                  <span>{getText(pillar.badgeKey, currentLang)}</span>
                 </div>
               </div>
             );
@@ -767,22 +586,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                Workflow
+                {getText('lp_wf_eyebrow', currentLang)}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
-                {isGujarati ? 'સેતુ AI નો ઉપયોગ કેવી રીતે કરવો?' : 'From land profile to official submission in 4 steps'}
+                {getText('lp_wf_title', currentLang)}
               </h2>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
-                {isGujarati
-                  ? 'કોઈ જટિલ પ્રક્રિયા નથી. માત્ર થોડી મિનિટોમાં તમારી સબસિડી પાત્રતા ચકાસો અને અરજીની તૈયારી કરો.'
-                  : 'Designed so farmers, village VCEs, and agriculture officers can verify eligibility in seconds.'}
+                {getText('lp_wf_sub', currentLang)}
               </p>
             </div>
             <button
               onClick={() => onNavigate('dashboard')}
               className="self-start md:self-auto px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl transition inline-flex items-center space-x-2 shrink-0"
             >
-              <span>{isGujarati ? 'ડેશબોર્ડ ખોલો' : 'Open Workspace'}</span>
+              <span>{getText('lp_open_ws_short', currentLang)}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
@@ -798,19 +615,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold font-mono text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/80 px-2.5 py-1 rounded-md border border-emerald-200/80 dark:border-emerald-800/70">
-                        Step {item.step}
+                        {getText('lp_step_word', currentLang)} {item.step}
                       </span>
                       <Icon className="w-4 h-4 text-slate-400" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                      {isGujarati ? item.titleGu : item.titleEn}
+                      {getText(item.titleKey, currentLang)}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                      {isGujarati ? item.descGu : item.descEn}
+                      {getText(item.descKey, currentLang)}
                     </p>
                   </div>
                   <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {item.meta}
+                    {getText(item.metaKey, currentLang)}
                   </div>
                 </div>
               );
@@ -823,15 +640,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section id="core-features" className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-            Modules
+            {getText('lp_mod_eyebrow', currentLang)}
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
-            {isGujarati ? 'સેતુ AI માં ઉપલબ્ધ મુખ્ય ડિજિટલ સાધનો' : 'Six integrated tools in one workspace'}
+            {getText('lp_mod_title', currentLang)}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
-            {isGujarati
-              ? 'યોજના શોધવાથી લઈને મંડી ભાવ અને હવામાન સુધી, ખેડૂત માટે જરૂરી તમામ સાધનો એક જ સ્થળે.'
-              : 'Click any module below to jump straight into the live interactive tool.'}
+            {getText('lp_mod_sub', currentLang)}
           </p>
         </div>
 
@@ -840,7 +655,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             const Icon = feat.icon;
             return (
               <div
-                key={feat.tab + feat.titleEn}
+                key={feat.tab + feat.titleKey}
                 onClick={() => onNavigate('dashboard', feat.tab)}
                 className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.04)] hover:shadow-md hover:-translate-y-0.5 hover:border-emerald-600/50 dark:hover:border-emerald-500/60 cursor-pointer transition-all group flex flex-col justify-between"
               >
@@ -854,11 +669,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5 flex items-center justify-between">
-                    <span>{isGujarati ? feat.titleGu : feat.titleEn}</span>
+                    <span>{getText(feat.titleKey, currentLang)}</span>
                     <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition shrink-0" />
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {isGujarati ? feat.descGu : feat.descEn}
+                    {getText(feat.descKey, currentLang)}
                   </p>
                 </div>
               </div>
@@ -872,10 +687,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-              FAQ
+              {getText('lp_nav_faq', currentLang)}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
-              {isGujarati ? 'વારંવાર પૂછાતા પ્રશ્નો' : 'Common questions'}
+              {getText('lp_faq_title', currentLang)}
             </h2>
           </div>
 
@@ -889,7 +704,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onClick={() => toggleFaq(idx)}
                     className="w-full text-left font-semibold text-sm sm:text-base text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <span>{isGujarati ? faq.qGu : faq.qEn}</span>
+                    <span>{getText(faq.qKey, currentLang)}</span>
                     <ChevronDown
                       className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-emerald-700 dark:text-emerald-400' : ''
@@ -898,7 +713,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </button>
                   {isOpen && (
                     <p className="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pr-6">
-                      {isGujarati ? faq.aGu : faq.aEn}
+                      {getText(faq.aKey, currentLang)}
                     </p>
                   )}
                 </div>
@@ -916,23 +731,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="bg-slate-900 dark:bg-slate-900 border border-slate-800 rounded-2xl p-8 sm:p-12 text-white flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-lg">
           <div className="max-w-xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Free Public Service
+              {getText('lp_callout_eyebrow', currentLang)}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              {pickLocale(currentLang, {
-                en: 'Check your eligible farmland subsidies now',
-                gu: 'આજે જ તમારા ખેતર માટે મળવાપાત્ર સબસિડીઓ શોધો',
-                hi: 'अभी अपने खेत के लिए पात्र सरकारी सब्सिडी जांचें',
-                mr: 'आताच तुमच्या शेतासाठी पात्र शासकीय अनुदाने तपासा',
-              })}
+              {getText('lp_callout_title', currentLang)}
             </h2>
             <p className="text-slate-300 text-sm">
-              {pickLocale(currentLang, {
-                en: 'Zero subscription fees, zero middlemen. Open the workspace to evaluate 929+ schemes.',
-                gu: 'ઝીરો ખર્ચ, કોઈ એજન્ટ નહીં. સેતુ AI ડેશબોર્ડ ખોલો અને સરકારી યોજનાઓનો લાભ મેળવો.',
-                hi: 'शून्य शुल्क, कोई बिचौलिया नहीं। 929+ योजनाओं की जांच के लिए डैशबोर्ड खोलें।',
-                mr: 'शून्य शुल्क, कोणताही दलाल नाही. ९२९+ योजना तपासण्यासाठी डॅशबोर्ड उघडा.',
-              })}
+              {getText('lp_callout_sub', currentLang)}
             </p>
           </div>
 
@@ -941,14 +746,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => onNavigate('dashboard')}
               className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center space-x-2"
             >
-              <span>
-                {pickLocale(currentLang, {
-                  en: 'Launch Workspace',
-                  gu: 'ડેશબોર્ડ ખોલો',
-                  hi: 'डैशबोर्ड खोलें',
-                  mr: 'डॅशबोर्ड उघडा',
-                })}
-              </span>
+              <span>{getText('lp_callout_btn', currentLang)}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 
@@ -957,7 +755,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm rounded-xl border border-slate-700 transition flex items-center justify-center space-x-2"
             >
               <PhoneCall className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Helpline 1551</span>
+              <span>{getText('lp_helpline_1551', currentLang)}</span>
             </a>
           </div>
         </div>
@@ -987,7 +785,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="px-3.5 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold flex items-center space-x-1.5 transition"
               >
                 <Share2 className="w-3.5 h-3.5 shrink-0" />
-                <span>{isGujarati ? 'WhatsApp પર શેર કરો' : 'Share on WhatsApp'}</span>
+                <span>{getText('share_btn', currentLang)}</span>
               </a>
               <a
                 href="tel:1551"

@@ -289,11 +289,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             )}
             <a
               href={buildWhatsAppShareUrl(
-                currentLang === 'Gujarati'
-                  ? `🌾 મેં Setu AI પર મારા ખેતર માટે ${results.eligible_count} સરકારી સબસિડી યોજનાઓ શોધી! તમે પણ ૧૦૦% મફત તપાસો:\n${SITE_URL}`
-                  : currentLang === 'Marathi'
-                  ? `🌾 मी Setu AI वर माझ्या शेतासाठी ${results.eligible_count} शासकीय अनुदान योजना शोधल्या! तुम्हीही १००% मोफत तपासा:\n${SITE_URL}`
-                  : `🌾 I found ${results.eligible_count} government farmer subsidies I qualify for on Setu AI! Check your eligibility across 929+ schemes free:\n${SITE_URL}`
+                getText('rv_whatsapp_tpl', currentLang)
+                  .replace('{count}', String(results.eligible_count))
+                  .replace('{url}', SITE_URL)
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -352,7 +350,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5">
                   <span>🚜</span>
-                  <span>ગુજરાત રાજ્ય પોર્ટલ એકીકરણ</span>
+                  <span>{getText('rv_ikhedut_badge', currentLang)}</span>
                 </span>
                 <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-md text-[11px] font-semibold">
                   ikhedut.gujarat.gov.in
@@ -360,18 +358,17 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               </div>
               
               <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-                <span>i-Khedut Portal Gujarat (આઈ-ખેડૂત સબસિડી પોર્ટલ)</span>
+                <span>{getText('rv_ikhedut_title', currentLang)}</span>
               </h3>
               
               <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                ગુજરાત સરકાર દ્વારા ખેતી, બાગાયત, પશુપાલન અને ખેત ઓજારો (ટ્રેક્ટર સહાય, કાંટાળી તારની વાડ, ડ્રીપ-સ્પ્રિંકલર, દેશી ગાય નિભાવ, પાણીની પાઇપલાઇન) માટેની તમામ સબસિડી સહાય મેળવવા માટેનું સત્તાવાર પોર્ટલ.
+                {getText('rv_ikhedut_desc', currentLang)}
               </p>
 
               <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-emerald-200">
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ 7/12 & 8-અ કોમ્પ્યુટરાઈઝ્ડ નકલ</span>
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ આધાર કાર્ડ</span>
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ બેંક પાસબુક</span>
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ ગ્રામ પંચાયત VCE / CSC કેન્દ્ર</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_satbara_title', currentLang)}</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_aadhaar_title', currentLang)}</span>
+                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_passbook_title', currentLang)}</span>
               </div>
             </div>
 
@@ -382,11 +379,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 rel="noopener noreferrer"
                 className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-center"
               >
-                <span>i-Khedut પોર્ટલ પર અરજી કરો 🚜</span>
+                <span>{getText('rv_ikhedut_cta', currentLang)}</span>
                 <ExternalLink className="w-4 h-4 text-slate-950" />
               </a>
               <span className="text-[11px] text-emerald-300 text-center font-medium">
-                અધિકૃત સરકારી અરજી લિંક
+                {getText('rv_ikhedut_official', currentLang)}
               </span>
             </div>
           </div>
@@ -561,7 +558,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 <span className="p-2 bg-emerald-100 dark:bg-emerald-950 rounded-xl text-emerald-600 dark:text-emerald-400">
                   <MessageCircle className="w-5 h-5 text-[#25D366]" />
                 </span>
-                <span>Get WhatsApp & SMS Scheme Alerts</span>
+                <span>{getText('rv_alert_title', currentLang)}</span>
               </h3>
               <button
                 onClick={() => {
@@ -576,7 +573,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             </div>
 
             <p className="text-xs text-gray-600 dark:text-slate-400 mb-4">
-              Enter your WhatsApp number to receive an <strong>instant welcome greeting</strong> and deadline reminders for <strong>{alertModalScheme.scheme_name}</strong>.
+              {getText('rv_alert_desc_tpl', currentLang).replace('{scheme}', alertModalScheme.scheme_name)}
             </p>
 
             {alertSuccess && alertResult ? (
@@ -584,10 +581,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 <div className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800">
                   <div className="flex items-center space-x-2 text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">
                     <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    <span>WhatsApp Alert Service Activated!</span>
+                    <span>{getText('rv_alert_active_title', currentLang)}</span>
                   </div>
                   <p className="text-xs text-emerald-800 dark:text-emerald-300">
-                    A personalized welcome message has been prepared for <strong>{alertResult.phone_number}</strong>.
+                    {getText('rv_alert_active_desc_tpl', currentLang).replace('{phone}', alertResult.phone_number)}
                   </p>
                 </div>
 
@@ -612,7 +609,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       className="w-full py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl flex items-center justify-center space-x-2 transition shadow-md shadow-[#25D366]/20 text-sm"
                     >
                       <MessageCircle className="w-5 h-5" />
-                      <span>Open in WhatsApp & Chat Now</span>
+                      <span>{getText('rv_alert_open_wa', currentLang)}</span>
                     </a>
                   )}
                   <button
@@ -624,7 +621,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     }}
                     className="w-full py-2 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-300 font-semibold rounded-xl text-xs transition"
                   >
-                    Done / થઈ ગયું ✓
+                    {getText('rv_alert_done', currentLang)}
                   </button>
                 </div>
               </div>
@@ -637,7 +634,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 )}
                 <div>
                   <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 uppercase mb-1">
-                    WhatsApp / Mobile Number
+                    {getText('rv_alert_wa_label', currentLang)}
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -648,14 +645,14 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       pattern="[0-9]{10}"
                       value={phoneNumber.replace(/^\+91/, '')}
                       onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                      placeholder="Enter 10-digit mobile number"
+                      placeholder={getText('auth_phone_placeholder', currentLang)}
                       className="w-full bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl pl-16 pr-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                       required
                       autoFocus
                     />
                   </div>
                   <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1.5">
-                    We will immediately send a <strong>"🌾 Hiii!"</strong> welcome message and alert you when portal deadlines approach.
+                    {getText('rv_alert_wa_hint', currentLang)}
                   </p>
                 </div>
 
@@ -665,7 +662,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     onClick={() => setAlertModalScheme(null)}
                     className="px-4 py-2 text-xs font-bold text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg transition"
                   >
-                    Cancel
+                    {getText('rv_alert_cancel', currentLang)}
                   </button>
                   <button
                     type="submit"
@@ -673,11 +670,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center space-x-1.5"
                   >
                     {isSubscribing ? (
-                      <span>Sending Hiii Message...</span>
+                      <span>{getText('rv_alert_sending', currentLang)}</span>
                     ) : (
                       <>
                         <MessageCircle className="w-4 h-4" />
-                        <span>Send WhatsApp Greeting</span>
+                        <span>{getText('rv_alert_send', currentLang)}</span>
                       </>
                     )}
                   </button>

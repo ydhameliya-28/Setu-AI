@@ -166,7 +166,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'eligibility',
       label: getNavLabel('eligibility', currentLang),
       icon: CheckCircle2,
-      badge: 'Step 1',
+      badge: getText('badge_step1', currentLang),
     },
     {
       id: 'chat',
@@ -178,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'mandi',
       label: getNavLabel('mandi', currentLang),
       icon: TrendingUp,
-      badge: 'Live',
+      badge: getText('badge_live', currentLang),
     },
     {
       id: 'locator',
@@ -195,13 +195,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'crop_doctor',
       label: getNavLabel('crop_doctor', currentLang),
       icon: ScanLine,
-      badge: 'New',
+      badge: getText('badge_new', currentLang),
     },
     {
       id: 'documents',
       label: getNavLabel('documents', currentLang),
       icon: FileCheck,
-      badge: 'Rules',
+      badge: getText('badge_rules', currentLang),
     },
   ];
 
@@ -271,14 +271,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center space-x-2.5 min-w-0">
                 <Home className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">Home Overview</span>
+                  <span className="truncate">{getText('sb_home_overview', currentLang)}</span>
                 )}
               </div>
             </button>
           )}
 
           <div className={`px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${isCollapsed ? 'hidden' : 'block'}`}>
-            Services & Features
+            {getText('sb_services', currentLang)}
           </div>
 
           {navItems.map((item) => {
@@ -332,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center space-x-2.5 min-w-0">
                 <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">i-Khedut Portal (Gujarat)</span>
+                  <span className="truncate">{getText('sb_ikhedut_gujarat', currentLang)}</span>
                 )}
               </div>
               {!isCollapsed && (
@@ -359,12 +359,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Moon className="w-4 h-4 text-indigo-500 shrink-0" />
               )}
               {!isCollapsed && (
-                <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
+                <span>{isDarkMode ? getText('sb_light_mode', currentLang) : getText('sb_dark_mode', currentLang)}</span>
               )}
             </div>
             {!isCollapsed && (
               <span className="text-[10px] uppercase font-bold text-slate-400">
-                {isDarkMode ? 'ON' : 'OFF'}
+                {isDarkMode ? getText('sb_on', currentLang) : getText('sb_off', currentLang)}
               </span>
             )}
           </button>
@@ -435,12 +435,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }`}>
               {!isCollapsed ? (
                 <div className="flex items-center justify-between">
-                  <span className="truncate">Guest Farmer</span>
+                  <span className="truncate">{getText('sb_guest_farmer', currentLang)}</span>
                   <button 
                     onClick={onSignIn || onLogout}
                     className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline text-xs"
                   >
-                    Sign In
+                    {getText('sign_in', currentLang)}
                   </button>
                 </div>
               ) : (
@@ -460,7 +460,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ) : (
               <div className="flex items-center space-x-1.5">
                 <ChevronLeft className="w-4 h-4" />
-                <span>Collapse Menu</span>
+                <span>{getText('sb_collapse', currentLang)}</span>
               </div>
             )}
           </button>

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { fetchReviews, submitReview } from '../lib/api';
 import { ReviewItem, ReviewsListResponse } from '../lib/types';
-import { getText, pickLocale } from '../lib/translations';
+import { getText } from '../lib/translations';
 
 interface ReviewsSectionProps {
   currentLang: string;
@@ -94,7 +94,6 @@ function formatReviewDate(iso?: string | null): string {
 }
 
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) => {
-  const isGujarati = currentLang === 'Gujarati';
 
   const [reviewsData, setReviewsData] = useState<ReviewsListResponse>({
     average_rating: 0,
@@ -188,14 +187,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
       setRating(5);
       setCategory('Overall Platform');
       setComment('');
-      setSubmitSuccess(
-        pickLocale(currentLang, {
-          en: 'Thank you. Your review has been published.',
-          gu: 'આભાર! તમારો પ્રતિભાવ સફળતાપૂર્વક ઉમેરવામાં આવ્યો છે.',
-          hi: 'धन्यवाद! आपकी समीक्षा सफलतापूर्वक प्रकाशित हो गई है।',
-          mr: 'धन्यवाद! तुमचा अभिप्राय यशस्वीरित्या नोंदवला गेला आहे.',
-        })
-      );
+      setSubmitSuccess(getText('rev_submit_ok', currentLang));
 
       // Refresh full summary from backend; optimistically keep created item visible immediately
       setReviewsData((prev) => {
@@ -254,7 +246,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
             <div className="flex items-center space-x-1">
               <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
               <span className="text-xl font-bold text-slate-900 dark:text-white">
-                {reviewsData.total_reviews > 0 ? reviewsData.average_rating.toFixed(1) : 'New'}
+                {reviewsData.total_reviews > 0 ? reviewsData.average_rating.toFixed(1) : getText('rev_new', currentLang)}
               </span>
             </div>
             <div className="h-6 w-px bg-slate-200 dark:bg-slate-700" />
@@ -262,7 +254,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
               <span className="font-semibold text-slate-900 dark:text-white">
                 {reviewsData.total_reviews}
               </span>{' '}
-              {reviewsData.total_reviews === 1 ? 'review' : 'reviews'}
+              {getText('rev_reviews_word', currentLang)}
             </div>
           </div>
         </div>
@@ -449,11 +441,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   maxLength={600}
-                  placeholder={
-                    isGujarati
-                      ? 'સેતુ AI તમને યોજના શોધવામાં કેવી રીતે મદદરૂપ થયું તે લખો (ઓછામાં ઓછા ૧૦ અક્ષરો)...'
-                      : 'Tell us how Setu AI worked for you (at least 10 characters)...'
-                  }
+                  placeholder={getText('rev_comment_ph', currentLang)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-y"
                   required
                 />
@@ -520,7 +508,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                   onClick={loadReviews}
                   className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 font-semibold hover:bg-rose-100 dark:hover:bg-slate-700 transition cursor-pointer shrink-0"
                 >
-                  Retry
+                  {getText('rev_retry', currentLang)}
                 </button>
               </div>
             ) : visibleItems.length === 0 ? (
@@ -528,12 +516,10 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ currentLang }) =
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {selectedCategoryFilter === 'All'
                     ? getText('rev_empty', currentLang)
-                    : `No reviews in "${selectedCategoryFilter}" yet.`}
+                    : `${getText('rev_empty', currentLang)} (${selectedCategoryFilter})`}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {isGujarati
-                    ? 'ડાબી બાજુના ફોર્મમાંથી તમારો અનુભવ ઉમેરો.'
-                    : 'Use the form on the left to submit a verified review.'}
+                  {getText('rev_empty_hint', currentLang)}
                 </p>
               </div>
             ) : (
