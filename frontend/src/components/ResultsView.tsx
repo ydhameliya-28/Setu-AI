@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
 import { getText } from '../lib/translations';
 import {
@@ -12,6 +12,14 @@ import {
   sanitizeExternalUrl,
 } from '../lib/schemeLinks';
 import { subscribeSchemeAlert, getStoredAuth } from '../lib/api';
+import {
+  calculateKccSavings,
+  estimateEligibleBenefits,
+  formatInr,
+  formatInrRange,
+  getSuggestedLoanAmount,
+} from '../lib/benefitEstimator';
+import { BenefitEstimatorCard } from './BenefitEstimatorCard';
 import { 
   CheckCircle2, 
   XCircle, 
@@ -50,6 +58,21 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const [alertError, setAlertError] = useState<string | null>(null);
   const [alertResult, setAlertResult] = useState<AlertSubscribeResponse | null>(null);
   const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
+  const [kccLoanAmount, setKccLoanAmount] = useState<number>(() =>
+    getSuggestedLoanAmount(userProfile?.land_size)
+  );
+  const [informalRatePct, setInformalRatePct] = useState<number>(24);
+  const [kccTenureMonths, setKccTenureMonths] = useState<number>(12);
+
+  const benefitEstimate = useMemo(
+    () => estimateEligibleBenefits(results.eligible_schemes || [], userProfile),
+    [results.eligible_schemes, userProfile]
+  );
+
+  const kccResult = useMemo(
+    () => calculateKccSavings(kccLoanAmount, informalRatePct, kccTenureMonths),
+    [kccLoanAmount, informalRatePct, kccTenureMonths]
+  );
 
   // Auto-fill phone from logged-in user if available
   useEffect(() => {
@@ -168,6 +191,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             <p><strong>Social Category:</strong> ${escapeHtml(userProfile.category)} | <strong>Occupation:</strong> ${escapeHtml(userProfile.occupation)}</p>
           </div>
         ` : ''}
+
+        <div className="box">
+          <h3 style="margin:0 0 8px 0; color:#14532d;">Estimated Benefit &amp; KCC Credit Summary</h3>
+          <p><strong>Matched Schemes:</strong> ${escapeHtml(benefitEstimate.eligibleCount)} total (${escapeHtml(benefitEstimate.recurringCashCount)} recurring DBT, ${escapeHtml(benefitEstimate.capitalSubsidyCount)} capital/equipment)</p>
+          <p><strong>Estimated Recurring Support:</strong> ${escapeHtml(benefitEstimate.annualCashMaxInr > 0 ? `${formatInrRange(benefitEstimate.annualCashMinInr, benefitEstimate.annualCashMaxInr)} / year` : `${benefitEstimate.recurringCashCount} scheme(s)`)}</p>
+          <p><strong>KCC 4% Interest Savings (${escapeHtml(formatInr(kccResult.loanAmountInr))} / ${escapeHtml(kccResult.tenureMonths)} mo):</strong> Save <strong>${escapeHtml(formatInr(kccResult.annualSavingsInr))}</strong> vs ${escapeHtml(kccResult.informalRatePct)}% informal loan</p>
+        </div>
 
         <h2>📋 Required Documents Checklist for Application</h2>
         <ul>
@@ -296,6 +326,19 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Deterministic Total Subsidy Estimator & KCC Loan Savings Calculator */}
+      {results.eligible_count > 0 && (
+        <BenefitEstimatorCard
+          estimate={benefitEstimate}
+          kccResult={kccResult}
+          onLoanAmountChange={setKccLoanAmount}
+          onInformalRateChange={setInformalRatePct}
+          onTenureMonthsChange={setKccTenureMonths}
+          userProfile={userProfile}
+          currentLang={currentLang}
+        />
+      )}
 
       {/* Gujarat i-Khedut Portal Dedicated Hub Card */}
       {isGujaratRelevant && (
