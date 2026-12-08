@@ -61,7 +61,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 transition-colors">
         <div className="max-w-2xl mb-6">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-            <span>📍</span>
+            <MapPin className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{getText('locator_title', currentLang)}</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

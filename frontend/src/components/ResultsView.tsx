@@ -372,7 +372,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     <span className="font-semibold text-agri-800 dark:text-emerald-400">{scheme.state}</span>
                     {isIkhedutScheme && (
                       <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[10px] font-bold">
-                        🚜 i-Khedut Verified
+                        i-Khedut Verified
                       </span>
                     )}
                   </div>
@@ -468,7 +468,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>
                         {isIkhedutScheme 
-                          ? (currentLang === 'Gujarati' ? 'i-Khedut પર અરજી કરો 🚜' : 'Apply on i-Khedut 🚜')
+                          ? (currentLang === 'Gujarati' ? 'i-Khedut પર અરજી કરો' : 'Apply on i-Khedut')
                           : getText('btn_apply', currentLang)}
                       </span>
                     </a>
@@ -567,7 +567,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                       className="w-full py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl flex items-center justify-center space-x-2 transition shadow-md shadow-[#25D366]/20 text-sm"
                     >
                       <MessageCircle className="w-5 h-5" />
-                      <span>Open in WhatsApp & Chat Now 📲</span>
+                      <span>Open in WhatsApp & Chat Now</span>
                     </a>
                   )}
                   <button
@@ -596,7 +596,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      🇮🇳 +91
+                      +91
                     </span>
                     <input
                       type="tel"
@@ -632,7 +632,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     ) : (
                       <>
                         <MessageCircle className="w-4 h-4" />
-                        <span>Send WhatsApp Greeting 📲</span>
+                        <span>Send WhatsApp Greeting</span>
                       </>
                     )}
                   </button>

@@ -14,7 +14,7 @@ interface FormRule {
 
 const PM_KISAN_URL = 'https://pmkisan.gov.in/RegistrationFormNew.aspx';
 const PMFBY_URL = 'https://pmfby.gov.in/farmerRegistrationForm';
-const KCC_URL = 'https://eseva.csc.gov.in/kcc/';
+const KCC_URL = 'https://www.myscheme.gov.in/schemes/kcc';
 const SOIL_HEALTH_URL = 'https://soilhealth.dac.gov.in/public-reports/farmer-corner';
 const PM_KUSUM_URL = 'https://pmkusum.mnre.gov.in/landing-page/';
 const ENAM_URL = 'https://enam.gov.in/web/stakeholders_registration/farmer';
@@ -57,7 +57,7 @@ const FORM_RULES: FormRule[] = [
 
   // Other Major States
   { url: 'https://mahadbt.maharashtra.gov.in/Farmer/Login/Login', keywords: ['mahadbt', 'maharashtra'] },
-  { url: 'http://upagriculture.com/Farmer_Reg.aspx', keywords: ['upagriculture', 'uttar pradesh'] },
+  { url: 'https://agriculture.up.gov.in/', keywords: ['upagriculture', 'uttar pradesh'] },
   { url: 'https://dbtagriculture.bihar.gov.in/RegFarmer.aspx', keywords: ['dbtagriculture', 'bihar'] },
   { url: 'https://rajkisan.rajasthan.gov.in/Farmer/Login', keywords: ['rajkisan', 'rajasthan'] },
   { url: 'https://fruits.karnataka.gov.in/OnlineUserLogin.aspx', keywords: ['fruits', 'karnataka'] },
@@ -65,7 +65,7 @@ const FORM_RULES: FormRule[] = [
   { url: 'https://ysrrythubharosa.ap.gov.in/', keywords: ['rythu bharosa'] },
   { url: 'https://rythubandhu.telangana.gov.in/', keywords: ['rythu bandhu'] },
   { url: 'https://krishakbandhu.wb.gov.in/', keywords: ['krishak bandhu'] },
-  { url: 'https://kalia.odisha.gov.in/index.html', keywords: ['kalia'] },
+  { url: 'https://cmkisan.odisha.gov.in/', keywords: ['kalia', 'cm-kisan', 'cmkisan'] },
 ];
 
 export const DIRECT_FORM_MAP: Record<string, string> = Object.fromEntries(

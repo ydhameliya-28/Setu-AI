@@ -147,7 +147,7 @@ export const FALLBACK_SCHEMES: SchemeInfo[] = [
     department: "NABARD & Reserve Bank of India",
     state: "All India",
     benefit: "Low-interest institutional credit at an effective 4% interest rate (with prompt repayment incentive).",
-    application_link: "https://eseva.csc.gov.in/kcc/",
+    application_link: "https://www.myscheme.gov.in/schemes/kcc",
     brief: "Flexible credit limit for crop cultivation, livestock maintenance, and farm asset upgrades.",
     is_eligible: true,
     reasons: [

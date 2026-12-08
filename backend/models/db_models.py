@@ -143,3 +143,22 @@ class SchemeApplication(Base):
     def __repr__(self):
         return f"<SchemeApplication(id={self.id}, app_id='{self.application_id}', scheme='{self.scheme_name}')>"
 
+
+class UserReview(Base):
+    """
+    Farmer & citizen feedback and star ratings submitted on Setu AI.
+    """
+    __tablename__ = "user_reviews"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reviewer_name = Column(String(100), nullable=False)
+    location = Column(String(120), nullable=True)
+    rating = Column(Integer, nullable=False)
+    category = Column(String(60), nullable=False, default="Overall Platform")
+    comment = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+    def __repr__(self):
+        return f"<UserReview(id={self.id}, rating={self.rating}, category='{self.category}')>"
+
+

@@ -241,8 +241,9 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
         {/* Active Yard Indicator Breadcrumb */}
         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
           <div className="flex items-center space-x-2">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-              📍 {selectedState}
+            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+              <MapPin className="w-3 h-3" />
+              <span>{selectedState}</span>
             </span>
             <span className="text-slate-400">›</span>
             <span className="font-bold text-slate-900 dark:text-white">

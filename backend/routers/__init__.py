@@ -11,6 +11,7 @@ from backend.routers.whatsapp import router as whatsapp_router
 from backend.routers.locator import router as locator_router
 from backend.routers.mandi_weather import router as mandi_weather_router
 from backend.routers.auth import router as auth_router
+from backend.routers.reviews import router as reviews_router
 
 __all__ = [
     "schemes_router",
@@ -22,5 +23,6 @@ __all__ = [
     "locator_router",
     "mandi_weather_router",
     "auth_router",
+    "reviews_router",
     "get_scheme_deadline_info"
 ]

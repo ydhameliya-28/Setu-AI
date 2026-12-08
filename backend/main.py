@@ -32,6 +32,7 @@ from backend.routers import (
     locator_router,
     mandi_weather_router,
     auth_router,
+    reviews_router,
 )
 
 # Setup logging
@@ -277,6 +278,7 @@ _APP_ROUTERS = (
     locator_router,
     mandi_weather_router,
     auth_router,
+    reviews_router,
 )
 
 # Register both root routes and /api/v1 routes (for Vercel serverless / standard API proxies)

@@ -2,6 +2,7 @@
 backend/models/schemas.py - Pydantic models for request validation and response serialization.
 """
 
+import re
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field, ConfigDict, field_validator
@@ -432,7 +433,6 @@ class VerifyOtpRequest(BaseModel):
     state: Optional[str] = "Gujarat"
     district: Optional[str] = "Rajkot"
     bot_trap: Optional[str] = Field(None, description="Hidden honeypot field. Must remain empty.")
-    district: Optional[str] = "Rajkot"
 
 
 class GoogleAuthRequest(BaseModel):
@@ -480,3 +480,81 @@ class AuthTokenResponse(BaseModel):
 class UserMeResponse(BaseModel):
     user: UserInfo
     profile: Optional[Dict[str, Any]] = None
+
+
+# ==========================================
+# 7. User Reviews & Feedback Schemas
+# ==========================================
+
+ALLOWED_REVIEW_CATEGORIES = (
+    "Overall Platform",
+    "Eligibility Engine",
+    "Kisan AI Assistant",
+    "Mandi & Weather",
+    "CSC Locator",
+    "Document Scanner",
+)
+
+_URL_SPAM_PATTERN = re.compile(r"(https?://|www\.)", re.IGNORECASE)
+_HTML_TAG_PATTERN = re.compile(r"[<>]")
+
+
+class ReviewCreateRequest(BaseModel):
+    reviewer_name: str = Field(..., min_length=2, max_length=80, examples=["Rameshbhai Patel"])
+    location: Optional[str] = Field(None, max_length=80, examples=["Rajkot, Gujarat"])
+    rating: int = Field(..., ge=1, le=5, examples=[5])
+    category: str = Field("Overall Platform", max_length=50, examples=["Eligibility Engine"])
+    comment: str = Field(
+        ...,
+        min_length=10,
+        max_length=600,
+        examples=["Very helpful tool for checking Gujarat tractor and drip irrigation subsidies."],
+    )
+
+    @field_validator("reviewer_name", "location", "comment")
+    @classmethod
+    def sanitize_text_fields(cls, value: Optional[str], info):
+        if value is None:
+            return None
+        cleaned = " ".join(value.split())
+        if _HTML_TAG_PATTERN.search(cleaned):
+            raise ValueError(f"{info.field_name} cannot contain HTML or angle brackets")
+        if _URL_SPAM_PATTERN.search(cleaned):
+            raise ValueError(f"{info.field_name} cannot contain external website links")
+        if info.field_name == "reviewer_name" and len(cleaned) < 2:
+            raise ValueError("reviewer_name must be at least 2 characters")
+        if info.field_name == "comment" and len(cleaned) < 10:
+            raise ValueError("comment must be at least 10 characters")
+        if info.field_name == "location" and not cleaned:
+            return None
+        return cleaned
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, value: str) -> str:
+        cleaned = " ".join((value or "").split())
+        for allowed in ALLOWED_REVIEW_CATEGORIES:
+            if cleaned.lower() == allowed.lower():
+                return allowed
+        raise ValueError(
+            f"category must be one of: {', '.join(ALLOWED_REVIEW_CATEGORIES)}"
+        )
+
+
+class ReviewItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    reviewer_name: str
+    location: Optional[str] = None
+    rating: int
+    category: str
+    comment: str
+    created_at: Optional[datetime] = None
+
+
+class ReviewsListResponse(BaseModel):
+    average_rating: float
+    total_reviews: int
+    rating_breakdown: Dict[str, int]
+    items: List[ReviewItemOut]

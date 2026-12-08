@@ -230,6 +230,32 @@ export interface DocScanResponse {
   extracted_summary: string;
 }
 
+export interface ReviewItem {
+  id: number;
+  reviewer_name: string;
+  location?: string | null;
+  rating: number;
+  category: string;
+  comment: string;
+  created_at?: string | null;
+}
+
+export interface ReviewsListResponse {
+  average_rating: number;
+  total_reviews: number;
+  rating_breakdown: Record<string, number>;
+  items: ReviewItem[];
+}
+
+export interface ReviewCreatePayload {
+  reviewer_name: string;
+  location?: string;
+  rating: number;
+  category: string;
+  comment: string;
+}
+
+
 
 
 

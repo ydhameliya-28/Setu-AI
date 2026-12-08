@@ -35,6 +35,7 @@ import {
 import { UserInfo } from '../lib/types';
 import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
+import { ReviewsSection } from './ReviewsSection';
 
 interface LandingPageProps {
   currentLang: string;
@@ -56,6 +57,7 @@ const NAV_SECTIONS = [
   { href: '#about-platform', en: 'Overview', mobileEn: 'Overview', gu: 'પરિચય' },
   { href: '#how-to-use', en: 'Workflow', mobileEn: 'Workflow', gu: 'ઉપયોગ પદ્ધતિ' },
   { href: '#core-features', en: 'Modules', mobileEn: 'Modules', gu: 'સુવિધાઓ' },
+  { href: '#reviews-section', en: 'Reviews', mobileEn: 'Reviews', gu: 'પ્રતિભાવો' },
   { href: '#faq-section', en: 'FAQ', mobileEn: 'FAQ', gu: 'પ્રશ્નોત્તરી' },
 ];
 
@@ -280,7 +282,7 @@ const FAQ_ITEMS = [
 
 const FOOTER_LINKS = [
   { href: 'https://pmkisan.gov.in', label: 'PM-KISAN' },
-  { href: 'https://agricoop.nic.in', label: 'AgriCoop' },
+  { href: 'https://agriwelfare.gov.in/', label: 'AgriWelfare' },
   { href: 'https://digitalindia.gov.in', label: 'Digital India' },
 ];
 
@@ -857,6 +859,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 7.5 USER REVIEWS & FEEDBACK */}
+      <ReviewsSection currentLang={currentLang} />
 
       {/* 8. BOTTOM CALLOUT */}
       <section className="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

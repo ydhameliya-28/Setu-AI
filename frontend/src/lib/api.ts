@@ -12,7 +12,10 @@ import {
   AlertSubscribeResponse,
   SchemeApplicationRequest,
   SchemeApplicationResponse,
-  DocScanResponse
+  DocScanResponse,
+  ReviewCreatePayload,
+  ReviewItem,
+  ReviewsListResponse
 } from './types';
 import { getFallbackMandiData, getFallbackWeather, getFallbackCenters, FALLBACK_SCHEMES } from './fallbackData';
 
@@ -740,6 +743,31 @@ export async function trackEligibilityEvaluation(payload: {
   } catch {
     // ignore background tracking errors
   }
+}
+
+export async function fetchReviews(limit: number = 12): Promise<ReviewsListResponse> {
+  const res = await fetch(`${getApiBaseUrl()}/reviews?limit=${encodeURIComponent(String(limit))}`, {
+    method: 'GET',
+    cache: 'no-store',
+  });
+  if (res.ok) {
+    return (await res.json()) as ReviewsListResponse;
+  }
+  const msg = await extractErrorDetail(res, 'Could not load reviews right now.');
+  throw new Error(msg);
+}
+
+export async function submitReview(payload: ReviewCreatePayload): Promise<ReviewItem> {
+  const res = await fetch(`${getApiBaseUrl()}/reviews`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.ok) {
+    return (await res.json()) as ReviewItem;
+  }
+  const msg = await extractErrorDetail(res, 'Unable to submit review. Please check all fields.');
+  throw new Error(msg);
 }
 
 

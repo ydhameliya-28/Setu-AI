@@ -103,8 +103,8 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
       purposeGu: 'સરકારી સબસિડીના નાણાં સીધા બેંક ખાતામાં જમા થવા માટે (PFMS / DBT).',
       howToGet: 'Visit your bank branch and submit the Aadhaar-NPCI DBT linking mandate form.',
       howToGetGu: 'તમારી બેંક શાખામાં જઈને આધાર DBT મેન્ડેટ ફોર્મ ભરીને લિંક કરાવો.',
-      portalName: 'NPCI Aadhaar Seeding Status',
-      portalUrl: 'https://resident.uidai.gov.in/bank-mapper',
+      portalName: 'UIDAI myAadhaar / Bank Seeding',
+      portalUrl: 'https://myaadhaar.uidai.gov.in/',
       mandatoryFor: 'All Cash Subsidies & Compensation',
       tag: 'Mandatory / અનિવાર્ય'
     },
@@ -146,7 +146,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
       howToGet: 'Contact local Primary Agricultural Credit Society (PACS) or nationalized bank.',
       howToGetGu: 'સ્થાનિક સેવા સહકારી મંડળી (PACS) અથવા રાષ્ટ્રીયકૃત બેંકમાંથી મેળવો.',
       portalName: 'Department of Agriculture & Farmers Welfare',
-      portalUrl: 'https://agricoop.gov.in/',
+      portalUrl: 'https://agriwelfare.gov.in/',
       mandatoryFor: 'Crop Insurance (PMFBY) & Subsidized Seeds',
       tag: 'Supporting / સહાયક'
     }
@@ -405,7 +405,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                 {readinessPercent}%
               </span>
               <span className="text-[11px] block text-slate-400">
-                {readinessPercent === 100 ? '🎉 100% Application Ready!' : 'In Progress'}
+                {readinessPercent === 100 ? '100% Application Ready' : 'In Progress'}
               </span>
             </div>
           </div>
