@@ -3,7 +3,6 @@
 import React from 'react';
 import { 
   Sprout, 
-  Sparkles,
   CheckCircle2, 
   MessageSquare, 
   TrendingUp, 
@@ -16,7 +15,6 @@ import {
   ChevronLeft, 
   ChevronRight, 
   User, 
-  ShieldCheck,
   X,
   FileCheck,
   ExternalLink,

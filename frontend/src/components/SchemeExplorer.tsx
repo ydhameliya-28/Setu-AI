@@ -8,6 +8,7 @@ import {
   IKHEDUT_PORTAL_URL,
   getDirectApplicationFormLink,
   isGujaratIkhedutScheme,
+  sanitizeExternalUrl,
 } from '../lib/schemeLinks';
 import { getText } from '../lib/translations';
 import { 
@@ -17,9 +18,7 @@ import {
   FileText, 
   Sparkles,
   MapPin,
-  CheckCircle2,
-  X,
-  Filter
+  X
 } from 'lucide-react';
 
 interface SchemeExplorerProps {
@@ -98,7 +97,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
           </div>
 
           <div className="flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className={`w-2 h-2 rounded-full bg-emerald-500 ${isLoading ? 'animate-ping' : 'animate-pulse'}`} />
             <span>{getText('exp_showing_tpl', currentLang).replace('{count}', String(filteredSchemes.length))}</span>
           </div>
         </div>
@@ -315,7 +314,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
 
                   {directLink && (
                     <a
-                      href={directLink}
+                      href={sanitizeExternalUrl(directLink)}
                       target="_blank"
                       rel="noreferrer"
                       className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-xl flex items-center space-x-1.5 shadow-sm transition"
@@ -382,7 +381,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               {selectedScheme.application_link && (
                 <div className="pt-2">
                   <a
-                    href={getDirectApplicationFormLink(selectedScheme.scheme_name, selectedScheme.application_link, selectedScheme.state)}
+                    href={sanitizeExternalUrl(getDirectApplicationFormLink(selectedScheme.scheme_name, selectedScheme.application_link, selectedScheme.state))}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center space-x-2 transition shadow-md shadow-emerald-600/20 cursor-pointer"

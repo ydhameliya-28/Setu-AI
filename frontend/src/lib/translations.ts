@@ -1,4 +1,3 @@
-import { Language } from './types';
 import { PAGE_TRANSLATIONS } from './pageTranslations';
 
 export const TRANSLATIONS: Record<string, Record<string, string>> = {

@@ -19,11 +19,9 @@ import {
   ShieldAlert, 
   RefreshCw,
   Building,
-  Calendar,
   MapPin,
   Store,
   Clock,
-  Sparkles,
   Share2
 } from 'lucide-react';
 
@@ -253,7 +251,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="flex items-center space-x-1 text-[11px]">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>{mandiData?.date ? `${getText('mandi_updated', currentLang)} ${mandiData.date}` : getText('mandi_today', currentLang)}</span>
+              <span>{(mandiData?.arrival_date || mandiData?.date) ? `${getText('mandi_updated', currentLang)} ${mandiData.arrival_date || mandiData.date}` : getText('mandi_today', currentLang)}</span>
             </span>
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
               {getText('mandi_enam', currentLang)}

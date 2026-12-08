@@ -10,12 +10,8 @@ import {
   MapPin, 
   Phone, 
   Mail, 
-  ExternalLink, 
   Search, 
-  Building, 
-  Navigation,
-  ShieldCheck,
-  CheckCircle2
+  Building
 } from 'lucide-react';
 
 interface LocatorViewProps {

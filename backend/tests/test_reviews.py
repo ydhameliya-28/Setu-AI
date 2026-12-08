@@ -104,3 +104,17 @@ def test_create_and_list_reviews_persists_summary(isolated_reviews_client: TestC
 def test_create_review_validation_rejects_invalid_inputs(isolated_reviews_client: TestClient, bad_payload):
     res = isolated_reviews_client.post("/api/v1/reviews", json=bad_payload)
     assert res.status_code == 422
+
+
+def test_root_reviews_route_and_vercel_rewrite(isolated_reviews_client: TestClient):
+    import json
+    from pathlib import Path
+
+    res = isolated_reviews_client.get("/reviews")
+    assert res.status_code == 200
+    assert res.json()["total_reviews"] == 0
+
+    vercel_cfg = json.loads((Path(__file__).resolve().parents[2] / "vercel.json").read_text(encoding="utf-8"))
+    sources = [r.get("source") for r in vercel_cfg.get("rewrites", [])]
+    assert "/reviews" in sources
+    assert "/reviews/:path*" in sources

@@ -24,17 +24,12 @@ import {
   CheckCircle2, 
   XCircle, 
   ExternalLink, 
-  FileText, 
   Volume2, 
   Bell, 
   Calendar, 
   Download,
-  AlertCircle,
   Building2,
-  ChevronDown,
-  ChevronUp,
-  MessageCircle,
-  Check
+  MessageCircle
 } from 'lucide-react';
 
 interface ResultsViewProps {
@@ -57,7 +52,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const [alertSuccess, setAlertSuccess] = useState(false);
   const [alertError, setAlertError] = useState<string | null>(null);
   const [alertResult, setAlertResult] = useState<AlertSubscribeResponse | null>(null);
-  const [expandedSchemeId, setExpandedSchemeId] = useState<number | null>(null);
   const [kccLoanAmount, setKccLoanAmount] = useState<number>(() =>
     getSuggestedLoanAmount(userProfile?.land_size)
   );
@@ -134,9 +128,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
   // 1-Click Printable Application Kit generator
   const printApplicationKit = (scheme: SchemeInfo) => {
-    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
-    if (!printWindow) return;
-    printWindow.opener = null;
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.opener = null;
+    }
 
     const safeFormUrl = sanitizeExternalUrl(
       getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state)
@@ -190,7 +185,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </div>
         ` : ''}
 
-        <div className="box">
+        <div class="box">
           <h3 style="margin:0 0 8px 0; color:#14532d;">Estimated Benefit &amp; KCC Credit Summary</h3>
           <p><strong>Matched Schemes:</strong> ${escapeHtml(benefitEstimate.eligibleCount)} total (${escapeHtml(benefitEstimate.recurringCashCount)} recurring DBT, ${escapeHtml(benefitEstimate.capitalSubsidyCount)} capital/equipment)</p>
           <p><strong>Estimated Recurring Support:</strong> ${escapeHtml(benefitEstimate.annualCashMaxInr > 0 ? `${formatInrRange(benefitEstimate.annualCashMinInr, benefitEstimate.annualCashMaxInr)} / year` : `${benefitEstimate.recurringCashCount} scheme(s)`)}</p>
@@ -224,9 +219,31 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       </html>
     `;
 
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      return;
+    }
+
+    // Fallback when browser blocks popups: print cleanly via hidden iframe
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.srcdoc = html;
+    iframe.onload = () => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => iframe.remove(), 1500);
+      }
+    };
+    document.body.appendChild(iframe);
   };
 
   const handleRegisterAlert = async (e: React.FormEvent) => {
@@ -394,7 +411,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       <div className="space-y-4">
         {displayedSchemes.map((scheme) => {
           const isEligible = scheme.is_eligible !== false && activeFilter !== 'ineligible';
-          const isExpanded = expandedSchemeId === scheme.scheme_id;
           const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
 
           return (
@@ -501,7 +517,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Direct Official Government Portal Link */}
                     <a
-                      href={getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state)}
+                      href={sanitizeExternalUrl(getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 bg-agri-700 hover:bg-agri-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center space-x-1.5 cursor-pointer active:scale-[0.98]"

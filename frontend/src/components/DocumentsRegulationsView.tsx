@@ -8,11 +8,9 @@ import {
   AlertTriangle, 
   ExternalLink, 
   Landmark, 
-  UserCheck, 
   CreditCard, 
   FileCheck, 
   Scale, 
-  HelpCircle,
   Download,
   Info
 } from 'lucide-react';

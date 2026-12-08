@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
 import { sendOtp, verifyOtpLogin, loginWithPassword, registerFarmer } from '../lib/api';
+import { INDIAN_STATES } from '../lib/fallbackData';
+import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
 import { SecurityCheckpoint } from './SecurityCheckpoint';
 
@@ -26,7 +28,7 @@ export interface AuthFormProps {
   showHeader?: boolean;
 }
 
-const REG_STATES = ['Gujarat', 'Maharashtra', 'Rajasthan', 'Madhya Pradesh', 'Punjab', 'Uttar Pradesh'];
+const REG_STATES = INDIAN_STATES;
 const AUTH_INPUT_CLASS =
   'w-full px-3 py-2 text-sm border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-900 dark:text-slate-100';
 
@@ -526,7 +528,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               </label>
               <select
                 value={regState}
-                onChange={(e) => setRegState(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setRegState(next);
+                  const nextDistricts = getDistrictsForState(next);
+                  if (!nextDistricts.includes(regDistrict)) {
+                    setRegDistrict(nextDistricts[0] || '');
+                  }
+                }}
                 className="w-full px-3 py-2 text-xs border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {REG_STATES.map((st) => (
@@ -540,13 +549,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                 {getText('auth_reg_district', currentLang)}
               </label>
-              <input
-                type="text"
+              <select
                 value={regDistrict}
                 onChange={(e) => setRegDistrict(e.target.value)}
-                placeholder="e.g. Rajkot"
                 className="w-full px-3 py-2 text-xs border border-gray-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-              />
+              >
+                {getDistrictsForState(regState).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

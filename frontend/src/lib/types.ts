@@ -95,6 +95,7 @@ export interface MandiData {
   district: string;
   apmc_name: string;
   date?: string;
+  arrival_date?: string;
   commodities: MandiCommodity[];
 }
 

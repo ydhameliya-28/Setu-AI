@@ -683,7 +683,7 @@ export async function subscribeSchemeAlert(
     ? `+91${cleanPhone}`
     : cleanPhone;
   const cleanDigits = formattedPhone.replace('+', '');
-  const greeting = `🌾 Hiii! Welcome to Setu AI (સેતુ AI) 🌾\n\nનમસ્તે ખેડૂત મિત્ર! Your WhatsApp alert service is now officially ACTIVE for:\n📋 Scheme: ${schemeName}\n\nHere is what you will receive directly on WhatsApp:\n✅ Real-time alert when the official application window opens\n✅ Deadline reminders before the portal closes\n✅ Direct link to the online application form\n✅ 1-Click PDF kit with list of required documents (7/12, 8-A, Aadhaar)\n\nOfficial Help: Kisan Call Center 1800-180-1551 (Toll-Free)\nSetu AI - Bridging Indian Farmers to Government Welfare 🇮🇳`;
+  const greeting = `🌾 Hiii! Welcome to Setu AI 🌾\n\nNamaste Kisan Mitr! Your WhatsApp alert service is now officially ACTIVE for:\n📋 Scheme: ${schemeName}\n\nHere is what you will receive directly on WhatsApp:\n✅ Real-time alert when the official application window opens\n✅ Deadline reminders before the portal closes\n✅ Direct link to the online application form\n✅ 1-Click PDF kit with list of required documents (7/12, 8-A, Aadhaar)\n\nOfficial Help: Kisan Call Center 1800-180-1551 (Toll-Free)\nSetu AI - Bridging Indian Farmers to Government Welfare 🇮🇳`;
   const directUrl = `https://api.whatsapp.com/send?phone=${cleanDigits}&text=${encodeURIComponent(greeting)}`;
 
   return {
@@ -722,7 +722,7 @@ export async function submitSchemeApplication(
     year: 'numeric'
   });
   const cleanPhone = (app.phone_number || '').replace(/\D/g, '');
-  const greeting = `🌾 Setu AI (સેતુ AI) - Application Submitted! 🌾\n\nDear ${app.farmer_name || 'Farmer'},\nYour official online application has been successfully filed:\n\n📋 Scheme: ${app.scheme_name}\n🔢 Application No: ${appId}\n📍 District: ${app.district}\n⏳ Status: Successfully Registered & Under Verification\n\nToll-free Kisan Helpline: 1800-180-1551\nSetu AI - Bridging Indian Farmers to Government Welfare 🇮🇳`;
+  const greeting = `🌾 Setu AI - Application Submitted! 🌾\n\nDear ${app.farmer_name || 'Farmer'},\nYour official online application has been successfully filed:\n\n📋 Scheme: ${app.scheme_name}\n🔢 Application No: ${appId}\n📍 District: ${app.district}\n⏳ Status: Successfully Registered & Under Verification\n\nToll-free Kisan Helpline: 1800-180-1551\nSetu AI - Bridging Indian Farmers to Government Welfare 🇮🇳`;
   const directUrl = `https://api.whatsapp.com/send?phone=91${cleanPhone.slice(-10)}&text=${encodeURIComponent(greeting)}`;
 
   return {

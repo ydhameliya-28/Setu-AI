@@ -55,6 +55,14 @@
     {
       "source": "/whatsapp/:path*",
       "destination": "/api/index.py"
+    },
+    {
+      "source": "/reviews",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/reviews/:path*",
+      "destination": "/api/index.py"
     }
   ]
 }

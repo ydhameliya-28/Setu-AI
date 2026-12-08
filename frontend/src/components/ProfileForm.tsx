@@ -6,7 +6,7 @@ import { INDIAN_STATES } from '../lib/fallbackData';
 import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
 import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
-import { Sparkles, Calculator, UserCheck, ShieldCheck, ExternalLink, Upload, FileCheck2, Landmark, Sprout } from 'lucide-react';
+import { Sparkles, Calculator, ShieldCheck, ExternalLink, Upload, FileCheck2, Landmark, Sprout } from 'lucide-react';
 import { scanDocumentOcr } from '../lib/api';
 
 interface ProfileFormProps {

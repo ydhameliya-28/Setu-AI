@@ -12,7 +12,7 @@ interface ChatViewProps {
   userProfile?: UserProfile;
 }
 
-export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) => {
+export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',

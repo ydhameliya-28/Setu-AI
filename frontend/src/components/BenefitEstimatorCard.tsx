@@ -32,12 +32,6 @@ interface BenefitEstimatorCardProps {
   currentLang: string;
 }
 
-const INFORMAL_RATE_OPTIONS = [
-  { rate: 18, label: '18% (Private)' },
-  { rate: 24, label: '24% (Moneylender)' },
-  { rate: 36, label: '36% (Informal)' },
-] as const;
-
 export const BenefitEstimatorCard: React.FC<BenefitEstimatorCardProps> = ({
   estimate,
   kccResult,
