@@ -26,6 +26,7 @@ const LocatorView = dynamic(() => import('../components/LocatorView').then((m) =
 const SchemeExplorer = dynamic(() => import('../components/SchemeExplorer').then((m) => m.SchemeExplorer), { ssr: false });
 const AuthModal = dynamic(() => import('../components/AuthModal').then((m) => m.AuthModal), { ssr: false });
 const DocumentsRegulationsView = dynamic(() => import('../components/DocumentsRegulationsView').then((m) => m.DocumentsRegulationsView), { ssr: false });
+const CropDoctorView = dynamic(() => import('../components/CropDoctorView').then((m) => m.CropDoctorView), { ssr: false });
 
 export type PageType = 'landing' | 'login' | 'signup' | 'dashboard' | 'auth';
 
@@ -316,6 +317,7 @@ export default function Home() {
                 {activeTab === 'mandi' && getText('tab_mandi', currentLang)}
                 {activeTab === 'locator' && getText('tab_locator', currentLang)}
                 {activeTab === 'schemes' && getText('tab_schemes', currentLang)}
+                {activeTab === 'crop_doctor' && getText('tab_crop_doctor', currentLang)}
                 {activeTab === 'documents' && getText('tab_documents', currentLang)}
               </span>
             </div>
@@ -442,6 +444,13 @@ export default function Home() {
           {activeTab === 'schemes' && (
             <div className="space-y-6">
               <SchemeExplorer currentLang={currentLang} />
+            </div>
+          )}
+
+          {/* Tab 5.5: Crop & Soil AI Doctor */}
+          {activeTab === 'crop_doctor' && (
+            <div className="space-y-6">
+              <CropDoctorView currentLang={currentLang} />
             </div>
           )}
 

@@ -255,6 +255,38 @@ export interface ReviewCreatePayload {
   comment: string;
 }
 
+export interface SoilMetrics {
+  ph?: string | null;
+  organic_carbon?: string | null;
+  nitrogen?: string | null;
+  phosphorus?: string | null;
+  potassium?: string | null;
+}
+
+export interface RecommendedSchemeLink {
+  scheme_name: string;
+  department?: string | null;
+  benefit_summary?: string | null;
+  application_link?: string | null;
+}
+
+export interface CropSoilAnalysisResponse {
+  success: boolean;
+  analysis_mode: 'crop_leaf' | 'soil_health_card' | string;
+  language: string;
+  crop_or_sample_name: string;
+  condition_detected: string;
+  severity: 'Healthy' | 'Low' | 'Moderate' | 'High' | string;
+  confidence_score: number;
+  summary: string;
+  action_steps: string[];
+  preventive_tips: string[];
+  soil_metrics?: SoilMetrics | null;
+  recommended_schemes: RecommendedSchemeLink[];
+  helpline_note: string;
+}
+
+
 
 
 

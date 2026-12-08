@@ -21,7 +21,8 @@ import {
   FileCheck,
   ExternalLink,
   Home,
-  Landmark
+  Landmark,
+  ScanLine
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
@@ -142,6 +143,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         Malayalam: 'രേഖകളും സർക്കാർ നിയമങ്ങളും',
         Odia: 'ଦଲିଲ ଏବଂ ସରକାରୀ ନିୟମ',
       },
+      crop_doctor: {
+        English: 'Crop & Soil AI Doctor',
+        Gujarati: 'AI પાક અને જમીન ડૉક્ટર',
+        Hindi: 'AI फसल व मिट्टी डॉक्टर',
+        Marathi: 'AI पीक व माती तपासणी',
+        Punjabi: 'AI ਫ਼ਸਲ ਅਤੇ ਮਿੱਟੀ ਡਾਕਟਰ',
+        Bengali: 'AI ফসল ও মাটি ডাক্তার',
+        Telugu: 'AI పంట & నేల డాక్టర్',
+        Tamil: 'AI பயிர் & மண் மருத்துவர்',
+        Kannada: 'AI ಬೆಳೆ & ಮಣ್ಣು ವೈದ್ಯ',
+        Malayalam: 'AI വിള & മണ്ണ് ഡോക്ടർ',
+        Odia: 'AI ଫସଲ ଓ ମାଟି ଡାକ୍ତର',
+      },
     };
 
     return labels[id]?.[lang] || labels[id]?.['English'] || id;
@@ -176,6 +190,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: getNavLabel('schemes', currentLang),
       icon: BookOpen,
       badge: '929',
+    },
+    {
+      id: 'crop_doctor',
+      label: getNavLabel('crop_doctor', currentLang),
+      icon: ScanLine,
+      badge: 'New',
     },
     {
       id: 'documents',

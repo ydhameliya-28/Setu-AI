@@ -50,6 +50,7 @@ interface LandingPageProps {
 
 const INSTANT_DEMO_ACTIONS = [
   { tab: 'chat', icon: MessageSquare, en: 'Try AI Assistant', gu: 'AI સહાયક વાપરો', hi: 'AI सहायक आज़माएं', mr: 'AI सहाय्यक वापरा' },
+  { tab: 'crop_doctor', icon: ScanLine, en: 'Crop & Soil Doctor', gu: 'પાક અને જમીન ડૉક્ટર', hi: 'फसल व मिट्टी डॉक्टर', mr: 'पीक व माती तपासणी' },
   { tab: 'schemes', icon: BookOpen, en: 'Browse 929+ Schemes', gu: '૯૨૯+ યોજનાઓ જુઓ', hi: '929+ योजनाएं देखें', mr: '९२९+ योजना पहा' },
   { tab: 'mandi', icon: BarChart3, en: 'Live Mandi Rates', gu: 'લાઈવ બજાર ભાવ', hi: 'लाइव मंडी भाव', mr: 'थेट बाजार भाव' },
 ];

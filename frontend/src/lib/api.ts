@@ -13,6 +13,7 @@ import {
   SchemeApplicationRequest,
   SchemeApplicationResponse,
   DocScanResponse,
+  CropSoilAnalysisResponse,
   ReviewCreatePayload,
   ReviewItem,
   ReviewsListResponse
@@ -703,6 +704,35 @@ export async function scanDocumentOcr(file: File): Promise<DocScanResponse> {
   }
 
   const msg = await extractErrorDetail(res, 'Could not extract fields from the uploaded document.');
+  throw new Error(msg);
+}
+
+export async function analyzeCropOrSoil(
+  file: File,
+  options?: {
+    mode?: 'auto' | 'crop_leaf' | 'soil_health_card';
+    language?: string;
+    crop_hint?: string;
+  }
+): Promise<CropSoilAnalysisResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('mode', options?.mode || 'auto');
+  formData.append('language', options?.language || 'English');
+  if (options?.crop_hint?.trim()) {
+    formData.append('crop_hint', options.crop_hint.trim());
+  }
+
+  const res = await fetch(`${getApiBaseUrl()}/ocr/analyze-crop-soil`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (res.ok) {
+    return (await res.json()) as CropSoilAnalysisResponse;
+  }
+
+  const msg = await extractErrorDetail(res, 'Could not analyze uploaded crop leaf or Soil Health Card image.');
   throw new Error(msg);
 }
 

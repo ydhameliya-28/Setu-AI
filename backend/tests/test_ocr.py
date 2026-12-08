@@ -50,3 +50,53 @@ def test_ocr_scan_empty_file_validation(client):
     resp = client.post("/ocr/scan-document", files=files)
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
 
+
+def test_analyze_crop_leaf_diagnosis_and_scheme_links(client):
+    img_bytes = _create_test_image(color=(180, 110, 60))
+    files = {"file": ("cotton_leaf_blight.jpg", img_bytes, "image/jpeg")}
+    data = {"mode": "crop_leaf", "language": "Marathi", "crop_hint": "Cotton"}
+
+    resp = client.post("/api/v1/ocr/analyze-crop-soil", files=files, data=data)
+    assert resp.status_code == status.HTTP_200_OK
+    body = resp.json()
+    assert body["success"] is True
+    assert body["analysis_mode"] == "crop_leaf"
+    assert body["language"] == "Marathi"
+    assert body["crop_or_sample_name"] == "Cotton"
+    assert len(body["action_steps"]) >= 2
+    assert len(body["recommended_schemes"]) >= 2
+    assert any("PMFBY" in s["scheme_name"] for s in body["recommended_schemes"])
+
+
+def test_analyze_soil_health_card_metrics(client):
+    img_bytes = _create_test_image(color=(240, 240, 235))
+    files = {"file": ("soil_health_card_report.jpg", img_bytes, "image/jpeg")}
+    data = {"mode": "soil_health_card", "language": "English"}
+
+    resp = client.post("/ocr/analyze-crop-soil", files=files, data=data)
+    assert resp.status_code == status.HTTP_200_OK
+    body = resp.json()
+    assert body["success"] is True
+    assert body["analysis_mode"] == "soil_health_card"
+    assert body["soil_metrics"] is not None
+    assert body["soil_metrics"]["ph"]
+    assert any("Soil Health Card" in s["scheme_name"] for s in body["recommended_schemes"])
+
+
+def test_analyze_crop_soil_rejects_invalid_mode_and_empty_file(client):
+    img_bytes = _create_test_image()
+    bad_mode = client.post(
+        "/api/v1/ocr/analyze-crop-soil",
+        files={"file": ("leaf.jpg", img_bytes, "image/jpeg")},
+        data={"mode": "invalid_mode"},
+    )
+    assert bad_mode.status_code == status.HTTP_400_BAD_REQUEST
+
+    empty_file = client.post(
+        "/api/v1/ocr/analyze-crop-soil",
+        files={"file": ("empty.jpg", b"", "image/jpeg")},
+        data={"mode": "auto"},
+    )
+    assert empty_file.status_code == status.HTTP_400_BAD_REQUEST
+
+

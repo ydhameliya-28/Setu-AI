@@ -262,6 +262,37 @@ class DocScanResponse(BaseModel):
     raw_ocr_text: Optional[str] = None
 
 
+class SoilMetrics(BaseModel):
+    ph: Optional[str] = None
+    organic_carbon: Optional[str] = None
+    nitrogen: Optional[str] = None
+    phosphorus: Optional[str] = None
+    potassium: Optional[str] = None
+
+
+class RecommendedSchemeLink(BaseModel):
+    scheme_name: str
+    department: Optional[str] = None
+    benefit_summary: Optional[str] = None
+    application_link: Optional[str] = None
+
+
+class CropSoilAnalysisResponse(BaseModel):
+    success: bool = True
+    analysis_mode: str = Field("crop_leaf", description="'crop_leaf' or 'soil_health_card'")
+    language: str = "English"
+    crop_or_sample_name: str
+    condition_detected: str
+    severity: str = "Moderate"
+    confidence_score: float = 0.90
+    summary: str
+    action_steps: List[str] = Field(default_factory=list)
+    preventive_tips: List[str] = Field(default_factory=list)
+    soil_metrics: Optional[SoilMetrics] = None
+    recommended_schemes: List[RecommendedSchemeLink] = Field(default_factory=list)
+    helpline_note: str = "Verify dosage with nearest KVK Agronomist or dial Kisan Helpline 1800-180-1551 (Toll-Free)."
+
+
 # ==========================================
 # 7. WhatsApp Webhook Schemas
 # ==========================================
