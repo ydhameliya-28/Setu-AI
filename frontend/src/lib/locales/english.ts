@@ -518,7 +518,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "Suggestions:",
   "chat_matched_label": "Matched Scheme:",
   "chat_portal_btn": "Official Portal",
-  "chat_thinking": "Searching official schemes & preparing answer..."
+  "chat_thinking": "Searching official schemes & preparing answer...",
+  "chat_voice_start": "Start voice input",
+  "chat_voice_stop": "Stop",
+  "chat_voice_discard": "Discard",
+  "chat_voice_listening_hint": "Listening… Speak freely; tap Stop when finished.",
+  "chat_voice_ready_hint": "Review or edit your question, then tap Send.",
+  "chat_voice_unsupported": "Voice typing is not supported in this browser. Please use Chrome or Edge, or type below.",
+  "chat_voice_denied": "Microphone access was denied or unavailable. Please allow mic permission and try again.",
+  "chat_clear_draft": "Clear"
 };
 
 export default LOCALE_PACK;

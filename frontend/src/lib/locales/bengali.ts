@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "প্রস্তাবনা:",
   "chat_matched_label": "উপযুক্ত প্রকল্প:",
   "chat_portal_btn": "অফিসিয়াল পোর্টাল",
-  "chat_thinking": "সরকারি প্রকল্প খুঁজে উত্তর তৈরি হচ্ছে..."
+  "chat_thinking": "সরকারি প্রকল্প খুঁজে উত্তর তৈরি হচ্ছে...",
+  "chat_voice_start": "বলে লিখুন",
+  "chat_voice_stop": "থামান",
+  "chat_voice_discard": "বাতিল",
+  "chat_voice_listening_hint": "শুনছি… ধীরে সুস্থে বলুন; শেষ হলে থামান চাপুন।",
+  "chat_voice_ready_hint": "আপনার প্রশ্ন যাচাই বা সম্পাদনা করে পাঠান চাপুন।",
+  "chat_voice_unsupported": "এই ব্রাউজারে ভয়েস টাইপিং সমর্থিত নয়। Chrome/Edge ব্যবহার করুন বা নিচে লিখুন।",
+  "chat_voice_denied": "মাইক্রোফোনের অনুমতি পাওয়া যায়নি। অনুগ্রহ করে মাইক অ্যাক্সেস দিন।",
+  "chat_clear_draft": "মুছুন"
 };
 
 export default LOCALE_PACK;

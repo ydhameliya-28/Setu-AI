@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "सुझाव:",
   "chat_matched_label": "संबंधित योजना:",
   "chat_portal_btn": "आधिकारिक पोर्टल",
-  "chat_thinking": "सरकारी योजनाएं खोजकर उत्तर तैयार किया जा रहा है..."
+  "chat_thinking": "सरकारी योजनाएं खोजकर उत्तर तैयार किया जा रहा है...",
+  "chat_voice_start": "बोलकर लिखें",
+  "chat_voice_stop": "रोकें",
+  "chat_voice_discard": "हटाएं",
+  "chat_voice_listening_hint": "सुन रहे हैं… आराम से बोलें; पूरा होने पर रोकें दबाएं।",
+  "chat_voice_ready_hint": "अपना प्रश्न जांचें या बदलें, फिर भेजें दबाएं।",
+  "chat_voice_unsupported": "इस ब्राउज़र में वॉइस टाइपिंग उपलब्ध नहीं है। Chrome/Edge का उपयोग करें या नीचे लिखें।",
+  "chat_voice_denied": "माइक्रोफ़ोन अनुमति नहीं मिली। कृपया माइक एक्सेस की अनुमति दें।",
+  "chat_clear_draft": "साफ़ करें"
 };
 
 export default LOCALE_PACK;

@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "ପରାମର୍ଶ:",
   "chat_matched_label": "ଉପଯୁକ୍ତ ଯୋଜନା:",
   "chat_portal_btn": "ଅଫିସିଆଲ୍ ପୋର୍ଟାଲ୍",
-  "chat_thinking": "ସରକାରୀ ଯୋଜନା ଖୋଜି ଉତ୍ତର ପ୍ରସ୍ତୁତ ହେଉଛି..."
+  "chat_thinking": "ସରକାରୀ ଯୋଜନା ଖୋଜି ଉତ୍ତର ପ୍ରସ୍ତୁତ ହେଉଛି...",
+  "chat_voice_start": "କହି ଲେଖନ୍ତୁ",
+  "chat_voice_stop": "ବନ୍ଦ କରନ୍ତୁ",
+  "chat_voice_discard": "ବାତିଲ୍",
+  "chat_voice_listening_hint": "ଶୁଣୁଛୁ… ଆରାମରେ କୁହନ୍ତୁ; ଶେଷ ହେଲେ ବନ୍ଦ କରନ୍ତୁ ଦବାନ୍ତୁ।",
+  "chat_voice_ready_hint": "ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଯାଞ୍ଚ ବା ସଂଶୋଧନ କରି ପଠାନ୍ତୁ ଦବାନ୍ତୁ।",
+  "chat_voice_unsupported": "ଏହି ବ୍ରାଉଜରରେ ଭଏସ୍ ଟାଇପିଂ ନାହିଁ। Chrome/Edge ବ୍ୟବହାର କରନ୍ତୁ କିମ୍ବା ତଳେ ଲେଖନ୍ତୁ।",
+  "chat_voice_denied": "ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ମାଇକ୍ ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "chat_clear_draft": "ସଫା କରନ୍ତୁ"
 };
 
 export default LOCALE_PACK;

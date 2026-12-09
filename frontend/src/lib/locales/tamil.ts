@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "பரிந்துரைகள்:",
   "chat_matched_label": "பொருத்தமான திட்டம்:",
   "chat_portal_btn": "அதிகாரப்பூர்வ தளம்",
-  "chat_thinking": "அரசு திட்டங்களைத் தேடி பதில் தயாராகிறது..."
+  "chat_thinking": "அரசு திட்டங்களைத் தேடி பதில் தயாராகிறது...",
+  "chat_voice_start": "பேசி எழுதவும்",
+  "chat_voice_stop": "நிறுத்து",
+  "chat_voice_discard": "நிராகரி",
+  "chat_voice_listening_hint": "கேட்கிறது… நிதானமாகப் பேசுங்கள்; முடிந்ததும் நிறுத்து என்பதைத் தட்டவும்.",
+  "chat_voice_ready_hint": "உங்கள் கேள்வியைச் சரிபார்த்து அல்லது திருத்தி, அனுப்பு என்பதைத் தட்டவும்.",
+  "chat_voice_unsupported": "இந்த உலாவியில் குரல் தட்டச்சு இல்லை. Chrome/Edge பயன்படுத்தவும் அல்லது கீழே தட்டச்சு செய்யவும்.",
+  "chat_voice_denied": "மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. மைக் அனுமதியை வழங்கி மீண்டும் முயற்சிக்கவும்.",
+  "chat_clear_draft": "அழி"
 };
 
 export default LOCALE_PACK;

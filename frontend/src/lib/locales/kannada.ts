@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "ಸಲಹೆಗಳು:",
   "chat_matched_label": "ಸೂಕ್ತ ಯೋಜನೆ:",
   "chat_portal_btn": "ಅಧಿಕೃತ ಪೋರ್ಟಲ್",
-  "chat_thinking": "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ ಉತ್ತರ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ..."
+  "chat_thinking": "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ ಉತ್ತರ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...",
+  "chat_voice_start": "ಮಾತನಾಡಿ ಬರೆಯಿರಿ",
+  "chat_voice_stop": "ನಿಲ್ಲಿಸಿ",
+  "chat_voice_discard": "ರದ್ದುಮಾಡಿ",
+  "chat_voice_listening_hint": "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ… ನಿಧಾನವಾಗಿ ಮಾತನಾಡಿ; ಮುಗಿದಾಗ ನಿಲ್ಲಿಸಿ ಒತ್ತಿರಿ.",
+  "chat_voice_ready_hint": "ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ತಿದ್ದುಪಡಿ ಮಾಡಿ, ನಂತರ ಕಳುಹಿಸಿ ಒತ್ತಿರಿ.",
+  "chat_voice_unsupported": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಲಭ್ಯವಿಲ್ಲ. Chrome/Edge ಬಳಸಿ ಅಥವಾ ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ.",
+  "chat_voice_denied": "ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ.",
+  "chat_clear_draft": "ಅಳಿಸಿ"
 };
 
 export default LOCALE_PACK;

@@ -513,7 +513,15 @@ const LOCALE_PACK: Record<string, string> = {
   "chat_suggestions_label": "सूचना:",
   "chat_matched_label": "सुचवलेली योजना:",
   "chat_portal_btn": "अधिकृत पोर्टल",
-  "chat_thinking": "योजना शोधून उत्तर तयार होत आहे..."
+  "chat_thinking": "योजना शोधून उत्तर तयार होत आहे...",
+  "chat_voice_start": "बोलून लिहा",
+  "chat_voice_stop": "थांबवा",
+  "chat_voice_discard": "रद्द करा",
+  "chat_voice_listening_hint": "ऐकत आहोत… आरामात बोला; पूर्ण झाल्यावर थांबवा दाबा.",
+  "chat_voice_ready_hint": "तुमचा प्रश्न तपासा किंवा दुरुस्त करा, मग पाठवा दाबा.",
+  "chat_voice_unsupported": "या ब्राउझरमध्ये व्हॉइस टायपिंग उपलब्ध नाही. Chrome/Edge वापरा किंवा खाली लिहा.",
+  "chat_voice_denied": "मायक्रोफोन परवानगी नाकारली आहे. कृपया माइक परवानगी द्या.",
+  "chat_clear_draft": "पुसा"
 };
 
 export default LOCALE_PACK;
