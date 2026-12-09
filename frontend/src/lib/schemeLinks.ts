@@ -3,8 +3,13 @@
  * Single source of truth for scheme portal routing and external URL sanitization.
  */
 
-export const IKHEDUT_PORTAL_URL =
-  'https://ikhedut.gujarat.gov.in/Scheme/frm_SchemeApplication.aspx';
+import {
+  IKHEDUT_PORTAL_URL,
+  StatePortalInfo,
+  getStatePortalInfo,
+} from './regionalLocation';
+
+export { IKHEDUT_PORTAL_URL };
 
 interface FormRule {
   url: string;
@@ -20,6 +25,11 @@ const PM_KUSUM_URL = 'https://pmkusum.mnre.gov.in/landing-page/';
 const ENAM_URL = 'https://enam.gov.in/web/stakeholders_registration/farmer';
 const SMAM_URL = 'https://agrimachinery.nic.in/Farmer/Management/Index';
 const AIF_URL = 'https://agriinfra.dac.gov.in/Home/BeneficiaryRegistration';
+
+const GUJARAT_GENERIC_KEYWORDS = [
+  'tractor', 'drip', 'sprinkler', 'fencing', 'tar fencing',
+  'gau mata', 'jivaamrit', 'organic farming', 'pipeline', 'submersible', 'sahay',
+];
 
 const FORM_RULES: FormRule[] = [
   // Specific Central Schemes
@@ -44,28 +54,26 @@ const FORM_RULES: FormRule[] = [
   { url: 'https://pmksy.gov.in/', keywords: ['sinchayee', 'pmksy'] },
   { url: 'https://pgsindia-ncof.gov.in/', keywords: ['paramparagat', 'pkvy'] },
 
-  // Gujarat State & i-Khedut Schemes
+  // Explicit State Portals
   {
     url: IKHEDUT_PORTAL_URL,
-    keywords: [
-      'ikhedut', 'i-khedut', 'tractor', 'gujarat', 'khedut', 'drip', 'sprinkler',
-      'fencing', 'tar fencing', 'gau mata', 'jivaamrit', 'organic farming',
-      'pipeline', 'submersible', 'sahay',
-    ],
+    keywords: ['ikhedut', 'i-khedut', 'gujarat', 'khedut'],
     rootAliases: ['https://ikhedut.gujarat.gov.in', 'https://ikhedut.gujarat.gov.in/'],
   },
-
-  // Other Major States
   { url: 'https://mahadbt.maharashtra.gov.in/Farmer/Login/Login', keywords: ['mahadbt', 'maharashtra'] },
   { url: 'https://agriculture.up.gov.in/', keywords: ['upagriculture', 'uttar pradesh'] },
   { url: 'https://dbtagriculture.bihar.gov.in/RegFarmer.aspx', keywords: ['dbtagriculture', 'bihar'] },
   { url: 'https://rajkisan.rajasthan.gov.in/Farmer/Login', keywords: ['rajkisan', 'rajasthan'] },
   { url: 'https://fruits.karnataka.gov.in/OnlineUserLogin.aspx', keywords: ['fruits', 'karnataka'] },
   { url: 'https://fasal.haryana.gov.in/farmer/farmerregistration', keywords: ['fasal.haryana', 'haryana'] },
-  { url: 'https://ysrrythubharosa.ap.gov.in/', keywords: ['rythu bharosa'] },
-  { url: 'https://rythubandhu.telangana.gov.in/', keywords: ['rythu bandhu'] },
-  { url: 'https://krishakbandhu.wb.gov.in/', keywords: ['krishak bandhu'] },
-  { url: 'https://cmkisan.odisha.gov.in/', keywords: ['kalia', 'cm-kisan', 'cmkisan'] },
+  { url: 'https://agri.punjab.gov.in/', keywords: ['agrimachinerypb', 'punjab'] },
+  { url: 'https://www.tnagrisnet.tn.gov.in/', keywords: ['tnagrisnet', 'uzhavan', 'tamil nadu'] },
+  { url: 'https://ysrrythubharosa.ap.gov.in/', keywords: ['rythu bharosa', 'andhra pradesh'] },
+  { url: 'https://rythubandhu.telangana.gov.in/', keywords: ['rythu bandhu', 'telangana'] },
+  { url: 'https://krishakbandhu.wb.gov.in/', keywords: ['krishak bandhu', 'west bengal'] },
+  { url: 'https://cmkisan.odisha.gov.in/', keywords: ['kalia', 'cm-kisan', 'cmkisan', 'odisha'] },
+  { url: 'https://farmer.mpdage.org/', keywords: ['mpdage', 'saara.mp', 'madhya pradesh'] },
+  { url: 'https://keralaagriculture.gov.in/', keywords: ['keralaagriculture', 'aims.kerala', 'kerala'] },
 ];
 
 export const DIRECT_FORM_MAP: Record<string, string> = Object.fromEntries(
@@ -87,6 +95,25 @@ export function isGujaratIkhedutScheme(scheme: {
 }
 
 /**
+ * Returns the authentic official State Portal metadata for a scheme card badge/CTA,
+ * or null for Pan-India central schemes.
+ */
+export function getSchemePortalBadge(scheme: {
+  state?: string;
+  scheme_name?: string;
+  application_link?: string;
+}): StatePortalInfo | null {
+  if (isGujaratIkhedutScheme(scheme)) {
+    return getStatePortalInfo('Gujarat');
+  }
+  const st = (scheme.state || '').trim();
+  if (!st || st.toLowerCase() === 'all india') {
+    return null;
+  }
+  return getStatePortalInfo(st);
+}
+
+/**
  * Resolves a scheme name and raw link to its direct online application form page.
  */
 export function getDirectApplicationFormLink(
@@ -96,12 +123,17 @@ export function getDirectApplicationFormLink(
 ): string {
   const name = (schemeName || '').toLowerCase();
   const link = (rawLink || '').toLowerCase();
-  const st = (state || '').toLowerCase();
+  const st = (state || '').trim().toLowerCase();
 
   for (const rule of FORM_RULES) {
     if (rule.keywords.some((kw) => name.includes(kw) || link.includes(kw) || st === kw)) {
       return rule.url;
     }
+  }
+
+  // Only route generic subsidy keywords (tractor, drip, fencing) to i-Khedut when scheme is Gujarat or unspecified
+  if ((!st || st === 'gujarat') && GUJARAT_GENERIC_KEYWORDS.some((kw) => name.includes(kw))) {
+    return IKHEDUT_PORTAL_URL;
   }
 
   if (rawLink && rawLink.trim().length > 0) {
@@ -110,7 +142,11 @@ export function getDirectApplicationFormLink(
     return matchedAlias ? matchedAlias.url : clean;
   }
 
-  return IKHEDUT_PORTAL_URL;
+  if (state && st !== 'all india') {
+    return getStatePortalInfo(state).url;
+  }
+
+  return 'https://www.myscheme.gov.in/';
 }
 
 /**
@@ -136,6 +172,6 @@ export const SITE_URL = 'https://setu-ai-gold.vercel.app';
 /** Builds a safe pre-filled WhatsApp share link for viral farmer sharing. */
 export function buildWhatsAppShareUrl(customText?: string): string {
   const defaultMsg =
-    `🌾 Check which 929+ Central & Gujarat government farmer schemes you qualify for in 30 seconds (100% Free, 11 Languages):\n${SITE_URL}`;
+    `🌾 Check which 929+ Central & State government farmer schemes you qualify for in 30 seconds (100% Free, 11 Languages):\n${SITE_URL}`;
   return `https://api.whatsapp.com/send?text=${encodeURIComponent(customText || defaultMsg)}`;
 }

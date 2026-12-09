@@ -483,6 +483,7 @@ export default function Home() {
                   results={eligibilityResults}
                   currentLang={currentLang}
                   userProfile={userProfile}
+                  selectedState={selectedState}
                   onReset={handleResetProfile}
                 />
               )}
@@ -526,7 +527,7 @@ export default function Home() {
           {/* Tab 5: All 929 Schemes Directory */}
           {activeTab === 'schemes' && (
             <div className="space-y-6">
-              <SchemeExplorer currentLang={currentLang} />
+              <SchemeExplorer currentLang={currentLang} activeState={selectedState} />
             </div>
           )}
 

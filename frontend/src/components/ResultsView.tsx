@@ -9,6 +9,7 @@ import {
   SITE_URL,
   buildWhatsAppShareUrl,
   getDirectApplicationFormLink,
+  getSchemePortalBadge,
   isGujaratIkhedutScheme,
   sanitizeExternalUrl,
 } from '../lib/schemeLinks';
@@ -39,6 +40,7 @@ interface ResultsViewProps {
   results: EligibilityResponse;
   currentLang: string;
   userProfile?: UserProfile;
+  selectedState?: string;
   onReset?: () => void;
 }
 
@@ -46,10 +48,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   results,
   currentLang,
   userProfile,
+  selectedState,
   onReset,
 }) => {
   const PAGE_SIZE = 20;
-  const targetStateName = userProfile?.state || 'Gujarat';
+  const targetStateName = userProfile?.state || selectedState || 'Gujarat';
   const [activeFilter, setActiveFilter] = useState<'all' | 'central' | 'state' | 'ineligible'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
@@ -126,6 +129,22 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const visibleSchemes = useMemo(
     () => displayedSchemes.slice(0, visibleCount),
     [displayedSchemes, visibleCount]
+  );
+
+  const centralEligibleCount = useMemo(
+    () =>
+      (results.eligible_schemes || []).filter(
+        (s) => (s.state || 'All India') === 'All India' || (s.state || '').toLowerCase().includes('india')
+      ).length,
+    [results.eligible_schemes]
+  );
+
+  const stateEligibleCount = useMemo(
+    () =>
+      (results.eligible_schemes || []).filter(
+        (s) => (s.state || '').toLowerCase() === targetStateName.toLowerCase()
+      ).length,
+    [results.eligible_schemes, targetStateName]
   );
 
   const isGujaratRelevant = targetStateName === 'Gujarat';
@@ -222,7 +241,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         <ul>
           ${(scheme.documents_needed || [
             'Aadhaar Card (Linked with active Mobile Number)',
-            'Land Record RoR (7/12 & 8-A in Gujarat / Revenue records)',
+            'Land Record RoR (7/12, Khatauni / Jamabandi / Patta revenue record)',
             'Bank Account Passbook (Aadhaar linked for Direct Benefit Transfer)',
             'Passport-size Photograph',
             'Caste Certificate (if claiming OBC/SC/ST benefits)'
@@ -351,8 +370,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         <div className="flex flex-wrap gap-2 mt-6 pt-4 border-t border-white/10">
           {[
             { id: 'all', label: `${getText('filter_all', currentLang)} (${results.eligible_count})` },
-            { id: 'central', label: getText('filter_central', currentLang) },
-            { id: 'state', label: targetStateName === 'Gujarat' ? getText('filter_gujarat', currentLang) : targetStateName },
+            { id: 'central', label: `${getText('filter_central', currentLang)} (${centralEligibleCount})` },
+            {
+              id: 'state',
+              label: `${isGujaratRelevant ? getText('filter_gujarat', currentLang) : targetStateName} (${stateEligibleCount})`,
+            },
             { id: 'ineligible', label: `${getText('filter_disqualified', currentLang)} (${results.ineligible_count})` },
           ].map(f => (
             <button
@@ -384,80 +406,58 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       )}
 
       {/* Active State Agriculture Portal Dedicated Hub Card */}
-      {isGujaratRelevant ? (
-        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 relative overflow-hidden">
-          <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5">
-                  <span>🚜</span>
-                  <span>{getText('rv_ikhedut_badge', currentLang)}</span>
-                </span>
-                <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-md text-[11px] font-semibold">
-                  ikhedut.gujarat.gov.in
-                </span>
-              </div>
-              
-              <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-                <span>{getText('rv_ikhedut_title', currentLang)}</span>
-              </h3>
-              
-              <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                {getText('rv_ikhedut_desc', currentLang)}
-              </p>
+      <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 relative overflow-hidden">
+        <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-emerald-200">
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_satbara_title', currentLang)}</span>
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_aadhaar_title', currentLang)}</span>
-                <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_passbook_title', currentLang)}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
-              <a
-                href={IKHEDUT_PORTAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-center"
-              >
-                <span>{getText('rv_ikhedut_cta', currentLang)}</span>
-                <ExternalLink className="w-4 h-4 text-slate-950" />
-              </a>
-              <span className="text-[11px] text-emerald-300 text-center font-medium">
-                {getText('rv_ikhedut_official', currentLang)}
-              </span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider">
-                🌾 {targetStateName}
+              <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5">
+                <span>🚜</span>
+                <span>{isGujaratRelevant ? getText('rv_ikhedut_badge', currentLang) : `${targetStateName} Portal`}</span>
               </span>
               <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-md text-[11px] font-semibold">
                 {activeStatePortal.domain}
               </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-white">{activeStatePortal.name}</h3>
-            <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl">
-              {getText('rv_ikhedut_official', currentLang)}
+
+            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center space-x-2">
+              <span>{isGujaratRelevant ? getText('rv_ikhedut_title', currentLang) : activeStatePortal.name}</span>
+            </h3>
+
+            <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
+              {isGujaratRelevant ? getText('rv_ikhedut_desc', currentLang) : activeStatePortal.description}
             </p>
+
+            <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-emerald-200">
+              <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">
+                ✅ {isGujaratRelevant ? getText('doc_satbara_title', currentLang) : activeStatePortal.docHint}
+              </span>
+              <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_aadhaar_title', currentLang)}</span>
+              <span className="bg-emerald-950/80 border border-emerald-700/60 px-2.5 py-1 rounded-lg">✅ {getText('doc_passbook_title', currentLang)}</span>
+            </div>
           </div>
-          <a
-            href={activeStatePortal.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center space-x-2 shrink-0"
-          >
-            <span>{activeStatePortal.shortLabel}</span>
-            <ExternalLink className="w-4 h-4 text-slate-950" />
-          </a>
+
+          <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+            <a
+              href={isGujaratRelevant ? IKHEDUT_PORTAL_URL : activeStatePortal.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-center"
+            >
+              <span>
+                {isGujaratRelevant
+                  ? getText('rv_ikhedut_cta', currentLang)
+                  : `${activeStatePortal.shortLabel} Portal`}
+              </span>
+              <ExternalLink className="w-4 h-4 text-slate-950" />
+            </a>
+            <span className="text-[11px] text-emerald-300 text-center font-medium">
+              {getText('rv_ikhedut_official', currentLang)}
+            </span>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Quick Search Inside Results */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -491,6 +491,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         {visibleSchemes.map((scheme) => {
           const isEligible = scheme.is_eligible !== false && activeFilter !== 'ineligible';
           const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
+          const portalBadge = getSchemePortalBadge(scheme);
 
           return (
             <div
@@ -506,10 +507,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     <Building2 className="w-3.5 h-3.5 text-gray-400 dark:text-slate-500" />
                     <span>{scheme.department || 'Department of Agriculture'}</span>
                     <span>•</span>
-                    <span className="font-semibold text-agri-800 dark:text-emerald-400">{scheme.state}</span>
-                    {isIkhedutScheme && (
+                    <span className="font-semibold text-agri-800 dark:text-emerald-400">{scheme.state || 'All India'}</span>
+                    {portalBadge && (
                       <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[10px] font-bold">
-                        i-Khedut Verified
+                        {portalBadge.shortLabel} Verified
                       </span>
                     )}
                   </div>
@@ -604,8 +605,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>
-                        {isIkhedutScheme 
+                        {isIkhedutScheme
                           ? getText('ikhedut_apply', currentLang)
+                          : portalBadge
+                          ? `${getText('exp_apply_short', currentLang)} • ${portalBadge.shortLabel}`
                           : getText('btn_apply', currentLang)}
                       </span>
                     </a>

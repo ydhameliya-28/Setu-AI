@@ -25,6 +25,7 @@ import {
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
 import { getStatePortalInfo } from '../lib/regionalLocation';
+import { sanitizeExternalUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
 
 interface SidebarProps {
@@ -322,10 +323,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Dedicated State Agriculture Portal Shortcut */}
           <div className="pt-2">
             <a
-              href={activePortal.url}
+              href={sanitizeExternalUrl(activePortal.url)}
               target="_blank"
               rel="noopener noreferrer"
-              title={isCollapsed ? activePortal.name : undefined}
+              title={`${activePortal.name} (${activePortal.domain})`}
               className={`w-full flex items-center rounded-lg px-3 py-2 text-xs font-semibold transition-colors bg-emerald-50/80 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 ${
                 isCollapsed ? 'justify-center' : 'justify-between'
               }`}
@@ -333,9 +334,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center space-x-2.5 min-w-0">
                 <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">
-                    {selectedState === 'Gujarat' ? getText('sb_ikhedut_gujarat', currentLang) : activePortal.name}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block truncate">
+                      {selectedState === 'Gujarat' ? getText('sb_ikhedut_gujarat', currentLang) : activePortal.name}
+                    </span>
+                    <span className="block truncate text-[10px] font-normal text-emerald-700/80 dark:text-emerald-400/80">
+                      {activePortal.domain}
+                    </span>
+                  </div>
                 )}
               </div>
               {!isCollapsed && (
