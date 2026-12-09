@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "ਬੰਦ ਕਰੋ",
   "cd_cam_guide": "ਫ਼ਸਲ ਦੇ ਪੱਤੇ ਜਾਂ ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਅੱਗੇ ਪਿਛਲਾ ਕੈਮਰਾ ਨੇੜੇ ਰੱਖੋ",
   "cd_cam_err": "ਲਾਈਵ ਕੈਮਰਾ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਫ਼ੋਨ ਕੈਮਰਾ ਜਾਂ ਫੋਟੋ ਚੁਣੋ ਵਰਤੋ।",
-  "cd_compressing": "ਫੋਟੋ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ..."
+  "cd_compressing": "ਫੋਟੋ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ...",
+  "chat_subtitle": "929+ ਕੇਂਦਰੀ ਅਤੇ ਰਾਜ ਖੇਤੀਬਾੜੀ ਯੋਜਨਾਵਾਂ ਤੇ ਆਧਾਰਿਤ",
+  "chat_suggestions_label": "ਸੁਝਾਅ:",
+  "chat_matched_label": "ਮੇਲ ਖਾਂਦੀ ਸਕੀਮ:",
+  "chat_portal_btn": "ਅਧਿਕਾਰਤ ਪੋਰਟਲ",
+  "chat_thinking": "ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਲੱਭ ਕੇ ਜਵਾਬ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ..."
 };
 
 export default LOCALE_PACK;

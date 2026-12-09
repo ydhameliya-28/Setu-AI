@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "ବନ୍ଦ କରନ୍ତୁ",
   "cd_cam_guide": "ଫସଲ ପତ୍ର କିମ୍ବା ମୃତ୍ତିକା କାର୍ଡ ପାଖରେ ପଛ କ୍ୟାମେରା ରଖନ୍ତୁ",
   "cd_cam_err": "ଲାଇଭ୍ କ୍ୟାମେରା ଉପଲବ୍ଧ ନାହିଁ । ଦୟାକରି ଫୋନ୍ କ୍ୟାମେରା କିମ୍ବା ଫଟୋ ବାଛନ୍ତୁ ବ୍ୟବହାର କରନ୍ତୁ ।",
-  "cd_compressing": "ଫଟୋ ପ୍ରସ୍ତୁତ ହେଉଛି..."
+  "cd_compressing": "ଫଟୋ ପ୍ରସ୍ତୁତ ହେଉଛି...",
+  "chat_subtitle": "୯୨୯+ କେନ୍ଦ୍ର ଓ ରାଜ୍ୟ କୃଷି ସରକାରୀ ଯୋଜନା ଉପରେ ଆଧାରିତ",
+  "chat_suggestions_label": "ପରାମର୍ଶ:",
+  "chat_matched_label": "ଉପଯୁକ୍ତ ଯୋଜନା:",
+  "chat_portal_btn": "ଅଫିସିଆଲ୍ ପୋର୍ଟାଲ୍",
+  "chat_thinking": "ସରକାରୀ ଯୋଜନା ଖୋଜି ଉତ୍ତର ପ୍ରସ୍ତୁତ ହେଉଛି..."
 };
 
 export default LOCALE_PACK;

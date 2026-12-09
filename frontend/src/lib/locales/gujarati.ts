@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "બંધ કરો",
   "cd_cam_guide": "પાકના પાન અથવા સોઈલ હેલ્થ કાર્ડ સામે પાછળનો કેમેરા નજીક રાખો",
   "cd_cam_err": "લાઈવ કેમેરા શરૂ થઈ શક્યો નહીં. કૃપા કરીને ફોન કેમેરા અથવા ફોટો પસંદ કરો વાપરો.",
-  "cd_compressing": "ફોટો તૈયાર થઈ રહ્યો છે..."
+  "cd_compressing": "ફોટો તૈયાર થઈ રહ્યો છે...",
+  "chat_subtitle": "૯૨૯+ કેન્દ્ર અને રાજ્ય કૃષિ સરકારી યોજનાઓ પર આધારિત",
+  "chat_suggestions_label": "સૂચનો:",
+  "chat_matched_label": "મેળ ખાતી યોજના:",
+  "chat_portal_btn": "સત્તાવાર પોર્ટલ",
+  "chat_thinking": "સરકારી યોજનાઓ શોધી રહ્યા છીએ અને જવાબ તૈયાર થાય છે..."
 };
 
 export default LOCALE_PACK;

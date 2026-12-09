@@ -104,7 +104,12 @@ export async function checkEligibility(profile: UserProfile): Promise<Eligibilit
   };
 }
 
-export async function askAssistant(question: string, language: string = 'English') {
+export async function askAssistant(
+  question: string,
+  language: string = 'English',
+  userState?: string,
+  userDistrict?: string
+) {
   const sanitizedQuestion = question
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .trim()
@@ -114,7 +119,12 @@ export async function askAssistant(question: string, language: string = 'English
     const res = await fetch(`${getApiBaseUrl()}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: sanitizedQuestion, language })
+      body: JSON.stringify({
+        question: sanitizedQuestion,
+        language,
+        user_state: userState,
+        user_district: userDistrict,
+      })
     });
 
     if (res.ok) {

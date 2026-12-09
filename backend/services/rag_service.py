@@ -41,7 +41,9 @@ class RagService:
             result = answer_question(
                 question=request.question,
                 k=request.k or 3,
-                language_override=request.language
+                language_override=request.language,
+                user_state=request.user_state,
+                user_district=request.user_district,
             )
 
             retrieved = []

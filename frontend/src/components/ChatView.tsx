@@ -12,7 +12,45 @@ interface ChatViewProps {
   userProfile?: UserProfile;
 }
 
-export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
+function renderFormattedLine(line: string, lineIdx: number): React.ReactNode {
+  const tokens = line.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g);
+  return (
+    <React.Fragment key={lineIdx}>
+      {tokens.map((tok, i) => {
+        if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+          return <strong key={i} className="font-bold text-slate-950 dark:text-white">{tok.slice(2, -2)}</strong>;
+        }
+        const linkMatch = tok.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+        if (linkMatch) {
+          return (
+            <a
+              key={i}
+              href={sanitizeExternalUrl(linkMatch[2])}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-900"
+            >
+              {linkMatch[1]}
+            </a>
+          );
+        }
+        return <React.Fragment key={i}>{tok}</React.Fragment>;
+      })}
+    </React.Fragment>
+  );
+}
+
+function renderFormattedMessage(text: string): React.ReactNode {
+  const lines = (text || '').split('\n');
+  return lines.map((line, idx) => (
+    <React.Fragment key={idx}>
+      {renderFormattedLine(line, idx)}
+      {idx < lines.length - 1 && <br />}
+    </React.Fragment>
+  ));
+}
+
+export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
@@ -58,7 +96,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
     setIsLoading(true);
 
     try {
-      const response = await askAssistant(q, currentLang);
+      const response = await askAssistant(q, currentLang, userProfile?.state, userProfile?.district);
       const assistantMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
@@ -187,7 +225,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
               </span>
             </h2>
             <p className="text-xs text-gray-600 dark:text-slate-400">
-              Grounded on 900+ official central & state agricultural guidelines
+              {getText('chat_subtitle', currentLang)}
             </p>
           </div>
         </div>
@@ -197,7 +235,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
       <div className="p-3 bg-gray-50/80 dark:bg-slate-900/60 border-b border-gray-100 dark:border-slate-800 flex items-center space-x-2 overflow-x-auto scrollbar-none">
         <span className="text-[11px] font-bold text-gray-500 dark:text-slate-400 whitespace-nowrap flex items-center space-x-1 pl-1">
           <Sparkles className="w-3 h-3 text-amber-500" />
-          <span>Suggestions:</span>
+          <span>{getText('chat_suggestions_label', currentLang)}</span>
         </span>
         {suggestedQueries.map((q, idx) => (
           <button
@@ -234,20 +272,20 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
                     : 'bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-slate-100 rounded-tl-none border border-gray-200/80 dark:border-slate-700 shadow-sm'
                 }`}
               >
-                <div className="whitespace-pre-wrap">{msg.text}</div>
+                <div className="break-words">{isUser ? msg.text : renderFormattedMessage(msg.text)}</div>
 
                 {/* Primary Scheme Pill */}
                 {msg.primary_scheme && (
-                  <div className="mt-3 pt-2 border-t border-gray-200/60 dark:border-slate-700 flex items-center justify-between text-xs font-semibold text-agri-800 dark:text-emerald-400">
-                    <span>Matched Scheme: {msg.primary_scheme}</span>
+                  <div className="mt-3 pt-2 border-t border-gray-200/60 dark:border-slate-700 flex items-center justify-between gap-2 text-xs font-semibold text-agri-800 dark:text-emerald-400">
+                    <span>{getText('chat_matched_label', currentLang)} {msg.primary_scheme}</span>
                     {msg.retrieved_schemes?.[0]?.application_link && (
                       <a
                         href={sanitizeExternalUrl(msg.retrieved_schemes[0].application_link)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-agri-600 dark:text-emerald-400 hover:text-agri-800 underline flex items-center space-x-1"
+                        className="text-agri-600 dark:text-emerald-400 hover:text-agri-800 underline flex items-center space-x-1 shrink-0"
                       >
-                        <span>Portal</span>
+                        <span>{getText('chat_portal_btn', currentLang)}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
@@ -279,7 +317,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang }) => {
             </div>
             <div className="bg-gray-50 dark:bg-slate-800 rounded-2xl rounded-tl-none border border-gray-200 dark:border-slate-700 px-4 py-3 text-xs text-gray-500 dark:text-slate-400 flex items-center space-x-2">
               <div className="w-4 h-4 border-2 border-agri-600 border-t-transparent rounded-full animate-spin"></div>
-              <span>Grounding official schemes & synthesizing response...</span>
+              <span>{getText('chat_thinking', currentLang)}</span>
             </div>
           </div>
         )}

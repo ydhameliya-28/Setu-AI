@@ -78,3 +78,42 @@ def test_ask_language_code_normalization(client):
     data_hi = resp_hi.json()
     assert data_hi["language"] == "Hindi"
     assert "नमस्ते किसान भाई" in data_hi["answer"]
+
+
+def test_ask_gujarati_bhavnagar_tractor_returns_gujarat_tractor_not_other_states(client):
+    payload = {
+        "question": "મારે એ ટ્રેક્ટર લેવું છે અને હું ભાવનગરમાં રહું છું ગુજરાત રાજ્યમાં આવેલું છે તો મને કઈ સ્કીમ લાગુ પડે તો તેની જાણકારી દે અને તે સ્કીમમાં મને કેટલો બેનિફિટ પણ થાય તે પણ મને કે",
+        "language": "Gujarati",
+    }
+    response = client.post("/ask", json=payload)
+    assert response.status_code == status.HTTP_200_OK
+    data = response.json()
+    assert data["language"] == "Gujarati"
+    primary = (data.get("primary_scheme") or "").lower()
+    assert "gujarat" in primary or "tractor" in primary or "mechanization" in primary
+    assert "mizoram" not in data["answer"].lower()
+    assert "nagaland" not in data["answer"].lower()
+    for scheme in data.get("retrieved_schemes", []):
+        st = (scheme.get("state") or "").lower()
+        assert st in ("gujarat", "all india", "central")
+
+
+def test_ask_marathi_and_punjabi_localization(client):
+    resp_mr = client.post("/ask", json={
+        "question": "मला ट्रॅक्टर सबसिडी योजना महाराष्ट्र बद्दल माहिती हवी आहे",
+        "language": "Marathi",
+    })
+    assert resp_mr.status_code == status.HTTP_200_OK
+    d_mr = resp_mr.json()
+    assert d_mr["language"] == "Marathi"
+    assert "tractor" in (d_mr.get("primary_scheme") or "").lower() or "mechanization" in (d_mr.get("primary_scheme") or "").lower()
+    assert "maharashtra" in (d_mr.get("retrieved_schemes", [{}])[0].get("state") or "").lower() or "all india" in (d_mr.get("retrieved_schemes", [{}])[0].get("state") or "").lower()
+
+    resp_guj_kisan = client.post("/ask", json={
+        "question": "PM KISAN yojana ma ketli sahay male chhe?",
+        "language": "Gujarati",
+    })
+    assert resp_guj_kisan.status_code == status.HTTP_200_OK
+    d_pk = resp_guj_kisan.json()
+    assert "pm-kisan" in (d_pk.get("primary_scheme") or "").lower() or "samman nidhi" in (d_pk.get("primary_scheme") or "").lower()
+

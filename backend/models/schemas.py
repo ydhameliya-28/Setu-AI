@@ -71,6 +71,16 @@ class AskRequest(BaseModel):
         le=10,
         description="Number of relevant scheme chunks to retrieve for grounding"
     )
+    user_state: Optional[str] = Field(
+        None,
+        max_length=80,
+        description="Optional farmer home state hint from active profile (e.g. 'Gujarat')"
+    )
+    user_district: Optional[str] = Field(
+        None,
+        max_length=80,
+        description="Optional farmer home district hint from active profile (e.g. 'Bhavnagar')"
+    )
 
     @field_validator("question")
     @classmethod

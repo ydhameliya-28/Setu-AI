@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "बंद करें",
   "cd_cam_guide": "फसल के पत्ते या मृदा स्वास्थ्य कार्ड पर पिछला कैमरा पास रखें",
   "cd_cam_err": "लाइव कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है। कृपया फ़ोन कैमरा या फोटो चुनें का उपयोग करें।",
-  "cd_compressing": "फोटो तैयार हो रही है..."
+  "cd_compressing": "फोटो तैयार हो रही है...",
+  "chat_subtitle": "929+ आधिकारिक केंद्र एवं राज्य कृषि योजनाओं पर आधारित",
+  "chat_suggestions_label": "सुझाव:",
+  "chat_matched_label": "संबंधित योजना:",
+  "chat_portal_btn": "आधिकारिक पोर्टल",
+  "chat_thinking": "सरकारी योजनाएं खोजकर उत्तर तैयार किया जा रहा है..."
 };
 
 export default LOCALE_PACK;

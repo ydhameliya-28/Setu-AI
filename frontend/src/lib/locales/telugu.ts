@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "మూసివేయండి",
   "cd_cam_guide": "పంట ఆకు లేదా సాయిల్ హెల్త్ కార్డ్ దగ్గర వెనుక కెమెరా ఉంచండి",
   "cd_cam_err": "లైవ్ కెమెరా అనుమతి లేదు లేదా అందుబాటులో లేదు. ఫోన్ కెమెరా లేదా ఫోటో ఎంచుకోండి వాడండి.",
-  "cd_compressing": "ఫోటో సిద్ధమవుతోంది..."
+  "cd_compressing": "ఫోటో సిద్ధమవుతోంది...",
+  "chat_subtitle": "929+ కేంద్ర & రాష్ట్ర ప్రభుత్వ వ్యవసాయ పథకాల ఆధారంగా",
+  "chat_suggestions_label": "సూచనలు:",
+  "chat_matched_label": "సరిపోలిన పథకం:",
+  "chat_portal_btn": "అధికారిక పోర్టల్",
+  "chat_thinking": "ప్రభుత్వ పథకాలు వెతికి సమాధానం సిద్ధమవుతోంది..."
 };
 
 export default LOCALE_PACK;

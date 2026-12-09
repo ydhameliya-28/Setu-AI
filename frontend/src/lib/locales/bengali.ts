@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "বন্ধ করুন",
   "cd_cam_guide": "ফসলের পাতা বা সয়েল হেলথ কার্ডের কাছে পেছনের ক্যামেরা ধরুন",
   "cd_cam_err": "লাইভ ক্যামেরা চালু করা যায়নি। অনুগ্রহ করে ফোন ক্যামেরা বা ছবি বাছুন ব্যবহার করুন।",
-  "cd_compressing": "ছবি প্রস্তুত হচ্ছে..."
+  "cd_compressing": "ছবি প্রস্তুত হচ্ছে...",
+  "chat_subtitle": "৯২৯+ সরকারি কেন্দ্রীয় ও রাজ্য কৃষি প্রকল্পের তথ্যে সমৃদ্ধ",
+  "chat_suggestions_label": "প্রস্তাবনা:",
+  "chat_matched_label": "উপযুক্ত প্রকল্প:",
+  "chat_portal_btn": "অফিসিয়াল পোর্টাল",
+  "chat_thinking": "সরকারি প্রকল্প খুঁজে উত্তর তৈরি হচ্ছে..."
 };
 
 export default LOCALE_PACK;

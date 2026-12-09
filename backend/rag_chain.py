@@ -122,17 +122,36 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
     link = meta.get("application_link", "https://ikhedut.gujarat.gov.in/")
     state = meta.get("state", "સમગ્ર ભારત / ગુજરાત")
 
-    # Extract sections from chunk content
-    def extract_section(header: str, next_headers: List[str]) -> str:
+    # Extract sections from chunk content (trimming internal RAG index metadata)
+    def extract_section(header: str, next_headers: List[str], src: str = content) -> str:
         pattern = rf"{header}:?\s*(.*?)(?=" + "|".join(next_headers) + r"|$)"
-        match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
-        return match.group(1).strip() if match else ""
+        match = re.search(pattern, src, re.DOTALL | re.IGNORECASE)
+        if not match:
+            return ""
+        raw_val = match.group(1).strip()
+        cleaned_lines = [
+            ln.strip()
+            for ln in raw_val.splitlines()
+            if ln.strip()
+            and not ln.strip().lower().startswith(("search keywords", "target beneficiary", "target state", "- target "))
+        ]
+        return "\n".join(cleaned_lines).strip()
 
-    next_secs = ["BENEFITS", "ELIGIBILITY", "DOCUMENTS", "HOW TO APPLY", "SCHEME", "MINISTRY"]
+    next_secs = ["BENEFITS", "ELIGIBILITY", "DOCUMENTS", "HOW TO APPLY", "SCHEME", "MINISTRY", "SEARCH KEYWORDS"]
     overview = extract_section("OVERVIEW & OBJECTIVE", next_secs)
     benefit = extract_section("BENEFITS & FINANCIAL ASSISTANCE", next_secs)
     eligibility = extract_section("ELIGIBILITY CRITERIA & RULES", next_secs)
-    docs_needed = extract_section("DOCUMENTS REQUIRED FOR APPLICATION", next_secs)
+
+    alt_schemes = []
+    for extra_doc in docs[1:3]:
+        em = extra_doc.metadata or {}
+        ename = em.get("scheme_name")
+        estate = em.get("state", "All India")
+        eben = extract_section("BENEFITS & FINANCIAL ASSISTANCE", next_secs, src=extra_doc.page_content)
+        if ename and ename != scheme_name:
+            short_ben = (eben or "").split("\n")[0][:140]
+            alt_schemes.append(f"- **{ename}** ({estate}): {short_ben}" if short_ben else f"- **{ename}** ({estate})")
+    alt_block_en = "\n".join(alt_schemes)
 
     if language in ("Gujarati", "Hindi", "English"):
         pass
@@ -228,7 +247,7 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
                 r["elig_h"], f"{state}\n{eligibility}".strip(), "",
                 r["docs_h"], r["docs"], "",
                 r["apply"],
-            ])
+            ] + (["", f"📌 **Other Relevant Schemes:**\n{alt_block_en}"] if alt_block_en else []))
 
     if language == "Gujarati":
         lines = [
@@ -251,6 +270,8 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
             f"તમે આ યોજના માટે સત્તાવાર પોર્ટલ ({link}) અથવા તમારા ગામના VCE (ગ્રામ પંચાયત કોમ્પ્યુટર ઓપરેટર) મારફતે i-Khedut પોર્ટલ પર ઓનલાઇન અરજી કરી શકો છો.",
             f"વધુ માહિતી માટે કિસાન ટોલ-ફ્રી હેલ્પલાઇન: **1800-180-1551** પર સંપર્ક કરી શકો છો."
         ]
+        if alt_block_en:
+            lines.extend(["", "🔍 **અન્ય લાગુ પડતી યોજનાઓ:**", alt_block_en])
         return "\n".join(lines)
 
     elif language == "Hindi":
@@ -274,6 +295,8 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
             f"आप इस योजना के लिए आधिकारिक पोर्टल ({link}) या निकटतम कॉमन सर्विस सेंटर (CSC) / ग्राम पंचायत के माध्यम से ऑनलाइन आवेदन कर सकते हैं।",
             f"किसी भी सहायता हेतु किसान कॉल सेंटर टोल-फ्री नंबर: **1800-180-1551** पर संपर्क करें।"
         ]
+        if alt_block_en:
+            lines.extend(["", "🔍 **अन्य संबंधित योजनाएं:**", alt_block_en])
         return "\n".join(lines)
 
     else:
@@ -297,6 +320,8 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
             f"You can apply through the official portal: {link} or through your local Gram Panchayat / CSC center.",
             f"Toll-free Kisan Call Center Helpdesk: **1800-180-1551**."
         ]
+        if alt_block_en:
+            lines.extend(["", "🔍 **Other Applicable Schemes:**", alt_block_en])
         return "\n".join(lines)
 
 
@@ -332,22 +357,52 @@ def get_gemini_llm():
         return None
 
 
+def _generate_with_google_genai(prompt_text: str) -> Optional[str]:
+    """Direct lightweight google.genai fallback when LangChain Gemini fails or isn't used."""
+    is_testing = bool(
+        os.getenv("TESTING")
+        or "pytest" in sys.modules
+        or any("pytest" in str(arg).lower() for arg in sys.argv)
+    )
+    if is_testing:
+        return None
+    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return None
+    try:
+        from google import genai
+        client = genai.Client(api_key=api_key)
+        for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            try:
+                resp = client.models.generate_content(model=model_name, contents=prompt_text)
+                text = getattr(resp, "text", None)
+                if text and text.strip():
+                    return text.strip()
+            except Exception:
+                continue
+    except Exception:
+        return None
+    return None
+
+
 def answer_question(
     question: str,
     k: int = 3,
-    language_override: Optional[str] = None
+    language_override: Optional[str] = None,
+    user_state: Optional[str] = None,
+    user_district: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Main RAG pipeline:
-    1. Detects question language (English, Hindi, or Gujarati).
-    2. Fetches top-k relevant scheme chunks from FAISS vector store.
-    3. Feeds context + question to Gemini LLM (or robust offline fallback).
-    4. Returns natural language answer with metadata.
+    1. Detects question language across 11 Indian languages + English.
+    2. Fetches top-k relevant scheme chunks with cross-lingual & regional awareness.
+    3. Feeds context + question + target language to Gemini LLM (or structured offline fallback).
     """
-    from backend.retriever import retrieve_relevant_chunks
+    from backend.retriever import retrieve_relevant_chunks, detect_target_state
 
     language = normalize_language(language_override) if language_override else detect_language(question)
-    docs = retrieve_relevant_chunks(question, k=k)
+    resolved_state = detect_target_state(question, fallback_state=user_state)
+    docs = retrieve_relevant_chunks(question, k=k, user_state=resolved_state)
     
     if not docs:
         fallback_msg = _offline_answer_generator(question, [], language)
@@ -369,25 +424,39 @@ def answer_question(
         for d in docs
     ]
 
+    location_note = ""
+    if resolved_state or user_district:
+        loc_parts = [p for p in (user_district, resolved_state) if p]
+        location_note = f"\nFARMER LOCATION: {', '.join(loc_parts)}"
+
+    answer_text: Optional[str] = None
+    context_str = _format_context_from_docs(docs)
     llm = get_gemini_llm()
     if llm is not None:
         try:
             from langchain_core.prompts import ChatPromptTemplate
-            context_str = _format_context_from_docs(docs)
             prompt = ChatPromptTemplate.from_messages([
-                ("system", SYSTEM_PROMPT),
-                ("user", USER_PROMPT_TEMPLATE)
+                ("system", SYSTEM_PROMPT + f"\nRespond strictly in {language} language."),
+                ("user", USER_PROMPT_TEMPLATE + location_note)
             ])
             chain = prompt | llm
             response = chain.invoke({
                 "context": context_str,
                 "question": question
             })
-            answer_text = response.content
+            answer_text = str(response.content or "").strip() or None
         except Exception as e:
-            print(f"[Setu AI RAG] Gemini invocation error ({e}). Using offline generator fallback.")
-            answer_text = _offline_answer_generator(question, docs, language)
-    else:
+            print(f"[Setu AI RAG] LangChain Gemini fallback triggered: {e}")
+
+    if not answer_text:
+        direct_prompt = (
+            f"{SYSTEM_PROMPT}\nRespond strictly in {language} language.\n\n"
+            + USER_PROMPT_TEMPLATE.format(context=context_str, question=question)
+            + location_note
+        )
+        answer_text = _generate_with_google_genai(direct_prompt)
+
+    if not answer_text:
         answer_text = _offline_answer_generator(question, docs, language)
 
     return {

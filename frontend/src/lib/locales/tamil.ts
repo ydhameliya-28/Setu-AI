@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "மூடு",
   "cd_cam_guide": "பயிர் இலை அல்லது மண் அட்டைக்கு அருகில் பின்புற கேமராவைப் பிடிக்கவும்",
   "cd_cam_err": "நேரடி கேமரா அனுமதி இல்லை. ஃபோன் கேமரா அல்லது படம் தேர்வு பயன்படுத்தவும்.",
-  "cd_compressing": "புகைப்படம் தயாராகிறது..."
+  "cd_compressing": "புகைப்படம் தயாராகிறது...",
+  "chat_subtitle": "929+ மத்திய மற்றும் மாநில வேளாண் திட்டங்களின் அடிப்படையில்",
+  "chat_suggestions_label": "பரிந்துரைகள்:",
+  "chat_matched_label": "பொருத்தமான திட்டம்:",
+  "chat_portal_btn": "அதிகாரப்பூர்வ தளம்",
+  "chat_thinking": "அரசு திட்டங்களைத் தேடி பதில் தயாராகிறது..."
 };
 
 export default LOCALE_PACK;

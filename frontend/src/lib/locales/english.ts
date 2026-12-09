@@ -513,7 +513,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "Close",
   "cd_cam_guide": "Point rear camera closely at a crop leaf or Soil Health Card",
   "cd_cam_err": "Live camera permission denied or unavailable. Tap Phone Camera or Browse Photo instead.",
-  "cd_compressing": "Optimizing photo..."
+  "cd_compressing": "Optimizing photo...",
+  "chat_subtitle": "Grounded on 929+ official central & state agricultural guidelines",
+  "chat_suggestions_label": "Suggestions:",
+  "chat_matched_label": "Matched Scheme:",
+  "chat_portal_btn": "Official Portal",
+  "chat_thinking": "Searching official schemes & preparing answer..."
 };
 
 export default LOCALE_PACK;

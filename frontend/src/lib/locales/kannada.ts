@@ -508,7 +508,12 @@ const LOCALE_PACK: Record<string, string> = {
   "cd_cam_cancel": "ಮುಚ್ಚಿ",
   "cd_cam_guide": "ಬೆಳೆ ಎಲೆ ಅಥವಾ ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಹತ್ತಿರ ಹಿಂಬದಿ ಕ್ಯಾಮೆರಾ ಹಿಡಿಯಿರಿ",
   "cd_cam_err": "ಲೈವ್ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಇಲ್ಲ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲ. ಫೋನ್ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಫೋಟೋ ಆಯ್ಕೆ ಬಳಸಿ.",
-  "cd_compressing": "ಫೋಟೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ..."
+  "cd_compressing": "ಫೋಟೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ...",
+  "chat_subtitle": "929+ ಕೇಂದ್ರ ಮತ್ತು ರಾಜ್ಯ ಕೃಷಿ ಯೋಜನೆಗಳ ಆಧಾರದ ಮೇಲೆ",
+  "chat_suggestions_label": "ಸಲಹೆಗಳು:",
+  "chat_matched_label": "ಸೂಕ್ತ ಯೋಜನೆ:",
+  "chat_portal_btn": "ಅಧಿಕೃತ ಪೋರ್ಟಲ್",
+  "chat_thinking": "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ ಉತ್ತರ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ..."
 };
 
 export default LOCALE_PACK;
