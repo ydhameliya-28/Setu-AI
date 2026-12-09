@@ -307,6 +307,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'Please upload a crop leaf or Soil Health Card photo first.',
     cd_err_generic: 'Unable to analyze image right now.',
     cd_default_dept: 'Ministry of Agriculture',
+    cd_take_photo: 'Live Camera',
+    cd_native_cam: 'Phone Camera',
+    cd_capture_btn: 'Capture & Diagnose',
+    cd_flip_cam: 'Flip Camera',
+    cd_cam_cancel: 'Close',
+    cd_cam_guide: 'Point rear camera closely at a crop leaf or Soil Health Card',
+    cd_cam_err: 'Live camera permission denied or unavailable. Tap Phone Camera or Browse Photo instead.',
+    cd_compressing: 'Optimizing photo...',
   },
 
   Gujarati: {
@@ -608,6 +616,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'કૃપા કરીને પહેલા પાકના પાન અથવા સોઈલ હેલ્થ કાર્ડનો ફોટો અપલોડ કરો.',
     cd_err_generic: 'અત્યારે ફોટાનું વિશ્લેષણ થઈ શક્યું નથી.',
     cd_default_dept: 'કૃષિ મંત્રાલય',
+    cd_take_photo: 'લાઈવ કેમેરા',
+    cd_native_cam: 'ફોન કેમેરા',
+    cd_capture_btn: 'ફોટો પાડો અને તપાસો',
+    cd_flip_cam: 'કેમેરા ફેરવો',
+    cd_cam_cancel: 'બંધ કરો',
+    cd_cam_guide: 'પાકના પાન અથવા સોઈલ હેલ્થ કાર્ડ સામે પાછળનો કેમેરા નજીક રાખો',
+    cd_cam_err: 'લાઈવ કેમેરા શરૂ થઈ શક્યો નહીં. કૃપા કરીને ફોન કેમેરા અથવા ફોટો પસંદ કરો વાપરો.',
+    cd_compressing: 'ફોટો તૈયાર થઈ રહ્યો છે...',
   },
 
   Hindi: {
@@ -909,6 +925,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'कृपया पहले फसल के पत्ते या मृदा स्वास्थ्य कार्ड की फोटो अपलोड करें।',
     cd_err_generic: 'अभी फोटो का विश्लेषण नहीं किया जा सका।',
     cd_default_dept: 'कृषि मंत्रालय',
+    cd_take_photo: 'लाइव कैमरा',
+    cd_native_cam: 'फ़ोन कैमरा',
+    cd_capture_btn: 'फोटो खींचें व जांचें',
+    cd_flip_cam: 'कैमरा बदलें',
+    cd_cam_cancel: 'बंद करें',
+    cd_cam_guide: 'फसल के पत्ते या मृदा स्वास्थ्य कार्ड पर पिछला कैमरा पास रखें',
+    cd_cam_err: 'लाइव कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है। कृपया फ़ोन कैमरा या फोटो चुनें का उपयोग करें।',
+    cd_compressing: 'फोटो तैयार हो रही है...',
   },
 
   Marathi: {
@@ -1210,6 +1234,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'कृपया आधी पिकाचे पान किंवा मृदा आरोग्य कार्डचा फोटो अपलोड करा.',
     cd_err_generic: 'सध्या फोटोचे विश्लेषण करता आले नाही.',
     cd_default_dept: 'कृषी मंत्रालय',
+    cd_take_photo: 'लाइव्ह कॅमेरा',
+    cd_native_cam: 'फोन कॅमेरा',
+    cd_capture_btn: 'फोटो काढा व तपासा',
+    cd_flip_cam: 'कॅमेरा बदला',
+    cd_cam_cancel: 'बंद करा',
+    cd_cam_guide: 'पिकाच्या पानासमोर किंवा मृदा आरोग्य कार्डसमोर मागचा कॅमेरा जवळ धरा',
+    cd_cam_err: 'लाइव्ह कॅमेरा परवानगी नाही किंवा उपलब्ध नाही. कृपया फोन कॅमेरा किंवा फोटो निवडा वापरा.',
+    cd_compressing: 'फोटो तयार होत आहे...',
   },
 
   Punjabi: {
@@ -1511,6 +1543,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਫ਼ਸਲ ਦੇ ਪੱਤੇ ਜਾਂ ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਦੀ ਫੋਟੋ ਅਪਲੋਡ ਕਰੋ।',
     cd_err_generic: 'ਇਸ ਵੇਲੇ ਫੋਟੋ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਹੋ ਸਕਿਆ।',
     cd_default_dept: 'ਖੇਤੀਬਾੜੀ ਮੰਤਰਾਲਾ',
+    cd_take_photo: 'ਲਾਈਵ ਕੈਮਰਾ',
+    cd_native_cam: 'ਫ਼ੋਨ ਕੈਮਰਾ',
+    cd_capture_btn: 'ਫੋਟੋ ਖਿੱਚੋ ਅਤੇ ਜਾਂਚੋ',
+    cd_flip_cam: 'ਕੈਮਰਾ ਬਦਲੋ',
+    cd_cam_cancel: 'ਬੰਦ ਕਰੋ',
+    cd_cam_guide: 'ਫ਼ਸਲ ਦੇ ਪੱਤੇ ਜਾਂ ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਅੱਗੇ ਪਿਛਲਾ ਕੈਮਰਾ ਨੇੜੇ ਰੱਖੋ',
+    cd_cam_err: 'ਲਾਈਵ ਕੈਮਰਾ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਫ਼ੋਨ ਕੈਮਰਾ ਜਾਂ ਫੋਟੋ ਚੁਣੋ ਵਰਤੋ।',
+    cd_compressing: 'ਫੋਟੋ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ...',
   },
 
   Bengali: {
@@ -1812,6 +1852,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'অনুগ্রহ করে প্রথমে ফসলের পাতা বা সয়েল হেলথ কার্ডের ছবি আপলোড করুন।',
     cd_err_generic: 'এই মুহূর্তে ছবিটি বিশ্লেষণ করা যায়নি।',
     cd_default_dept: 'কৃষি মন্ত্রক',
+    cd_take_photo: 'লাইভ ক্যামেরা',
+    cd_native_cam: 'ফোন ক্যামেরা',
+    cd_capture_btn: 'ছবি তুলুন ও পরীক্ষা করুন',
+    cd_flip_cam: 'ক্যামেরা ঘোরান',
+    cd_cam_cancel: 'বন্ধ করুন',
+    cd_cam_guide: 'ফসলের পাতা বা সয়েল হেলথ কার্ডের কাছে পেছনের ক্যামেরা ধরুন',
+    cd_cam_err: 'লাইভ ক্যামেরা চালু করা যায়নি। অনুগ্রহ করে ফোন ক্যামেরা বা ছবি বাছুন ব্যবহার করুন।',
+    cd_compressing: 'ছবি প্রস্তুত হচ্ছে...',
   },
 
   Telugu: {
@@ -2113,6 +2161,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'దయచేసి ముందుగా పంట ఆకు లేదా సాయిల్ హెల్త్ కార్డ్ ఫోటోను అప్‌లోడ్ చేయండి.',
     cd_err_generic: 'ప్రస్తుతం చిత్రాన్ని విశ్లేషించలేకపోయాము.',
     cd_default_dept: 'వ్యవసాయ మంత్రిత్వ శాఖ',
+    cd_take_photo: 'లైవ్ కెమెరా',
+    cd_native_cam: 'ఫోన్ కెమెరా',
+    cd_capture_btn: 'ఫోటో తీసి పరీక్షించండి',
+    cd_flip_cam: 'కెమెరా మార్చండి',
+    cd_cam_cancel: 'మూసివేయండి',
+    cd_cam_guide: 'పంట ఆకు లేదా సాయిల్ హెల్త్ కార్డ్ దగ్గర వెనుక కెమెరా ఉంచండి',
+    cd_cam_err: 'లైవ్ కెమెరా అనుమతి లేదు లేదా అందుబాటులో లేదు. ఫోన్ కెమెరా లేదా ఫోటో ఎంచుకోండి వాడండి.',
+    cd_compressing: 'ఫోటో సిద్ధమవుతోంది...',
   },
 
   Tamil: {
@@ -2414,6 +2470,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'முதலில் பயிர் இலை அல்லது மண் வள அட்டை புகைப்படத்தைப் பதிவேற்றவும்.',
     cd_err_generic: 'தற்போது படத்தை ஆய்வு செய்ய முடியவில்லை.',
     cd_default_dept: 'வேளாண் அமைச்சகம்',
+    cd_take_photo: 'நேரடி கேமரா',
+    cd_native_cam: 'ஃபோன் கேமரா',
+    cd_capture_btn: 'புகைப்படம் எடுத்து ஆய்வு செய்',
+    cd_flip_cam: 'கேமரா மாற்று',
+    cd_cam_cancel: 'மூடு',
+    cd_cam_guide: 'பயிர் இலை அல்லது மண் அட்டைக்கு அருகில் பின்புற கேமராவைப் பிடிக்கவும்',
+    cd_cam_err: 'நேரடி கேமரா அனுமதி இல்லை. ஃபோன் கேமரா அல்லது படம் தேர்வு பயன்படுத்தவும்.',
+    cd_compressing: 'புகைப்படம் தயாராகிறது...',
   },
 
   Kannada: {
@@ -2715,6 +2779,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'ದಯವಿಟ್ಟು ಮೊದಲು ಬೆಳೆ ಎಲೆ ಅಥವಾ ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಫೋಟೋವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
     cd_err_generic: 'ಪ್ರಸ್ತುತ ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
     cd_default_dept: 'ಕೃಷಿ ಸಚಿವಾಲಯ',
+    cd_take_photo: 'ಲೈವ್ ಕ್ಯಾಮೆರಾ',
+    cd_native_cam: 'ಫೋನ್ ಕ್ಯಾಮೆರಾ',
+    cd_capture_btn: 'ಫೋಟೋ ತೆಗೆದು ಪರಿಶೀಲಿಸಿ',
+    cd_flip_cam: 'ಕ್ಯಾಮೆರಾ ಬದಲಿಸಿ',
+    cd_cam_cancel: 'ಮುಚ್ಚಿ',
+    cd_cam_guide: 'ಬೆಳೆ ಎಲೆ ಅಥವಾ ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಹತ್ತಿರ ಹಿಂಬದಿ ಕ್ಯಾಮೆರಾ ಹಿಡಿಯಿರಿ',
+    cd_cam_err: 'ಲೈವ್ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಇಲ್ಲ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲ. ಫೋನ್ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಫೋಟೋ ಆಯ್ಕೆ ಬಳಸಿ.',
+    cd_compressing: 'ಫೋಟೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ...',
   },
 
   Malayalam: {
@@ -3016,6 +3088,14 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'ആദ്യം വിളയുടെ ഇലയോ മണ്ണ് ആരോഗ്യ കാർഡോ അപ്‌ലോഡ് ചെയ്യുക.',
     cd_err_generic: 'ഇപ്പോൾ ചിത്രം വിശകലനം ചെയ്യാൻ കഴിഞ്ഞില്ല.',
     cd_default_dept: 'കൃഷി മന്ത്രാലയം',
+    cd_take_photo: 'തത്സമയ ക്യാമറ',
+    cd_native_cam: 'ഫോൺ ക്യാമറ',
+    cd_capture_btn: 'ഫോട്ടോ എടുത്ത് പരിശോധിക്കുക',
+    cd_flip_cam: 'ക്യാമറ മാറ്റുക',
+    cd_cam_cancel: 'അടയ്ക്കുക',
+    cd_cam_guide: 'വിളയുടെ ഇലയ്ക്കോ മണ്ണ് കാർഡിനോ സമീപം പിൻ ക്യാമറ പിടിക്കുക',
+    cd_cam_err: 'തത്സമയ ക്യാമറ ലഭ്യമല്ല. ദയവായി ഫോൺ ക്യാമറ അല്ലെങ്കിൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുക ഉപയോഗിക്കുക.',
+    cd_compressing: 'ഫോട്ടോ തയ്യാറാക്കുന്നു...',
   },
 
   Odia: {
@@ -3317,5 +3397,13 @@ export const PAGE_TRANSLATIONS: Record<string, Record<string, string>> = {
     cd_err_nofile: 'ଦୟାକରି ପ୍ରଥମେ ଫସଲ ପତ୍ର କିମ୍ବା ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ କାର୍ଡ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ ।',
     cd_err_generic: 'ଏହି ସମୟରେ ଛବି ବିଶ୍ଳେଷଣ କରାଯାଇପାରିଲା ନାହିଁ ।',
     cd_default_dept: 'କୃଷି ମନ୍ତ୍ରଣାଳୟ',
+    cd_take_photo: 'ଲାଇଭ୍ କ୍ୟାମେରା',
+    cd_native_cam: 'ଫୋନ୍ କ୍ୟାମେରା',
+    cd_capture_btn: 'ଫଟୋ ଉଠାଇ ପରୀକ୍ଷା କରନ୍ତୁ',
+    cd_flip_cam: 'କ୍ୟାମେରା ବଦଳାନ୍ତୁ',
+    cd_cam_cancel: 'ବନ୍ଦ କରନ୍ତୁ',
+    cd_cam_guide: 'ଫସଲ ପତ୍ର କିମ୍ବା ମୃତ୍ତିକା କାର୍ଡ ପାଖରେ ପଛ କ୍ୟାମେରା ରଖନ୍ତୁ',
+    cd_cam_err: 'ଲାଇଭ୍ କ୍ୟାମେରା ଉପଲବ୍ଧ ନାହିଁ । ଦୟାକରି ଫୋନ୍ କ୍ୟାମେରା କିମ୍ବା ଫଟୋ ବାଛନ୍ତୁ ବ୍ୟବହାର କରନ୍ତୁ ।',
+    cd_compressing: 'ଫଟୋ ପ୍ରସ୍ତୁତ ହେଉଛି...',
   },
 };

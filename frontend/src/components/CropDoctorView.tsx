@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ScanLine,
   Upload,
+  Camera,
+  RefreshCw,
+  X,
   Leaf,
   FlaskConical,
   AlertTriangle,
@@ -26,6 +29,39 @@ interface CropDoctorViewProps {
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_CAPTURE_DIM = 1600;
+
+async function optimizeImageForUpload(file: File): Promise<File> {
+  // Fast-path small supported files directly; re-encode oversized mobile camera photos cleanly
+  if (file.size > 0 && file.size <= 3_500_000 && ALLOWED_MIME_TYPES.has(file.type)) {
+    return file;
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Invalid image'));
+      el.src = objectUrl;
+    });
+    const scale = Math.min(1, MAX_CAPTURE_DIM / Math.max(img.width || 1, img.height || 1));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.86)
+    );
+    if (!blob) return file;
+    const baseName = (file.name || 'crop_photo').replace(/\.[^.]+$/, '');
+    return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 const SEVERITY_BADGE_CLASS: Record<string, string> = {
   Healthy: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700',
@@ -40,17 +76,62 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
+  const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<CropSoilAnalysisResponse | null>(null);
   const lastAnalyzedLangRef = useRef<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsCameraOpen(false);
+  };
 
   useEffect(() => {
     return () => {
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
       }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    if (!isCameraOpen || !videoRef.current || !streamRef.current) return;
+    videoRef.current.srcObject = streamRef.current;
+    videoRef.current.play().catch(() => {
+      // autoplay handled by muted + playsInline attributes
+    });
+  }, [isCameraOpen, facingMode]);
+
+  const runDiagnosisForFile = async (file: File) => {
+    setIsAnalyzing(true);
+    setErrorMsg(null);
+    try {
+      const response = await analyzeCropOrSoil(file, {
+        mode,
+        language: currentLang,
+        crop_hint: cropHint,
+      });
+      lastAnalyzedLangRef.current = currentLang;
+      setResult(response);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : getText('cd_err_generic', currentLang));
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   useEffect(() => {
     if (!selectedFile || !result || lastAnalyzedLangRef.current === currentLang) return;
@@ -81,24 +162,102 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     };
   }, [currentLang, selectedFile, result, mode, cropHint]);
 
-  const handleFilePick = (file: File | null) => {
+  const handleFilePick = async (file: File | null, autoRun: boolean = false) => {
     setErrorMsg(null);
     if (!file) return;
 
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    if (!file.type.startsWith('image/')) {
       setErrorMsg(getText('cd_err_type', currentLang));
       return;
     }
-    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
+
+    setIsOptimizing(true);
+    let readyFile = file;
+    try {
+      readyFile = await optimizeImageForUpload(file);
+    } finally {
+      setIsOptimizing(false);
+    }
+
+    if (!ALLOWED_MIME_TYPES.has(readyFile.type)) {
+      setErrorMsg(getText('cd_err_type', currentLang));
+      return;
+    }
+    if (readyFile.size === 0 || readyFile.size > MAX_UPLOAD_BYTES) {
       setErrorMsg(getText('cd_err_size', currentLang));
       return;
     }
 
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setSelectedFile(readyFile);
+    setPreviewUrl(URL.createObjectURL(readyFile));
     setResult(null);
     lastAnalyzedLangRef.current = null;
+
+    if (autoRun) {
+      await runDiagnosisForFile(readyFile);
+    }
+  };
+
+  const openLiveCamera = async (targetFacing: 'environment' | 'user' = facingMode) => {
+    setErrorMsg(null);
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setErrorMsg(getText('cd_cam_err', currentLang));
+      return;
+    }
+    try {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: targetFacing },
+          width: { ideal: 1600 },
+          height: { ideal: 1200 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setFacingMode(targetFacing);
+      setIsCameraOpen(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch {
+      setIsCameraOpen(false);
+      setErrorMsg(getText('cd_cam_err', currentLang));
+    }
+  };
+
+  const handleFlipCamera = () => {
+    const next = facingMode === 'environment' ? 'user' : 'environment';
+    openLiveCamera(next);
+  };
+
+  const captureFromLiveCamera = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+
+    const scale = Math.min(1, MAX_CAPTURE_DIM / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      async (blob) => {
+        stopCameraStream();
+        if (!blob) return;
+        const capturedFile = new File([blob], `crop_live_${Date.now()}.jpg`, {
+          type: 'image/jpeg',
+        });
+        await handleFilePick(capturedFile, true);
+      },
+      'image/jpeg',
+      0.88
+    );
   };
 
   const handleAnalyze = async (e: React.FormEvent) => {
@@ -107,22 +266,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
       setErrorMsg(getText('cd_err_nofile', currentLang));
       return;
     }
-
-    setIsAnalyzing(true);
-    setErrorMsg(null);
-    try {
-      const response = await analyzeCropOrSoil(selectedFile, {
-        mode,
-        language: currentLang,
-        crop_hint: cropHint,
-      });
-      lastAnalyzedLangRef.current = currentLang;
-      setResult(response);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : getText('cd_err_generic', currentLang));
-    } finally {
-      setIsAnalyzing(false);
-    }
+    await runDiagnosisForFile(selectedFile);
   };
 
   const speakDiagnosis = () => {
@@ -218,32 +362,119 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
             </div>
           </div>
 
-          {/* Image Upload Box */}
+          {/* Live Camera Viewfinder (Mobile & Desktop WebRTC) */}
+          {isCameraOpen && (
+            <div className="rounded-2xl overflow-hidden border-2 border-emerald-500/80 bg-slate-950 shadow-lg">
+              <div className="relative bg-black flex items-center justify-center max-h-[380px] overflow-hidden">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full max-h-[380px] object-cover"
+                />
+                <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
+                  <span className="px-3 py-1 rounded-full bg-slate-950/75 text-white text-[11px] font-medium backdrop-blur-sm border border-white/15">
+                    {getText('cd_cam_guide', currentLang)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={stopCameraStream}
+                    aria-label={getText('cd_cam_cancel', currentLang)}
+                    className="pointer-events-auto p-2 rounded-full bg-slate-950/80 hover:bg-rose-600 text-white border border-white/20 transition cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-3 sm:p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={handleFlipCamera}
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center space-x-1.5 border border-slate-700 transition cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>{getText('cd_flip_cam', currentLang)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={captureFromLiveCamera}
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 shadow-md shadow-emerald-600/30 transition cursor-pointer"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>{getText('cd_capture_btn', currentLang)}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Image Capture & Upload Box */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <label className="md:col-span-8 flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 bg-slate-50/80 dark:bg-slate-800/40 hover:bg-emerald-50/40 dark:hover:bg-slate-800/70 cursor-pointer transition">
+            <div className="md:col-span-8 flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 bg-slate-50/80 dark:bg-slate-800/40 transition">
               <div className="flex items-center space-x-3">
                 <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <Upload className="w-5 h-5" />
+                  {isOptimizing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    {selectedFile ? selectedFile.name : getText('cd_upload_prompt', currentLang)}
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {isOptimizing
+                      ? getText('cd_compressing', currentLang)
+                      : selectedFile
+                      ? selectedFile.name
+                      : getText('cd_upload_prompt', currentLang)}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {getText('cd_upload_hint', currentLang)}
                   </p>
                 </div>
               </div>
-              <span className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">
-                {getText('cd_browse', currentLang)}
-              </span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
-                className="hidden"
-              />
-            </label>
+
+              {/* Mobile-First Action Buttons: Live Camera, Phone Camera (capture=environment), Browse Photo */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openLiveCamera('environment')}
+                  disabled={isAnalyzing || isOptimizing}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-sm transition cursor-pointer disabled:opacity-50"
+                >
+                  <Camera className="w-4 h-4 shrink-0" />
+                  <span>{getText('cd_take_photo', currentLang)}</span>
+                </button>
+
+                <label className="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center justify-center space-x-2 cursor-pointer transition">
+                  <ScanLine className="w-4 h-4 shrink-0" />
+                  <span>{getText('cd_native_cam', currentLang)}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      e.target.value = '';
+                      handleFilePick(f, true);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+
+                <label className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center space-x-2 cursor-pointer transition">
+                  <Upload className="w-4 h-4 shrink-0" />
+                  <span>{getText('cd_browse', currentLang)}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      e.target.value = '';
+                      handleFilePick(f, false);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
 
             <div className="md:col-span-4 flex flex-col gap-3">
               {previewUrl && (
