@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { UserInfo, SUPPORTED_LANGUAGES } from '../lib/types';
 import { getText } from '../lib/translations';
-import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
+import { getStatePortalInfo } from '../lib/regionalLocation';
 import { LanguageSelector } from './LanguageSelector';
 
 interface SidebarProps {
@@ -42,6 +42,7 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onGoHome?: () => void;
+  selectedState?: string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -59,7 +60,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
   onGoHome,
+  selectedState = 'Gujarat',
 }) => {
+  const activePortal = getStatePortalInfo(selectedState);
   // Simple, human-friendly names that any user can easily understand
   const getNavLabel = (id: string, lang: string): string => {
     const labels: Record<string, Record<string, string>> = {
@@ -316,13 +319,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
 
-          {/* Dedicated Gujarat i-Khedut Portal Shortcut */}
+          {/* Dedicated State Agriculture Portal Shortcut */}
           <div className="pt-2">
             <a
-              href={IKHEDUT_PORTAL_URL}
+              href={activePortal.url}
               target="_blank"
               rel="noopener noreferrer"
-              title={isCollapsed ? "i-Khedut Portal (Gujarat)" : undefined}
+              title={isCollapsed ? activePortal.name : undefined}
               className={`w-full flex items-center rounded-lg px-3 py-2 text-xs font-semibold transition-colors bg-emerald-50/80 hover:bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 ${
                 isCollapsed ? 'justify-center' : 'justify-between'
               }`}
@@ -330,7 +333,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center space-x-2.5 min-w-0">
                 <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 {!isCollapsed && (
-                  <span className="truncate">{getText('sb_ikhedut_gujarat', currentLang)}</span>
+                  <span className="truncate">
+                    {selectedState === 'Gujarat' ? getText('sb_ikhedut_gujarat', currentLang) : activePortal.name}
+                  </span>
                 )}
               </div>
               {!isCollapsed && (

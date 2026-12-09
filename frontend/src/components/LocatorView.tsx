@@ -6,6 +6,7 @@ import { fetchCenters } from '../lib/api';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
+import { resolveValidDistrict } from '../lib/regionalLocation';
 import { 
   MapPin, 
   Phone, 
@@ -16,29 +17,30 @@ import {
 
 interface LocatorViewProps {
   currentLang: string;
+  selectedState?: string;
+  selectedDistrict?: string;
+  onLocationChange?: (state: string, district?: string) => void;
 }
 
-export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
-  const [selectedState, setSelectedState] = useState<string>('Gujarat');
-  const [district, setDistrict] = useState<string>('Rajkot');
+export const LocatorView: React.FC<LocatorViewProps> = ({
+  currentLang,
+  selectedState: syncedStateProp,
+  selectedDistrict: syncedDistrictProp,
+  onLocationChange,
+}) => {
+  const [selectedState, setSelectedState] = useState<string>(syncedStateProp || 'Gujarat');
+  const [district, setDistrict] = useState<string>(
+    resolveValidDistrict(syncedStateProp || 'Gujarat', syncedDistrictProp || 'Rajkot')
+  );
   const [pincode, setPincode] = useState<string>('');
   const [centerData, setCenterData] = useState<CenterInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const availableDistricts = getDistrictsForState(selectedState);
 
-  const handleStateChange = (nextState: string) => {
-    setSelectedState(nextState);
-    const nextDistricts = getDistrictsForState(nextState);
-    if (!nextDistricts.includes(district)) {
-      setDistrict(nextDistricts[0] || '');
-    }
-  };
-
-  const handleSearch = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const loadCentersFor = async (targetDistrict: string, targetPin: string = pincode) => {
     setIsLoading(true);
     try {
-      const data = await fetchCenters(district, pincode);
+      const data = await fetchCenters(targetDistrict, targetPin);
       setCenterData(data);
     } catch (err) {
       console.error(err);
@@ -48,8 +50,31 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
   };
 
   React.useEffect(() => {
-    handleSearch();
-  }, []);
+    const nextState = syncedStateProp && INDIAN_STATES.includes(syncedStateProp) ? syncedStateProp : selectedState;
+    const nextDist = resolveValidDistrict(nextState, syncedDistrictProp || district);
+    if (nextState !== selectedState) setSelectedState(nextState);
+    if (nextDist !== district) setDistrict(nextDist);
+    loadCentersFor(nextDist, pincode);
+  }, [syncedStateProp, syncedDistrictProp]);
+
+  const handleStateChange = (nextState: string) => {
+    const nextDist = resolveValidDistrict(nextState, district);
+    setSelectedState(nextState);
+    setDistrict(nextDist);
+    onLocationChange?.(nextState, nextDist);
+    loadCentersFor(nextDist, pincode);
+  };
+
+  const handleDistrictChange = (nextDistrict: string) => {
+    setDistrict(nextDistrict);
+    onLocationChange?.(selectedState, nextDistrict);
+    loadCentersFor(nextDistrict, pincode);
+  };
+
+  const handleSearch = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    await loadCentersFor(district, pincode);
+  };
 
   return (
     <div className="space-y-6">
@@ -89,7 +114,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({ currentLang }) => {
             </label>
             <select
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
+              onChange={(e) => handleDistrictChange(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
               {availableDistricts.map((d) => (

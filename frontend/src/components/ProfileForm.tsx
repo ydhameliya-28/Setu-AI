@@ -5,7 +5,7 @@ import { UserProfile, UserInfo } from '../lib/types';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import { getDistrictsForState } from '../lib/stateDistricts';
 import { getText } from '../lib/translations';
-import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
+import { getStatePortalInfo, resolveValidDistrict } from '../lib/regionalLocation';
 import { Sparkles, Calculator, ShieldCheck, ExternalLink, Upload, FileCheck2, Landmark, Sprout } from 'lucide-react';
 import { scanDocumentOcr } from '../lib/api';
 
@@ -14,6 +14,9 @@ interface ProfileFormProps {
   onEvaluate: (profile: UserProfile) => void;
   isLoading: boolean;
   currentUser?: UserInfo | null;
+  selectedState?: string;
+  selectedDistrict?: string;
+  onLocationChange?: (state: string, district: string) => void;
 }
 
 export const ProfileForm: React.FC<ProfileFormProps> = ({
@@ -21,9 +24,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   onEvaluate,
   isLoading,
   currentUser,
+  selectedState,
+  selectedDistrict,
+  onLocationChange,
 }) => {
-  const [state, setState] = useState<string>('Gujarat');
-  const [district, setDistrict] = useState<string>('Rajkot');
+  const [state, setState] = useState<string>(selectedState || 'Gujarat');
+  const [district, setDistrict] = useState<string>(
+    resolveValidDistrict(selectedState || 'Gujarat', selectedDistrict || 'Rajkot')
+  );
   const [landUnit, setLandUnit] = useState<'hectare' | 'acre' | 'bigha'>('hectare');
   const [landInputValue, setLandInputValue] = useState<number>(1.5);
   const [income, setIncome] = useState<number>(95000);
@@ -36,15 +44,20 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   const [ocrStatus, setOcrStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   React.useEffect(() => {
+    if (selectedState && INDIAN_STATES.includes(selectedState)) {
+      setState(selectedState);
+      setDistrict(resolveValidDistrict(selectedState, selectedDistrict));
+    }
+  }, [selectedState, selectedDistrict]);
+
+  React.useEffect(() => {
     if (currentUser) {
       if (currentUser.full_name) setFarmerName(currentUser.full_name);
-      const nextState = currentUser.state && INDIAN_STATES.includes(currentUser.state) ? currentUser.state : state;
-      if (currentUser.state) setState(nextState);
-      const stateDistricts = getDistrictsForState(nextState);
-      if (currentUser.district && stateDistricts.includes(currentUser.district)) {
-        setDistrict(currentUser.district);
-      } else if (!stateDistricts.includes(district)) {
-        setDistrict(stateDistricts[0] || 'Rajkot');
+      if (currentUser.state && INDIAN_STATES.includes(currentUser.state) && !selectedState) {
+        const nextDist = resolveValidDistrict(currentUser.state, currentUser.district || undefined);
+        setState(currentUser.state);
+        setDistrict(nextDist);
+        onLocationChange?.(currentUser.state, nextDist);
       }
     }
   }, [currentUser]);
@@ -52,11 +65,15 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   const availableDistricts = getDistrictsForState(state);
 
   const handleStateChange = (nextState: string) => {
+    const nextDist = resolveValidDistrict(nextState, district);
     setState(nextState);
-    const nextDistricts = getDistrictsForState(nextState);
-    if (!nextDistricts.includes(district)) {
-      setDistrict(nextDistricts[0] || '');
-    }
+    setDistrict(nextDist);
+    onLocationChange?.(nextState, nextDist);
+  };
+
+  const handleDistrictChange = (nextDistrict: string) => {
+    setDistrict(nextDistrict);
+    onLocationChange?.(state, nextDistrict);
   };
 
   // Calculate canonical hectares
@@ -89,11 +106,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     });
   };
 
-  // Demo Persona Quick-Fill
+  // Demo Persona Quick-Fill (preserves current farmer's synced State & District)
   const applyDemoPersona = (persona: 'small_farmer' | 'cattle_rearer' | 'landless') => {
     if (persona === 'small_farmer') {
-      setState('Gujarat');
-      setDistrict('Rajkot');
       setLandUnit('hectare');
       setLandInputValue(1.2);
       setIncome(85000);
@@ -102,8 +117,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       setAge(42);
       setGender('Male');
     } else if (persona === 'cattle_rearer') {
-      setState('Gujarat');
-      setDistrict('Anand');
       setLandUnit('bigha');
       setLandInputValue(3.0);
       setIncome(120000);
@@ -112,8 +125,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       setAge(35);
       setGender('Male');
     } else if (persona === 'landless') {
-      setState('Gujarat');
-      setDistrict('Dahod');
       setLandUnit('hectare');
       setLandInputValue(0.0);
       setIncome(45000);
@@ -135,12 +146,11 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       const scan = await scanDocumentOcr(file);
       if (scan.farmer_name) setFarmerName(scan.farmer_name);
       const targetState = scan.state && INDIAN_STATES.includes(scan.state) ? scan.state : state;
+      const resolvedDistrict = resolveValidDistrict(targetState, scan.district || district);
       if (scan.state && INDIAN_STATES.includes(scan.state)) setState(targetState);
-      const targetDistricts = getDistrictsForState(targetState);
-      if (scan.district && targetDistricts.includes(scan.district)) {
-        setDistrict(scan.district);
-      } else if (!targetDistricts.includes(district)) {
-        setDistrict(targetDistricts[0] || '');
+      setDistrict(resolvedDistrict);
+      if (scan.state || scan.district) {
+        onLocationChange?.(targetState, resolvedDistrict);
       }
       if (typeof scan.land_size_ha === 'number' && scan.land_size_ha >= 0) {
         setLandUnit('hectare');
@@ -214,24 +224,31 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Gujarat i-Khedut Connected Banner */}
-        {state === 'Gujarat' && (
-          <div className="bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-2.5 text-emerald-900 dark:text-emerald-200">
-              <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>{getText('pf_ikhedut_banner', currentLang)}</span>
+        {/* Connected State Portal Banner */}
+        {(() => {
+          const portal = getStatePortalInfo(state);
+          return (
+            <div className="bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center space-x-2.5 text-emerald-900 dark:text-emerald-200">
+                <Landmark className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                <span>
+                  {state === 'Gujarat'
+                    ? getText('pf_ikhedut_banner', currentLang)
+                    : `${state} + All India schemes active (${portal.domain})`}
+                </span>
+              </div>
+              <a
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
+              >
+                <span>{state === 'Gujarat' ? getText('sb_ikhedut_gujarat', currentLang) : portal.name}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
-            <a
-              href={IKHEDUT_PORTAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shrink-0 flex items-center space-x-1.5 self-start sm:self-auto text-xs"
-            >
-              <span>{getText('sb_ikhedut_gujarat', currentLang)}</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        )}
+          );
+        })()}
 
         {/* 7/12 & Aadhaar AI OCR Auto-Fill Upload */}
         <div className="bg-slate-50 dark:bg-slate-800/70 border border-dashed border-emerald-400/70 dark:border-emerald-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -295,7 +312,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             </label>
             <select
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
+              onChange={(e) => handleDistrictChange(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
             >
               {availableDistricts.map((d) => (

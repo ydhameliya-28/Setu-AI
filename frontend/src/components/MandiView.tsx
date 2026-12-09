@@ -27,11 +27,22 @@ import {
 
 interface MandiViewProps {
   currentLang: string;
+  selectedState?: string;
+  selectedDistrict?: string;
+  onLocationChange?: (state: string, district?: string) => void;
 }
 
-export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
+const stripParenState = (cityName: string) =>
+  cityName.replace(/\s*\([^)]*\)/g, '').trim();
+
+export const MandiView: React.FC<MandiViewProps> = ({
+  currentLang,
+  selectedState: syncedStateProp,
+  selectedDistrict: syncedDistrictProp,
+  onLocationChange,
+}) => {
   // Cascading Selection: 1. State -> 2. City / APMC Yard
-  const [selectedState, setSelectedState] = useState<string>('Gujarat');
+  const [selectedState, setSelectedState] = useState<string>(syncedStateProp || 'Gujarat');
   const [statesList, setStatesList] = useState<string[]>([
     'Gujarat',
     'Maharashtra',
@@ -50,7 +61,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
     'Kerala'
   ]);
   
-  const [selectedCity, setSelectedCity] = useState<string>('Rajkot');
+  const [selectedCity, setSelectedCity] = useState<string>(syncedDistrictProp || 'Rajkot');
   const [citiesList, setCitiesList] = useState<string[]>([
     'Rajkot', 'Gondal', 'Ahmedabad', 'Surat', 'Vadodara', 'Amreli', 'Bhavnagar',
     'Jamnagar', 'Junagadh', 'Mehsana', 'Unjha', 'Dahod', 'Anand', 'Patan'
@@ -60,23 +71,38 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
   const [weather, setWeather] = useState<WeatherAdvisory | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingCities, setIsLoadingCities] = useState<boolean>(false);
+  const preferredCityRef = React.useRef<string>(syncedDistrictProp || 'Rajkot');
 
-  const didInitialLoadRef = React.useRef(false);
-
-  // 1. Load states and initial Rajkot market + weather in parallel on mount
+  // 1. Load states & keep synchronized with parent regional State/District props
   useEffect(() => {
     fetchMandiStates().then((res) => {
       if (res && res.length > 0) {
         setStatesList(res);
       }
     });
-    if (!didInitialLoadRef.current) {
-      didInitialLoadRef.current = true;
-      loadMandiAndWeather(selectedCity);
-    }
   }, []);
 
-  // 2. When selectedState changes, fetch cities for that State
+  useEffect(() => {
+    if (syncedDistrictProp) {
+      preferredCityRef.current = syncedDistrictProp;
+    }
+    if (syncedStateProp && syncedStateProp !== selectedState) {
+      setSelectedState(syncedStateProp);
+    } else if (syncedDistrictProp && citiesList.length > 0) {
+      const targetClean = stripParenState(syncedDistrictProp).toLowerCase();
+      const matched = citiesList.find(
+        (d) =>
+          d.toLowerCase() === syncedDistrictProp.toLowerCase() ||
+          stripParenState(d).toLowerCase() === targetClean
+      );
+      if (matched && matched !== selectedCity) {
+        setSelectedCity(matched);
+        loadMandiAndWeather(matched);
+      }
+    }
+  }, [syncedStateProp, syncedDistrictProp]);
+
+  // 2. When selectedState changes, fetch cities for that State & resolve best matching district
   useEffect(() => {
     let isCancelled = false;
     setIsLoadingCities(true);
@@ -87,16 +113,18 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
 
       if (districts && districts.length > 0) {
         setCitiesList(districts);
-        const matchesCurrent = districts.some(
-          d => d.toLowerCase() === selectedCity.toLowerCase() ||
-               d.toLowerCase().startsWith(selectedCity.toLowerCase())
+        const pref = preferredCityRef.current || selectedCity;
+        const prefClean = stripParenState(pref).toLowerCase();
+        const matched = districts.find(
+          (d) =>
+            d.toLowerCase() === pref.toLowerCase() ||
+            stripParenState(d).toLowerCase() === prefClean ||
+            d.toLowerCase().startsWith(prefClean)
         );
 
-        const nextCity = matchesCurrent ? selectedCity : districts[0];
-        if (nextCity !== selectedCity) {
-          setSelectedCity(nextCity);
-          loadMandiAndWeather(nextCity);
-        }
+        const nextCity = matched || districts[0];
+        setSelectedCity(nextCity);
+        loadMandiAndWeather(nextCity);
       }
     }).catch(() => {
       if (!isCancelled) setIsLoadingCities(false);
@@ -124,8 +152,16 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
     }
   };
 
+  const handleStateChange = (newState: string) => {
+    preferredCityRef.current = '';
+    setSelectedState(newState);
+    onLocationChange?.(newState);
+  };
+
   const handleCityChange = (newCity: string) => {
+    preferredCityRef.current = newCity;
     setSelectedCity(newCity);
+    onLocationChange?.(selectedState, stripParenState(newCity));
     loadMandiAndWeather(newCity);
   };
 
@@ -170,7 +206,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
                 <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3 top-3 pointer-events-none" />
                 <select
                   value={selectedState}
-                  onChange={(e) => setSelectedState(e.target.value)}
+                  onChange={(e) => handleStateChange(e.target.value)}
                   className="w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-9 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none transition cursor-pointer"
                 >
                   {statesList.map((st) => (

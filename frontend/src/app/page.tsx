@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
 import { getText, ensureLanguageLoaded } from '../lib/translations';
+import { getDefaultLocationForLanguage, resolveValidDistrict } from '../lib/regionalLocation';
 import { LandingPage } from '../components/LandingPage';
 import { 
   Menu, 
@@ -51,6 +52,8 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<string>('eligibility');
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
+  const [selectedState, setSelectedState] = useState<string>('Gujarat');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('Rajkot');
   const [userProfile, setUserProfile] = useState<UserProfile | undefined>(undefined);
   const [eligibilityResults, setEligibilityResults] = useState<EligibilityResponse | null>(null);
   
@@ -69,12 +72,23 @@ export default function Home() {
 
   // Initialize theme & session on mount
   useEffect(() => {
-    // Restore saved UI language on mount (lazy-load non-English dictionary chunk)
+    // Restore saved UI language & synced State/District on mount
     const savedLang = localStorage.getItem('setu_lang');
+    const savedState = localStorage.getItem('setu_state');
+    const savedDistrict = localStorage.getItem('setu_district');
     if (savedLang && savedLang !== 'English') {
       ensureLanguageLoaded(savedLang).then(() => setCurrentLang(savedLang));
     } else if (savedLang) {
       setCurrentLang(savedLang);
+    }
+
+    if (savedState) {
+      setSelectedState(savedState);
+      setSelectedDistrict(resolveValidDistrict(savedState, savedDistrict || undefined));
+    } else if (savedLang && savedLang !== 'English') {
+      const defLoc = getDefaultLocationForLanguage(savedLang);
+      setSelectedState(defLoc.state);
+      setSelectedDistrict(resolveValidDistrict(defLoc.state, defLoc.district));
     }
 
     // Theme check
@@ -105,10 +119,20 @@ export default function Home() {
     const { token, user } = getStoredAuth();
     if (user) {
       setCurrentUser(user);
+      if (!savedState && user.state) {
+        const nextDist = resolveValidDistrict(user.state, user.district || undefined);
+        setSelectedState(user.state);
+        setSelectedDistrict(nextDist);
+      }
       if (token && token.split('.').length === 3) {
         getCurrentUser(token).then((verifiedUser) => {
           if (verifiedUser) {
             setCurrentUser(verifiedUser);
+            if (!localStorage.getItem('setu_state') && verifiedUser.state) {
+              const dist = resolveValidDistrict(verifiedUser.state, verifiedUser.district || undefined);
+              setSelectedState(verifiedUser.state);
+              setSelectedDistrict(dist);
+            }
           }
         });
       }
@@ -146,6 +170,18 @@ export default function Home() {
     };
   }, [currentUser]);
 
+  const handleLocationChange = (nextState: string, nextDistrict?: string) => {
+    const resolvedDist = resolveValidDistrict(nextState, nextDistrict);
+    setSelectedState(nextState);
+    setSelectedDistrict(resolvedDist);
+    try {
+      localStorage.setItem('setu_state', nextState);
+      localStorage.setItem('setu_district', resolvedDist);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleLanguageChange = async (lang: string) => {
     try {
       await ensureLanguageLoaded(lang);
@@ -155,6 +191,10 @@ export default function Home() {
         localStorage.setItem('setu_lang', lang);
       } catch {
         // ignore storage errors
+      }
+      if (lang !== 'English') {
+        const mapped = getDefaultLocationForLanguage(lang);
+        handleLocationChange(mapped.state, mapped.district);
       }
     }
   };
@@ -205,6 +245,9 @@ export default function Home() {
   const handleLoginSuccess = (user: UserInfo) => {
     setCurrentUser(user);
     localStorage.removeItem('setu_guest_mode');
+    if (user.state) {
+      handleLocationChange(user.state, user.district || undefined);
+    }
     setCurrentPage('dashboard');
   };
 
@@ -309,6 +352,7 @@ export default function Home() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onGoHome={() => setCurrentPage('landing')}
+        selectedState={selectedState}
       />
 
       {/* Main App Container */}
@@ -430,6 +474,9 @@ export default function Home() {
                   onEvaluate={handleEvaluate}
                   isLoading={isEvaluating}
                   currentUser={currentUser}
+                  selectedState={selectedState}
+                  selectedDistrict={selectedDistrict}
+                  onLocationChange={handleLocationChange}
                 />
               ) : (
                 <ResultsView
@@ -455,14 +502,24 @@ export default function Home() {
           {/* Tab 3: Mandi Bhav & Weather */}
           {activeTab === 'mandi' && (
             <div className="space-y-6">
-              <MandiView currentLang={currentLang} />
+              <MandiView
+                currentLang={currentLang}
+                selectedState={selectedState}
+                selectedDistrict={selectedDistrict}
+                onLocationChange={handleLocationChange}
+              />
             </div>
           )}
 
           {/* Tab 4: CSC Center Locator */}
           {activeTab === 'locator' && (
             <div className="space-y-6">
-              <LocatorView currentLang={currentLang} />
+              <LocatorView
+                currentLang={currentLang}
+                selectedState={selectedState}
+                selectedDistrict={selectedDistrict}
+                onLocationChange={handleLocationChange}
+              />
             </div>
           )}
 

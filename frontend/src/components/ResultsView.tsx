@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
 import { getText, getSpeechLocale } from '../lib/translations';
+import { getStatePortalInfo } from '../lib/regionalLocation';
 import {
   IKHEDUT_PORTAL_URL,
   SITE_URL,
@@ -48,7 +49,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   onReset,
 }) => {
   const PAGE_SIZE = 20;
-  const [activeFilter, setActiveFilter] = useState<'all' | 'central' | 'gujarat' | 'ineligible'>('all');
+  const targetStateName = userProfile?.state || 'Gujarat';
+  const [activeFilter, setActiveFilter] = useState<'all' | 'central' | 'state' | 'ineligible'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [alertModalScheme, setAlertModalScheme] = useState<SchemeInfo | null>(null);
@@ -101,8 +103,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       const eligible = results.eligible_schemes;
       if (activeFilter === 'central') {
         base = eligible.filter(s => s.state === 'All India' || s.state.toLowerCase().includes('india'));
-      } else if (activeFilter === 'gujarat') {
-        base = eligible.filter(s => s.state === 'Gujarat');
+      } else if (activeFilter === 'state') {
+        base = eligible.filter(s => s.state.toLowerCase() === targetStateName.toLowerCase());
       } else {
         base = eligible;
       }
@@ -115,7 +117,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       (s.department && s.department.toLowerCase().includes(q)) ||
       (s.state && s.state.toLowerCase().includes(q))
     );
-  }, [activeFilter, results.eligible_schemes, results.ineligible_schemes, searchQuery]);
+  }, [activeFilter, results.eligible_schemes, results.ineligible_schemes, searchQuery, targetStateName]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -126,7 +128,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     [displayedSchemes, visibleCount]
   );
 
-  const isGujaratRelevant = userProfile?.state === 'Gujarat' || activeFilter === 'gujarat' || displayedSchemes.some(s => s.state === 'Gujarat');
+  const isGujaratRelevant = targetStateName === 'Gujarat';
+  const activeStatePortal = getStatePortalInfo(targetStateName);
 
   // Voice narration helper using browser Web Speech API
   const speakText = (text: string) => {
@@ -349,7 +352,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           {[
             { id: 'all', label: `${getText('filter_all', currentLang)} (${results.eligible_count})` },
             { id: 'central', label: getText('filter_central', currentLang) },
-            { id: 'gujarat', label: getText('filter_gujarat', currentLang) },
+            { id: 'state', label: targetStateName === 'Gujarat' ? getText('filter_gujarat', currentLang) : targetStateName },
             { id: 'ineligible', label: `${getText('filter_disqualified', currentLang)} (${results.ineligible_count})` },
           ].map(f => (
             <button
@@ -380,8 +383,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         />
       )}
 
-      {/* Gujarat i-Khedut Portal Dedicated Hub Card */}
-      {isGujaratRelevant && (
+      {/* Active State Agriculture Portal Dedicated Hub Card */}
+      {isGujaratRelevant ? (
         <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 relative overflow-hidden">
           <div className="absolute right-0 top-0 translate-x-12 -translate-y-8 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
           
@@ -427,6 +430,32 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               </span>
             </div>
           </div>
+        </div>
+      ) : (
+        <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 border-2 border-emerald-500/50 text-white rounded-2xl p-6 shadow-xl shadow-emerald-950/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-full text-xs font-bold uppercase tracking-wider">
+                🌾 {targetStateName}
+              </span>
+              <span className="px-2.5 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-md text-[11px] font-semibold">
+                {activeStatePortal.domain}
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-black text-white">{activeStatePortal.name}</h3>
+            <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl">
+              {getText('rv_ikhedut_official', currentLang)}
+            </p>
+          </div>
+          <a
+            href={activeStatePortal.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center space-x-2 shrink-0"
+          >
+            <span>{activeStatePortal.shortLabel}</span>
+            <ExternalLink className="w-4 h-4 text-slate-950" />
+          </a>
         </div>
       )}
 
