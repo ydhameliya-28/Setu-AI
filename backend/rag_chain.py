@@ -7,6 +7,7 @@ Includes seamless offline fallback synthesizing fluent Indic & English responses
 import os
 import re
 import sys
+import json
 from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
 
@@ -89,12 +90,42 @@ def normalize_language(lang: Optional[str]) -> str:
     return mapping.get(l, lang.title())
 
 
+def _load_structured_scheme(scheme_id: Any) -> Optional[Dict[str, Any]]:
+    """Loads full structured scheme metadata (description, benefit, eligibility) if available."""
+    try:
+        sid = int(scheme_id)
+    except (TypeError, ValueError):
+        return None
+    path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "data", "structured", f"scheme_{sid:04d}.json")
+    )
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
 def _format_context_from_docs(docs: List[Any]) -> str:
     parts = []
     for idx, doc in enumerate(docs, start=1):
-        scheme_name = doc.metadata.get("scheme_name", f"Scheme {idx}")
-        dept = doc.metadata.get("department", "")
-        parts.append(f"--- DOCUMENT {idx}: {scheme_name} ({dept}) ---\n{doc.page_content}\n")
+        meta = doc.metadata or {}
+        scheme_name = meta.get("scheme_name", f"Scheme {idx}")
+        dept = meta.get("department", "")
+        state = meta.get("state", "All India")
+        structured = _load_structured_scheme(meta.get("scheme_id"))
+        if structured:
+            parts.append(
+                f"--- DOCUMENT {idx}: {scheme_name} ({dept} | {state}) ---\n"
+                f"Overview: {structured.get('description', '')}\n"
+                f"Benefits: {structured.get('benefit', '')}\n"
+                f"Eligibility: {structured.get('raw_eligibility_text', '')}\n"
+                f"Portal: {structured.get('application_link', '')}\n"
+            )
+        else:
+            parts.append(f"--- DOCUMENT {idx}: {scheme_name} ({dept} | {state}) ---\n{doc.page_content}\n")
     return "\n".join(parts)
 
 
@@ -122,9 +153,15 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
     link = meta.get("application_link", "https://ikhedut.gujarat.gov.in/")
     state = meta.get("state", "સમગ્ર ભારત / ગુજરાત")
 
-    # Extract sections from chunk content (trimming internal RAG index metadata)
-    def extract_section(header: str, next_headers: List[str], src: str = content) -> str:
-        pattern = rf"{header}:?\s*(.*?)(?=" + "|".join(next_headers) + r"|$)"
+    # Extract sections cleanly by exact uppercase section headers at line boundaries
+    section_headers = (
+        r"(?:\n\s*(?:OVERVIEW & OBJECTIVE|BENEFITS & FINANCIAL ASSISTANCE|"
+        r"ELIGIBILITY CRITERIA & RULES|DOCUMENTS REQUIRED FOR APPLICATION|"
+        r"HOW TO APPLY|MINISTRY / DEPARTMENT|SEARCH KEYWORDS)\s*:|$)"
+    )
+
+    def extract_section(header: str, src: str = content) -> str:
+        pattern = rf"(?:^|\n)\s*{re.escape(header)}\s*:?\s*(.*?)(?={section_headers})"
         match = re.search(pattern, src, re.DOTALL | re.IGNORECASE)
         if not match:
             return ""
@@ -137,19 +174,20 @@ def _offline_answer_generator(question: str, docs: List[Any], language: str) -> 
         ]
         return "\n".join(cleaned_lines).strip()
 
-    next_secs = ["BENEFITS", "ELIGIBILITY", "DOCUMENTS", "HOW TO APPLY", "SCHEME", "MINISTRY", "SEARCH KEYWORDS"]
-    overview = extract_section("OVERVIEW & OBJECTIVE", next_secs)
-    benefit = extract_section("BENEFITS & FINANCIAL ASSISTANCE", next_secs)
-    eligibility = extract_section("ELIGIBILITY CRITERIA & RULES", next_secs)
+    primary_struct = _load_structured_scheme(meta.get("scheme_id")) or {}
+    overview = primary_struct.get("description") or extract_section("OVERVIEW & OBJECTIVE")
+    benefit = primary_struct.get("benefit") or extract_section("BENEFITS & FINANCIAL ASSISTANCE")
+    eligibility = primary_struct.get("raw_eligibility_text") or extract_section("ELIGIBILITY CRITERIA & RULES")
 
     alt_schemes = []
     for extra_doc in docs[1:3]:
         em = extra_doc.metadata or {}
         ename = em.get("scheme_name")
         estate = em.get("state", "All India")
-        eben = extract_section("BENEFITS & FINANCIAL ASSISTANCE", next_secs, src=extra_doc.page_content)
+        estruct = _load_structured_scheme(em.get("scheme_id")) or {}
+        eben = estruct.get("benefit") or extract_section("BENEFITS & FINANCIAL ASSISTANCE", src=extra_doc.page_content)
         if ename and ename != scheme_name:
-            short_ben = (eben or "").split("\n")[0][:140]
+            short_ben = (eben or "").split("\n")[0][:180]
             alt_schemes.append(f"- **{ename}** ({estate}): {short_ben}" if short_ben else f"- **{ename}** ({estate})")
     alt_block_en = "\n".join(alt_schemes)
 

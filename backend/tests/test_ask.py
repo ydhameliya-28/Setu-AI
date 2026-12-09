@@ -91,6 +91,7 @@ def test_ask_gujarati_bhavnagar_tractor_returns_gujarat_tractor_not_other_states
     assert data["language"] == "Gujarati"
     primary = (data.get("primary_scheme") or "").lower()
     assert "gujarat" in primary or "tractor" in primary or "mechanization" in primary
+    assert "40%" in data["answer"] or "45,000" in data["answer"]
     assert "mizoram" not in data["answer"].lower()
     assert "nagaland" not in data["answer"].lower()
     for scheme in data.get("retrieved_schemes", []):
