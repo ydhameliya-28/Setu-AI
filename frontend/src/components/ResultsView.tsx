@@ -102,9 +102,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     } else {
       const eligible = results.eligible_schemes;
       if (activeFilter === 'central') {
-        base = eligible.filter(s => s.state === 'All India' || s.state.toLowerCase().includes('india'));
+        base = eligible.filter(s => (s.state || 'All India') === 'All India' || (s.state || '').toLowerCase().includes('india'));
       } else if (activeFilter === 'state') {
-        base = eligible.filter(s => s.state.toLowerCase() === targetStateName.toLowerCase());
+        base = eligible.filter(s => (s.state || '').toLowerCase() === targetStateName.toLowerCase());
       } else {
         base = eligible;
       }

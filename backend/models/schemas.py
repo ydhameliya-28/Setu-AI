@@ -164,6 +164,7 @@ class SchemeMatchResult(BaseModel):
     scheme_id: int
     scheme_name: str
     department: Optional[str] = None
+    state: Optional[str] = "All India"
     benefit: Optional[str] = None
     application_link: Optional[str] = None
     is_eligible: bool
