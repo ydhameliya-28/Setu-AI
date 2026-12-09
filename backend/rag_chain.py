@@ -387,7 +387,8 @@ def get_gemini_llm():
             model="gemini-2.0-flash",
             temperature=0.2,
             google_api_key=api_key,
-            request_timeout=8.0
+            request_timeout=5.0,
+            max_retries=0,
         )
         return llm
     except Exception as e:
@@ -396,7 +397,7 @@ def get_gemini_llm():
 
 
 def _generate_with_google_genai(prompt_text: str) -> Optional[str]:
-    """Direct lightweight google.genai fallback when LangChain Gemini fails or isn't used."""
+    """Direct lightweight google.genai fallback only when LangChain LLM is unavailable."""
     is_testing = bool(
         os.getenv("TESTING")
         or "pytest" in sys.modules
@@ -409,15 +410,11 @@ def _generate_with_google_genai(prompt_text: str) -> Optional[str]:
         return None
     try:
         from google import genai
-        client = genai.Client(api_key=api_key)
-        for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
-            try:
-                resp = client.models.generate_content(model=model_name, contents=prompt_text)
-                text = getattr(resp, "text", None)
-                if text and text.strip():
-                    return text.strip()
-            except Exception:
-                continue
+        client = genai.Client(api_key=api_key, http_options={"timeout": 5000})
+        resp = client.models.generate_content(model="gemini-2.0-flash", contents=prompt_text)
+        text = getattr(resp, "text", None)
+        if text and text.strip():
+            return text.strip()
     except Exception:
         return None
     return None
@@ -486,7 +483,7 @@ def answer_question(
         except Exception as e:
             print(f"[Setu AI RAG] LangChain Gemini fallback triggered: {e}")
 
-    if not answer_text:
+    if not answer_text and llm is None:
         direct_prompt = (
             f"{SYSTEM_PROMPT}\nRespond strictly in {language} language.\n\n"
             + USER_PROMPT_TEMPLATE.format(context=context_str, question=question)
