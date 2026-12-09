@@ -5,8 +5,6 @@ import {
   ScanLine,
   Upload,
   Camera,
-  RefreshCw,
-  X,
   Leaf,
   FlaskConical,
   AlertTriangle,
@@ -77,43 +75,17 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
-  const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
-  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<CropSoilAnalysisResponse | null>(null);
   const lastAnalyzedLangRef = useRef<string | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-
-  const stopCameraStream = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setIsCameraOpen(false);
-  };
 
   useEffect(() => {
     return () => {
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
       }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
     };
   }, [previewUrl]);
-
-  useEffect(() => {
-    if (!isCameraOpen || !videoRef.current || !streamRef.current) return;
-    videoRef.current.srcObject = streamRef.current;
-    videoRef.current.play().catch(() => {
-      // autoplay handled by muted + playsInline attributes
-    });
-  }, [isCameraOpen, facingMode]);
 
   const runDiagnosisForFile = async (file: File) => {
     setIsAnalyzing(true);
@@ -197,67 +169,6 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     if (autoRun) {
       await runDiagnosisForFile(readyFile);
     }
-  };
-
-  const openLiveCamera = async (targetFacing: 'environment' | 'user' = facingMode) => {
-    setErrorMsg(null);
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setErrorMsg(getText('cd_cam_err', currentLang));
-      return;
-    }
-    try {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: targetFacing },
-          width: { ideal: 1600 },
-          height: { ideal: 1200 },
-        },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setFacingMode(targetFacing);
-      setIsCameraOpen(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch {
-      setIsCameraOpen(false);
-      setErrorMsg(getText('cd_cam_err', currentLang));
-    }
-  };
-
-  const handleFlipCamera = () => {
-    const next = facingMode === 'environment' ? 'user' : 'environment';
-    openLiveCamera(next);
-  };
-
-  const captureFromLiveCamera = () => {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth || !video.videoHeight) return;
-
-    const scale = Math.min(1, MAX_CAPTURE_DIM / Math.max(video.videoWidth, video.videoHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(
-      async (blob) => {
-        stopCameraStream();
-        if (!blob) return;
-        const capturedFile = new File([blob], `crop_live_${Date.now()}.jpg`, {
-          type: 'image/jpeg',
-        });
-        await handleFilePick(capturedFile, true);
-      },
-      'image/jpeg',
-      0.88
-    );
   };
 
   const handleAnalyze = async (e: React.FormEvent) => {
@@ -362,54 +273,6 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
             </div>
           </div>
 
-          {/* Live Camera Viewfinder (Mobile & Desktop WebRTC) */}
-          {isCameraOpen && (
-            <div className="rounded-2xl overflow-hidden border-2 border-emerald-500/80 bg-slate-950 shadow-lg">
-              <div className="relative bg-black flex items-center justify-center max-h-[380px] overflow-hidden">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full max-h-[380px] object-cover"
-                />
-                <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
-                  <span className="px-3 py-1 rounded-full bg-slate-950/75 text-white text-[11px] font-medium backdrop-blur-sm border border-white/15">
-                    {getText('cd_cam_guide', currentLang)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={stopCameraStream}
-                    aria-label={getText('cd_cam_cancel', currentLang)}
-                    className="pointer-events-auto p-2 rounded-full bg-slate-950/80 hover:bg-rose-600 text-white border border-white/20 transition cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-3 sm:p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={handleFlipCamera}
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center space-x-1.5 border border-slate-700 transition cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{getText('cd_flip_cam', currentLang)}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={captureFromLiveCamera}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 shadow-md shadow-emerald-600/30 transition cursor-pointer"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>{getText('cd_capture_btn', currentLang)}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* Image Capture & Upload Box */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             <div className="md:col-span-8 flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border-2 border-dashed border-emerald-400/70 dark:border-emerald-700 bg-slate-50/80 dark:bg-slate-800/40 transition">
@@ -431,20 +294,10 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
                 </div>
               </div>
 
-              {/* Mobile-First Action Buttons: Live Camera, Phone Camera (capture=environment), Browse Photo */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openLiveCamera('environment')}
-                  disabled={isAnalyzing || isOptimizing}
-                  className="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-sm transition cursor-pointer disabled:opacity-50"
-                >
+              {/* Action Buttons: Phone Camera (capture=environment) & Browse Photo */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <label className="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center space-x-2 shadow-sm cursor-pointer transition">
                   <Camera className="w-4 h-4 shrink-0" />
-                  <span>{getText('cd_take_photo', currentLang)}</span>
-                </button>
-
-                <label className="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center justify-center space-x-2 cursor-pointer transition">
-                  <ScanLine className="w-4 h-4 shrink-0" />
                   <span>{getText('cd_native_cam', currentLang)}</span>
                   <input
                     type="file"
