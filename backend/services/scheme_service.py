@@ -3,7 +3,9 @@ backend/services/scheme_service.py - Database operations for retrieving and seed
 """
 
 import os
+import sys
 import json
+import time
 import logging
 import threading
 from typing import List, Optional, Tuple
@@ -18,6 +20,8 @@ _SEED_LOCK = threading.Lock()
 
 class SchemeService:
     _seeded_confirmed: bool = False
+    _all_schemes_cache: Optional[Tuple[float, str, int, List[Scheme]]] = None
+    _CACHE_TTL_SEC: float = 300.0
 
     @classmethod
     def ensure_schemes_seeded(cls, db: Session) -> int:
@@ -105,8 +109,9 @@ class SchemeService:
                 logger.warning(f"Scheme auto-seeding notice: {exc}")
                 return 0
 
-    @staticmethod
+    @classmethod
     def get_schemes(
+        cls,
         db: Session,
         state: Optional[str] = None,
         department: Optional[str] = None,
@@ -118,7 +123,24 @@ class SchemeService:
         Retrieves schemes from PostgreSQL with optional filtering and pagination.
         Eagerly loads eligibility_rules for efficient single-query execution.
         """
-        SchemeService.ensure_schemes_seeded(db)
+        cls.ensure_schemes_seeded(db)
+
+        is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+        is_unfiltered_full = (
+            not is_testing
+            and not (department and department.strip())
+            and not (search and search.strip())
+            and not (state and state.strip())
+            and skip == 0
+            and limit >= 929
+        )
+        bind_key = str(getattr(db.get_bind(), "url", ""))
+        now = time.time()
+        if is_unfiltered_full and cls._all_schemes_cache is not None:
+            ts, cached_bind, cached_total, cached_items = cls._all_schemes_cache
+            if cached_bind == bind_key and (now - ts) < cls._CACHE_TTL_SEC:
+                return cached_total, cached_items[:limit]
+
         query = db.query(Scheme).options(joinedload(Scheme.eligibility_rules))
 
         if department and department.strip():
@@ -144,8 +166,16 @@ class SchemeService:
                 )
             )
 
-        total = query.count()
         schemes = query.offset(skip).limit(limit).all()
+        if skip == 0 and len(schemes) < limit:
+            total = len(schemes)
+        else:
+            total = query.count()
+
+        if is_unfiltered_full and schemes:
+            db.expunge_all()
+            cls._all_schemes_cache = (now, bind_key, total, schemes)
+
         return total, schemes
 
     @staticmethod

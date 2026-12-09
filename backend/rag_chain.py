@@ -14,8 +14,6 @@ load_dotenv()
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from backend.retriever import retrieve_relevant_chunks, retrieve_chunks_with_scores
-
 # RAG System Prompts
 SYSTEM_PROMPT = """You are Setu AI (સેતુ / सेतु) — an empathetic, knowledgeable, and reliable agricultural advisor dedicated to helping Indian and Gujarati farmers discover and understand government schemes.
 
@@ -346,6 +344,8 @@ def answer_question(
     3. Feeds context + question to Gemini LLM (or robust offline fallback).
     4. Returns natural language answer with metadata.
     """
+    from backend.retriever import retrieve_relevant_chunks
+
     language = normalize_language(language_override) if language_override else detect_language(question)
     docs = retrieve_relevant_chunks(question, k=k)
     

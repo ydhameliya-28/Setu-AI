@@ -29,7 +29,9 @@ import {
   Calendar, 
   Download,
   Building2,
-  MessageCircle
+  MessageCircle,
+  Search,
+  X,
 } from 'lucide-react';
 
 interface ResultsViewProps {
@@ -45,7 +47,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   userProfile,
   onReset,
 }) => {
+  const PAGE_SIZE = 20;
   const [activeFilter, setActiveFilter] = useState<'all' | 'central' | 'gujarat' | 'ineligible'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [alertModalScheme, setAlertModalScheme] = useState<SchemeInfo | null>(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -87,22 +92,40 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     }
   };
 
-  // Filter schemes
-  const getFilteredSchemes = () => {
+  // Filter schemes cleanly with search and incremental pagination
+  const displayedSchemes = useMemo(() => {
+    let base: SchemeInfo[];
     if (activeFilter === 'ineligible') {
-      return results.ineligible_schemes;
+      base = results.ineligible_schemes;
+    } else {
+      const eligible = results.eligible_schemes;
+      if (activeFilter === 'central') {
+        base = eligible.filter(s => s.state === 'All India' || s.state.toLowerCase().includes('india'));
+      } else if (activeFilter === 'gujarat') {
+        base = eligible.filter(s => s.state === 'Gujarat');
+      } else {
+        base = eligible;
+      }
     }
-    const eligible = results.eligible_schemes;
-    if (activeFilter === 'central') {
-      return eligible.filter(s => s.state === 'All India' || s.state.toLowerCase().includes('india'));
-    }
-    if (activeFilter === 'gujarat') {
-      return eligible.filter(s => s.state === 'Gujarat');
-    }
-    return eligible;
-  };
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((s) =>
+      s.scheme_name.toLowerCase().includes(q) ||
+      (s.benefit && s.benefit.toLowerCase().includes(q)) ||
+      (s.department && s.department.toLowerCase().includes(q)) ||
+      (s.state && s.state.toLowerCase().includes(q))
+    );
+  }, [activeFilter, results.eligible_schemes, results.ineligible_schemes, searchQuery]);
 
-  const displayedSchemes = getFilteredSchemes();
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [activeFilter, searchQuery, results]);
+
+  const visibleSchemes = useMemo(
+    () => displayedSchemes.slice(0, visibleCount),
+    [displayedSchemes, visibleCount]
+  );
+
   const isGujaratRelevant = userProfile?.state === 'Gujarat' || activeFilter === 'gujarat' || displayedSchemes.some(s => s.state === 'Gujarat');
 
   // Voice narration helper using browser Web Speech API
@@ -407,9 +430,36 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         </div>
       )}
 
+      {/* Quick Search Inside Results */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={getText('exp_search_ph', currentLang)}
+            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {getText('exp_showing_tpl', currentLang).replace('{count}', `${visibleSchemes.length} / ${displayedSchemes.length}`)}
+        </span>
+      </div>
+
       {/* Scheme Cards Grid */}
       <div className="space-y-4">
-        {displayedSchemes.map((scheme) => {
+        {visibleSchemes.map((scheme) => {
           const isEligible = scheme.is_eligible !== false && activeFilter !== 'ineligible';
           const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
 
@@ -565,6 +615,18 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         })}
       </div>
 
+      {visibleCount < displayedSchemes.length && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="px-6 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 shadow-sm transition cursor-pointer"
+          >
+            {getText('exp_show_all', currentLang)} (+{Math.min(PAGE_SIZE, displayedSchemes.length - visibleCount)} / {displayedSchemes.length - visibleCount})
+          </button>
+        </div>
+      )}
+
       {/* Alert Subscription Modal with Instant WhatsApp Greeting */}
       {alertModalScheme && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -659,7 +721,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     <input
                       type="tel"
                       pattern="[0-9]{10}"
-                      value={phoneNumber.replace(/^\+91/, '')}
+                      value={phoneNumber.replace(/\D/g, '').slice(-10)}
                       onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder={getText('auth_phone_placeholder', currentLang)}
                       className="w-full bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl pl-16 pr-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"

@@ -196,13 +196,32 @@ export async function askAssistant(question: string, language: string = 'English
   };
 }
 
+const _READ_CACHE = new Map<string, { expiresAt: number; data: unknown }>();
+const _IN_FLIGHT_READS = new Map<string, Promise<unknown>>();
+
+function getCachedValue<T>(key: string): T | null {
+  const hit = _READ_CACHE.get(key);
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.data as T;
+  }
+  _READ_CACHE.delete(key);
+  return null;
+}
+
+function setCachedValue<T>(key: string, data: T, ttlMs: number): T {
+  _READ_CACHE.set(key, { expiresAt: Date.now() + ttlMs, data });
+  return data;
+}
+
 export async function fetchMandiStates(): Promise<string[]> {
+  const cached = getCachedValue<string[]>('mandi_states');
+  if (cached) return cached;
   try {
     const res = await fetch(`${getApiBaseUrl()}/mandi/states`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        return data.filter(s => s !== 'All India');
+        return setCachedValue('mandi_states', data.filter(s => s !== 'All India'), 15 * 60 * 1000);
       }
     }
   } catch (err) {
@@ -228,12 +247,15 @@ export async function fetchMandiStates(): Promise<string[]> {
 }
 
 export async function fetchMandiDistricts(state: string = 'Gujarat'): Promise<string[]> {
+  const cacheKey = `mandi_districts:${state}`;
+  const cached = getCachedValue<string[]>(cacheKey);
+  if (cached) return cached;
   try {
     const res = await fetch(`${getApiBaseUrl()}/mandi/districts?state=${encodeURIComponent(state)}`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        return data;
+        return setCachedValue(cacheKey, data, 15 * 60 * 1000);
       }
     }
   } catch (err) {
@@ -249,11 +271,17 @@ export async function fetchMandiDistricts(state: string = 'Gujarat'): Promise<st
   return [`${state} Central APMC`, `${state} Grain Yard`, `${state} Vegetable Yard`];
 }
 
-export async function fetchMandiRates(district: string = 'Rajkot'): Promise<MandiData> {
+export async function fetchMandiRates(district: string = 'Rajkot', forceRefresh: boolean = false): Promise<MandiData> {
+  const cacheKey = `mandi_rates:${district}`;
+  if (!forceRefresh) {
+    const cached = getCachedValue<MandiData>(cacheKey);
+    if (cached) return cached;
+  }
   try {
     const res = await fetch(`${getApiBaseUrl()}/mandi/prices?district=${encodeURIComponent(district)}`);
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      return setCachedValue(cacheKey, data, 3 * 60 * 1000);
     }
   } catch (err) {
     console.warn("Mandi API unavailable, falling back to local dataset:", err);
@@ -261,11 +289,17 @@ export async function fetchMandiRates(district: string = 'Rajkot'): Promise<Mand
   return getFallbackMandiData(district);
 }
 
-export async function fetchWeatherAdvisory(district: string = 'Rajkot'): Promise<WeatherAdvisory> {
+export async function fetchWeatherAdvisory(district: string = 'Rajkot', forceRefresh: boolean = false): Promise<WeatherAdvisory> {
+  const cacheKey = `weather:${district}`;
+  if (!forceRefresh) {
+    const cached = getCachedValue<WeatherAdvisory>(cacheKey);
+    if (cached) return cached;
+  }
   try {
     const res = await fetch(`${getApiBaseUrl()}/weather/advisory?district=${encodeURIComponent(district)}`);
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      return setCachedValue(cacheKey, data, 3 * 60 * 1000);
     }
   } catch (err) {
     console.warn("Weather API unavailable, falling back to local advisory:", err);
@@ -274,13 +308,17 @@ export async function fetchWeatherAdvisory(district: string = 'Rajkot'): Promise
 }
 
 export async function fetchCenters(district: string = 'Rajkot', pincode?: string): Promise<CenterInfo> {
+  const cacheKey = `centers:${district}:${pincode || ''}`;
+  const cached = getCachedValue<CenterInfo>(cacheKey);
+  if (cached) return cached;
   try {
     const baseUrl = getApiBaseUrl();
     const query = new URLSearchParams({ district });
     if (pincode) query.set('pincode', pincode);
     const res = await fetch(`${baseUrl}/locator/centers?${query.toString()}`);
     if (res.ok) {
-      return await res.json();
+      const data = await res.json();
+      return setCachedValue(cacheKey, data, 5 * 60 * 1000);
     }
   } catch (err) {
     console.warn("Locator API unavailable, falling back to verified centers:", err);
@@ -289,30 +327,69 @@ export async function fetchCenters(district: string = 'Rajkot', pincode?: string
 }
 
 export async function fetchAllSchemes(): Promise<SchemeInfo[]> {
-  try {
-    const res = await fetch(`${getApiBaseUrl()}/schemes/list?limit=1000`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.items && Array.isArray(data.items)) {
-        return data.items.map((item: any) => ({
-          scheme_id: item.id ?? item.scheme_id,
-          scheme_name: item.scheme_name,
-          department: item.department,
-          description: item.description,
-          benefit: item.benefit,
-          state: item.state || item.eligibility_rules?.state || 'All India',
-          application_link: item.application_link,
-          brief: item.description,
-          is_eligible: true,
-          documents_needed: item.documents_needed,
-          deadline_status: 'year_round'
-        }));
+  const memCached = getCachedValue<SchemeInfo[]>('all_schemes');
+  if (memCached) return memCached;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem('setu_schemes_cache_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { expiresAt: number; items: SchemeInfo[] };
+        if (parsed?.expiresAt > Date.now() && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          return setCachedValue('all_schemes', parsed.items, 10 * 60 * 1000);
+        }
       }
+    } catch {
+      // ignore storage errors
     }
-  } catch (err) {
-    console.warn("Schemes directory API offline, falling back:", err);
   }
-  return FALLBACK_SCHEMES;
+
+  const existing = _IN_FLIGHT_READS.get('all_schemes') as Promise<SchemeInfo[]> | undefined;
+  if (existing) return existing;
+
+  const loader = (async () => {
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/schemes/list?limit=1000`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.items && Array.isArray(data.items)) {
+          const mapped: SchemeInfo[] = data.items.map((item: any) => ({
+            scheme_id: item.id ?? item.scheme_id,
+            scheme_name: item.scheme_name,
+            department: item.department,
+            description: item.description,
+            benefit: item.benefit,
+            state: item.state || item.eligibility_rules?.state || 'All India',
+            application_link: item.application_link,
+            brief: item.description,
+            is_eligible: true,
+            documents_needed: item.documents_needed,
+            deadline_status: 'year_round'
+          }));
+          setCachedValue('all_schemes', mapped, 10 * 60 * 1000);
+          if (typeof window !== 'undefined') {
+            try {
+              sessionStorage.setItem(
+                'setu_schemes_cache_v1',
+                JSON.stringify({ expiresAt: Date.now() + 10 * 60 * 1000, items: mapped })
+              );
+            } catch {
+              // ignore quota errors
+            }
+          }
+          return mapped;
+        }
+      }
+    } catch (err) {
+      console.warn("Schemes directory API offline, falling back:", err);
+    }
+    return FALLBACK_SCHEMES;
+  })().finally(() => {
+    _IN_FLIGHT_READS.delete('all_schemes');
+  });
+
+  _IN_FLIGHT_READS.set('all_schemes', loader);
+  return loader;
 }
 
 // ==============================================================================

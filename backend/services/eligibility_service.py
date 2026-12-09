@@ -4,7 +4,7 @@ Returns eligible and ineligible schemes with detailed, transparent reasoning for
 """
 
 from typing import List, Dict, Any, Tuple
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 from backend.models.db_models import Scheme, EligibilityRule
 from backend.services.scheme_service import SchemeService
 from backend.models.schemas import (
@@ -400,10 +400,7 @@ class EligibilityService:
         Evaluates all schemes in the database against the farmer profile.
         Returns segregated lists of eligible and ineligible schemes with ranking.
         """
-        SchemeService.ensure_schemes_seeded(db)
-        schemes = db.query(Scheme).options(
-            joinedload(Scheme.eligibility_rules)
-        ).all()
+        _, schemes = SchemeService.get_schemes(db=db, limit=2000)
 
         eligible_schemes: List[SchemeMatchResult] = []
         ineligible_schemes: List[SchemeMatchResult] = []

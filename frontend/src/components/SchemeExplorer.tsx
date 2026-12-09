@@ -26,9 +26,11 @@ interface SchemeExplorerProps {
 }
 
 export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) => {
+  const PAGE_SIZE = 24;
   const [schemes, setSchemes] = useState<SchemeInfo[]>(FALLBACK_SCHEMES);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedState, setSelectedState] = useState('All');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedScheme, setSelectedScheme] = useState<SchemeInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -78,6 +80,15 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
       return matchesSearch && matchesState;
     });
   }, [schemes, searchTerm, selectedState]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [searchTerm, selectedState]);
+
+  const visibleSchemes = useMemo(
+    () => filteredSchemes.slice(0, visibleCount),
+    [filteredSchemes, visibleCount]
+  );
 
   return (
     <div className="space-y-6">
@@ -266,7 +277,7 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredSchemes.map((scheme) => {
+          {visibleSchemes.map((scheme) => {
             const isIkhedutScheme = isGujaratIkhedutScheme(scheme);
             const directLink = getDirectApplicationFormLink(scheme.scheme_name, scheme.application_link, scheme.state);
 
@@ -327,6 +338,18 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({ currentLang }) =
               </div>
             );
           })}
+        </div>
+      )}
+
+      {visibleCount < filteredSchemes.length && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            className="px-6 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 shadow-sm transition cursor-pointer"
+          >
+            {getText('exp_show_all', currentLang)} (+{Math.min(PAGE_SIZE, filteredSchemes.length - visibleCount)} / {filteredSchemes.length - visibleCount})
+          </button>
         </div>
       )}
 

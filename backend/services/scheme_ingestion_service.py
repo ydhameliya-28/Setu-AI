@@ -16,8 +16,6 @@ from sqlalchemy import func
 
 from backend.database import get_db, get_engine
 from backend.models.db_models import Scheme, EligibilityRule
-from backend.chunking import create_scheme_chunks
-from backend.vector_store import add_documents_to_vector_store, DEFAULT_INDEX_DIR
 
 logger = logging.getLogger("setu_ai.scheme_ingestion")
 logging.basicConfig(level=logging.INFO)
@@ -272,6 +270,9 @@ class SchemeIngestionService:
 
         # 6. Incrementally chunk and add to FAISS Vector Store
         try:
+            from backend.chunking import create_scheme_chunks
+            from backend.vector_store import add_documents_to_vector_store
+
             chunks = create_scheme_chunks([full_record])
             if chunks:
                 # Append chunks to data/scheme_chunks.json

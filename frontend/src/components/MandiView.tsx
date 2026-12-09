@@ -61,13 +61,19 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingCities, setIsLoadingCities] = useState<boolean>(false);
 
-  // 1. Load states on component mount
+  const didInitialLoadRef = React.useRef(false);
+
+  // 1. Load states and initial Rajkot market + weather in parallel on mount
   useEffect(() => {
     fetchMandiStates().then((res) => {
       if (res && res.length > 0) {
         setStatesList(res);
       }
     });
+    if (!didInitialLoadRef.current) {
+      didInitialLoadRef.current = true;
+      loadMandiAndWeather(selectedCity);
+    }
   }, []);
 
   // 2. When selectedState changes, fetch cities for that State
@@ -81,15 +87,16 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
 
       if (districts && districts.length > 0) {
         setCitiesList(districts);
-        // If current city is not in the new district list, pick the first one
         const matchesCurrent = districts.some(
           d => d.toLowerCase() === selectedCity.toLowerCase() ||
                d.toLowerCase().startsWith(selectedCity.toLowerCase())
         );
 
         const nextCity = matchesCurrent ? selectedCity : districts[0];
-        setSelectedCity(nextCity);
-        loadMandiAndWeather(nextCity);
+        if (nextCity !== selectedCity) {
+          setSelectedCity(nextCity);
+          loadMandiAndWeather(nextCity);
+        }
       }
     }).catch(() => {
       if (!isCancelled) setIsLoadingCities(false);
@@ -101,12 +108,12 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
   }, [selectedState]);
 
   // 3. Load Mandi rates & PMFBY Weather for the active city
-  const loadMandiAndWeather = async (targetCity: string) => {
+  const loadMandiAndWeather = async (targetCity: string, forceRefresh: boolean = false) => {
     setIsLoading(true);
     try {
       const [mandiRes, weatherRes] = await Promise.all([
-        fetchMandiRates(targetCity),
-        fetchWeatherAdvisory(targetCity)
+        fetchMandiRates(targetCity, forceRefresh),
+        fetchWeatherAdvisory(targetCity, forceRefresh)
       ]);
       setMandiData(mandiRes);
       setWeather(weatherRes);
@@ -123,7 +130,7 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
   };
 
   const handleRefresh = () => {
-    loadMandiAndWeather(selectedCity);
+    loadMandiAndWeather(selectedCity, true);
   };
 
   // Helper to format clean city display without parentheses
@@ -270,6 +277,14 @@ export const MandiView: React.FC<MandiViewProps> = ({ currentLang }) => {
           </div>
         </div>
       </div>
+
+      {/* Loading Skeleton */}
+      {isLoading && !weather && !mandiData && (
+        <div className="space-y-4 animate-pulse">
+          <div className="h-36 rounded-2xl bg-slate-200 dark:bg-slate-800/80" />
+          <div className="h-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+        </div>
+      )}
 
       {/* Weather Risk Advisory Card */}
       {weather && (

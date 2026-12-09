@@ -8,7 +8,7 @@ from datetime import datetime
 import random
 import json
 import logging
-from fastapi import APIRouter, Depends, Query, Path, status
+from fastapi import APIRouter, Depends, Query, Path, Response, status
 from sqlalchemy.orm import Session
 from backend.config import settings
 from backend.database import get_db
@@ -143,6 +143,7 @@ def get_scheme_deadline_info(scheme_name: str) -> Dict[str, Any]:
     description="Returns all agricultural schemes stored in PostgreSQL with optional state, department, and text filters."
 )
 def list_schemes(
+    response: Response,
     state: Optional[str] = Query(None, description="Filter schemes by state (e.g. 'Gujarat', 'All India')"),
     department: Optional[str] = Query(None, description="Filter schemes by department name"),
     search: Optional[str] = Query(None, description="Text search across scheme name, description, and benefit"),
@@ -158,6 +159,7 @@ def list_schemes(
         skip=skip,
         limit=limit
     )
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
     return SchemeListResponse(total=total, items=schemes)
 
 
@@ -166,7 +168,8 @@ def list_schemes(
     summary="Get all scheme application deadlines and portal windows",
     description="Returns current opening and closing window status for key agricultural schemes."
 )
-def get_all_deadlines():
+def get_all_deadlines(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=3600"
     return list(SCHEME_DEADLINE_DATA.values())
 
 

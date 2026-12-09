@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Sprout,
   CheckCircle2,
@@ -35,8 +36,12 @@ import {
 import { UserInfo } from '../lib/types';
 import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { LanguageSelector } from './LanguageSelector';
-import { ReviewsSection } from './ReviewsSection';
 import { getText } from '../lib/translations';
+
+const ReviewsSection = dynamic(
+  () => import('./ReviewsSection').then((m) => m.ReviewsSection),
+  { ssr: false }
+);
 
 interface LandingPageProps {
   currentLang: string;

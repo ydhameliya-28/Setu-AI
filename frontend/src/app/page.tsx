@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
 import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
-import { getText } from '../lib/translations';
+import { getText, ensureLanguageLoaded } from '../lib/translations';
 import { LandingPage } from '../components/LandingPage';
 import { 
   Menu, 
@@ -14,19 +14,35 @@ import {
   Home as HomeIcon,
   UserCheck,
   LogIn,
+  Target,
+  MessageSquare,
+  TrendingUp,
+  BookOpen,
+  ScanLine,
 } from 'lucide-react';
 
-const AuthPageLayout = dynamic(() => import('../components/AuthPageLayout').then((m) => m.AuthPageLayout), { ssr: false });
+const TabSkeleton = () => (
+  <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4 animate-pulse">
+    <div className="h-5 w-44 rounded-lg bg-slate-200 dark:bg-slate-800" />
+    <div className="h-3.5 w-72 rounded bg-slate-100 dark:bg-slate-800/70" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+      <div className="h-28 rounded-xl bg-slate-100 dark:bg-slate-800/60" />
+      <div className="h-28 rounded-xl bg-slate-100 dark:bg-slate-800/60" />
+    </div>
+  </div>
+);
+
+const AuthPageLayout = dynamic(() => import('../components/AuthPageLayout').then((m) => m.AuthPageLayout), { ssr: false, loading: TabSkeleton });
 const Sidebar = dynamic(() => import('../components/Sidebar').then((m) => m.Sidebar), { ssr: false });
-const ProfileForm = dynamic(() => import('../components/ProfileForm').then((m) => m.ProfileForm), { ssr: false });
-const ResultsView = dynamic(() => import('../components/ResultsView').then((m) => m.ResultsView), { ssr: false });
-const ChatView = dynamic(() => import('../components/ChatView').then((m) => m.ChatView), { ssr: false });
-const MandiView = dynamic(() => import('../components/MandiView').then((m) => m.MandiView), { ssr: false });
-const LocatorView = dynamic(() => import('../components/LocatorView').then((m) => m.LocatorView), { ssr: false });
-const SchemeExplorer = dynamic(() => import('../components/SchemeExplorer').then((m) => m.SchemeExplorer), { ssr: false });
+const ProfileForm = dynamic(() => import('../components/ProfileForm').then((m) => m.ProfileForm), { ssr: false, loading: TabSkeleton });
+const ResultsView = dynamic(() => import('../components/ResultsView').then((m) => m.ResultsView), { ssr: false, loading: TabSkeleton });
+const ChatView = dynamic(() => import('../components/ChatView').then((m) => m.ChatView), { ssr: false, loading: TabSkeleton });
+const MandiView = dynamic(() => import('../components/MandiView').then((m) => m.MandiView), { ssr: false, loading: TabSkeleton });
+const LocatorView = dynamic(() => import('../components/LocatorView').then((m) => m.LocatorView), { ssr: false, loading: TabSkeleton });
+const SchemeExplorer = dynamic(() => import('../components/SchemeExplorer').then((m) => m.SchemeExplorer), { ssr: false, loading: TabSkeleton });
 const AuthModal = dynamic(() => import('../components/AuthModal').then((m) => m.AuthModal), { ssr: false });
-const DocumentsRegulationsView = dynamic(() => import('../components/DocumentsRegulationsView').then((m) => m.DocumentsRegulationsView), { ssr: false });
-const CropDoctorView = dynamic(() => import('../components/CropDoctorView').then((m) => m.CropDoctorView), { ssr: false });
+const DocumentsRegulationsView = dynamic(() => import('../components/DocumentsRegulationsView').then((m) => m.DocumentsRegulationsView), { ssr: false, loading: TabSkeleton });
+const CropDoctorView = dynamic(() => import('../components/CropDoctorView').then((m) => m.CropDoctorView), { ssr: false, loading: TabSkeleton });
 
 export type PageType = 'landing' | 'login' | 'signup' | 'dashboard' | 'auth';
 
@@ -53,9 +69,11 @@ export default function Home() {
 
   // Initialize theme & session on mount
   useEffect(() => {
-    // Restore saved UI language if set
+    // Restore saved UI language on mount (lazy-load non-English dictionary chunk)
     const savedLang = localStorage.getItem('setu_lang');
-    if (savedLang) {
+    if (savedLang && savedLang !== 'English') {
+      ensureLanguageLoaded(savedLang).then(() => setCurrentLang(savedLang));
+    } else if (savedLang) {
       setCurrentLang(savedLang);
     }
 
@@ -128,12 +146,16 @@ export default function Home() {
     };
   }, [currentUser]);
 
-  const handleLanguageChange = (lang: string) => {
-    setCurrentLang(lang);
+  const handleLanguageChange = async (lang: string) => {
     try {
-      localStorage.setItem('setu_lang', lang);
-    } catch {
-      // ignore storage errors
+      await ensureLanguageLoaded(lang);
+    } finally {
+      setCurrentLang(lang);
+      try {
+        localStorage.setItem('setu_lang', lang);
+      } catch {
+        // ignore storage errors
+      }
     }
   };
 
@@ -159,21 +181,25 @@ export default function Home() {
     });
   };
 
-  // Check backend health periodically only while inside the dashboard workspace
+  // Check backend health when entering dashboard and periodically while visible
   useEffect(() => {
     if (currentPage !== 'dashboard') return;
 
-    checkBackendHealth().then((res) => {
-      setIsOnline(res.online);
-    });
-
-    const interval = setInterval(() => {
+    const pingHealth = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       checkBackendHealth().then((res) => {
         setIsOnline(res.online);
       });
-    }, 20000);
+    };
 
-    return () => clearInterval(interval);
+    pingHealth();
+    const interval = setInterval(pingHealth, 60000);
+    document.addEventListener('visibilitychange', pingHealth);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', pingHealth);
+    };
   }, [currentPage]);
 
   const handleLoginSuccess = (user: UserInfo) => {
@@ -394,7 +420,7 @@ export default function Home() {
         )}
 
         {/* Dashboard Main Content Body */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-8">
           {/* Tab 1: Scheme Eligibility & Discovery */}
           {activeTab === 'eligibility' && (
             <div className="space-y-6">
@@ -462,6 +488,41 @@ export default function Home() {
           )}
         </main>
       </div>
+
+      {/* Mobile Bottom Quick-Navigation Bar (90%+ mobile visitors) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 grid grid-cols-5 gap-0.5 shadow-[0_-4px_20px_-4px_rgba(15,23,42,0.12)]"
+      >
+        {[
+          { id: 'eligibility', icon: Target, label: getText('nav_eligibility', currentLang) },
+          { id: 'chat', icon: MessageSquare, label: getText('tab_chat', currentLang) },
+          { id: 'mandi', icon: TrendingUp, label: getText('tab_mandi', currentLang) },
+          { id: 'schemes', icon: BookOpen, label: getText('tab_schemes', currentLang) },
+          { id: 'crop_doctor', icon: ScanLine, label: getText('tab_crop_doctor', currentLang) },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-semibold transition cursor-pointer ${
+                active
+                  ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              <Icon className="w-4 h-4 mb-0.5 shrink-0" />
+              <span className="truncate max-w-full leading-tight">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Auth Modal for Guest Conversion */}
       <AuthModal
