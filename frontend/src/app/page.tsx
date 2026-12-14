@@ -496,6 +496,8 @@ export default function Home() {
               <ChatView
                 currentLang={currentLang}
                 userProfile={userProfile}
+                selectedState={selectedState}
+                selectedDistrict={selectedDistrict}
               />
             </div>
           )}
@@ -541,7 +543,7 @@ export default function Home() {
           {/* Tab 6: Official Documents & Government Regulations */}
           {activeTab === 'documents' && (
             <div className="space-y-6">
-              <DocumentsRegulationsView currentLang={currentLang} />
+              <DocumentsRegulationsView currentLang={currentLang} selectedState={selectedState} />
             </div>
           )}
         </main>

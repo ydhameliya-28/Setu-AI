@@ -212,12 +212,13 @@ class LocatorService:
 
         city, state = parse_city_and_state(matched_dist)
 
-        # Check if city directly matches a Gujarat dataset key
+        # Check if city belongs to Gujarat before matching Gujarat dataset keys
         dist_key = city
-        for d in GUJARAT_DISTRICTS_DATA.keys():
-            if city.lower() == d.lower() or city.lower() in d.lower() or d.lower() in city.lower():
-                dist_key = d
-                break
+        if state in ("Gujarat", "India"):
+            for d in GUJARAT_DISTRICTS_DATA.keys():
+                if city.lower() == d.lower() or (state == "Gujarat" and (city.lower() in d.lower() or d.lower() in city.lower())):
+                    dist_key = d
+                    break
 
         if dist_key in GUJARAT_DISTRICTS_DATA:
             data = GUJARAT_DISTRICTS_DATA[dist_key]
@@ -229,7 +230,7 @@ class LocatorService:
                     "institution": f"ICAR / State Agricultural University ({state})",
                     "address": f"Krishi Vigyan Kendra, Near District Collectorate / Taluka Seva Sadan, {city}, {state}",
                     "contact_person": "Senior Scientist & Head",
-                    "phone": "0281-2784242 / 1800-180-1551",
+                    "phone": "1800-180-1551",
                     "email": f"kvk.{city.lower().replace(' ', '')}@icar.gov.in"
                 },
                 "csc_centers": [

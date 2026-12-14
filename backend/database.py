@@ -26,7 +26,7 @@ def get_engine():
     if _engine is not None:
         return _engine
 
-    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+    is_testing = bool(os.getenv("TESTING") or "pytest" in sys.modules or any("pytest" in str(arg).lower() for arg in sys.argv))
     if is_testing or not settings.DATABASE_URL.startswith("postgresql"):
         sqlite_engine = create_engine(
             settings.SQLITE_URL,

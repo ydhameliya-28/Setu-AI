@@ -5,14 +5,15 @@ tracking portal deadlines, and subscribing to SMS window alerts.
 
 from typing import Optional, Dict, Any, List
 from datetime import datetime
-import random
+import secrets
 import json
 import logging
-from fastapi import APIRouter, Depends, Query, Path, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Path, Response, status
 from sqlalchemy.orm import Session
 from backend.config import settings
 from backend.database import get_db
-from backend.models.db_models import SchemeApplication
+from backend.auth import get_current_user
+from backend.models.db_models import SchemeApplication, User
 from backend.services.scheme_service import SchemeService
 from backend.services.scheme_ingestion_service import SchemeIngestionService
 from backend.services.notification_service import NotificationService
@@ -190,10 +191,19 @@ def subscribe_alert(request: AlertSubscribeRequest):
         phone_number=res.get("phone_number", request.phone_number),
         scheme_name=request.scheme_name,
         message=res.get("message", f"WhatsApp alert active for {request.phone_number}"),
-        whatsapp_sent=res.get("whatsapp_sent", True),
+        whatsapp_sent=bool(res.get("whatsapp_sent", False)),
         direct_whatsapp_url=res.get("direct_whatsapp_url"),
         greeting_preview=res.get("greeting_preview")
     )
+
+
+def _mask_sensitive_tail(value: Optional[str]) -> Optional[str]:
+    if not value:
+        return None
+    cleaned = "".join(ch for ch in value if ch.isalnum())
+    if len(cleaned) <= 4:
+        return "XXXX"
+    return f"XXXX-XXXX-{cleaned[-4:]}"
 
 
 @router.post(
@@ -206,10 +216,10 @@ def apply_scheme(
     request: SchemeApplicationRequest,
     db: Session = Depends(get_db)
 ):
-    app_id = f"SETU-2026-APP-{random.randint(10000, 99999)}"
+    app_id = f"SETU-2026-APP-{secrets.token_hex(3).upper()}"
     now_str = datetime.now().strftime("%d %b %Y, %I:%M %p")
 
-    # Store in database via SQLAlchemy (supports PostgreSQL & SQLite)
+    # Store in database via SQLAlchemy (supports PostgreSQL & SQLite) with masked PII
     try:
         app_record = SchemeApplication(
             application_id=app_id,
@@ -217,14 +227,14 @@ def apply_scheme(
             scheme_name=request.scheme_name,
             farmer_name=request.farmer_name,
             phone_number=request.phone_number,
-            aadhaar_number=request.aadhaar_number,
+            aadhaar_number=_mask_sensitive_tail(request.aadhaar_number),
             state=request.state,
             district=request.district,
             taluka=request.taluka,
             village=request.village,
             land_size=request.land_size,
             survey_number=request.survey_number,
-            bank_account=request.bank_account,
+            bank_account=_mask_sensitive_tail(request.bank_account),
             ifsc_code=request.ifsc_code,
             documents_json=json.dumps(request.documents_submitted or []),
             status="Submitted"
@@ -234,6 +244,10 @@ def apply_scheme(
     except Exception as e:
         logger.warning(f"Failed to insert application into database: {e}")
         db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to submit application right now. Please try again later.",
+        )
 
     # Dispatch WhatsApp confirmation
     wa_res = NotificationService.send_application_receipt_whatsapp(
@@ -275,10 +289,19 @@ def get_scheme(
     summary="Scan government portals and auto-sync new agricultural schemes",
     description="Monitors PIB, MyScheme, and State Agriculture portals for new farmer welfare schemes and ingests them into the database, catalogs, and FAISS vector index."
 )
-def sync_government_schemes(db: Session = Depends(get_db)):
+def sync_government_schemes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """
     Automated scan and ingestion of newly introduced schemes from monitored government portals.
+    Requires authenticated admin/staff privileges.
     """
+    if (current_user.role or "farmer").lower() not in ("admin", "staff"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or staff authorization required to sync schemes.",
+        )
     return SchemeIngestionService.sync_new_government_schemes(db=db)
 
 
@@ -297,11 +320,21 @@ def get_sync_status(db: Session = Depends(get_db)):
 @router.post(
     "/ingest",
     summary="Ingest a new government scheme directly",
-    description="Allows administrators, extension officers, or automated scrapers to ingest a newly announced agricultural scheme into Setu AI."
+    description="Allows administrators or extension officers to ingest a newly announced agricultural scheme into Setu AI."
 )
-def ingest_new_scheme(scheme_data: Dict[str, Any], db: Session = Depends(get_db)):
+def ingest_new_scheme(
+    scheme_data: Dict[str, Any],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """
     Directly ingests a new scheme into PostgreSQL, SQLite, structured files, and FAISS vector store.
+    Requires authenticated admin/staff privileges.
     """
+    if (current_user.role or "farmer").lower() not in ("admin", "staff"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or staff authorization required to ingest schemes.",
+        )
     return SchemeIngestionService.ingest_scheme(scheme_data=scheme_data, db=db, source_name="Direct Ingestion API")
 

@@ -28,7 +28,7 @@ def _require_profile_owner(
     target_phone: str,
     current_user: Optional[User] = Depends(get_current_user_optional),
 ) -> None:
-    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(a).lower() for a in sys.argv))
+    is_testing = bool(os.getenv("TESTING") or "pytest" in sys.modules or any("pytest" in str(a).lower() for a in sys.argv))
     if is_testing or not settings.IS_PRODUCTION:
         return
 
@@ -41,7 +41,7 @@ def _require_profile_owner(
 
     clean_target = "".join(ch for ch in target_phone if ch.isdigit())[-10:]
     clean_owner = "".join(ch for ch in (current_user.phone_number or "") if ch.isdigit())[-10:]
-    if clean_target != clean_owner and (current_user.role or "farmer") != "admin":
+    if not clean_target or (clean_target != clean_owner and (current_user.role or "farmer") != "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You are not authorized to access another farmer's profile.",

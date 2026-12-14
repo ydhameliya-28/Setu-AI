@@ -43,7 +43,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {getText('auth_modal_title', currentLang)}
               </h2>
               <p className="text-[10px] text-agri-100 dark:text-gray-400">
-                સેતુ સુરક્ષિત ખેડૂત પ્રવેશ / सेतु सुरक्षित किसान लॉगिन
+                {getText('app_tagline', currentLang)}
               </p>
             </div>
           </div>

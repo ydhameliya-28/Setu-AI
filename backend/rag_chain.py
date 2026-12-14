@@ -72,7 +72,7 @@ def normalize_language(lang: Optional[str]) -> str:
     """
     if not lang:
         return "English"
-    l = lang.strip().lower()
+    l = lang.strip().lower().replace("-", "_")
     mapping = {
         "gu": "Gujarati", "gujarati": "Gujarati", "gu_in": "Gujarati", "ગુજરાતી": "Gujarati",
         "hi": "Hindi", "hindi": "Hindi", "hi_in": "Hindi", "हिंदी": "Hindi",
@@ -85,9 +85,12 @@ def normalize_language(lang: Optional[str]) -> str:
         "ml": "Malayalam", "malayalam": "Malayalam", "ml_in": "Malayalam", "മലയാളം": "Malayalam",
         "or": "Odia", "odia": "Odia", "oriya": "Odia", "or_in": "Odia", "ଓଡ଼ିଆ": "Odia",
         "as": "Assamese", "assamese": "Assamese", "as_in": "Assamese", "অসমীয়া": "Assamese",
-        "en": "English", "english": "English", "en_us": "English", "en_in": "English",
+        "en": "English", "english": "English", "en_us": "English", "en_in": "English", "en_gb": "English",
     }
-    return mapping.get(l, lang.title())
+    if l in mapping:
+        return mapping[l]
+    base = l.split("_")[0]
+    return mapping.get(base, lang.title())
 
 
 def _load_structured_scheme(scheme_id: Any) -> Optional[Dict[str, Any]]:
@@ -483,7 +486,7 @@ def answer_question(
         except Exception as e:
             print(f"[Setu AI RAG] LangChain Gemini fallback triggered: {e}")
 
-    if not answer_text and llm is None:
+    if not answer_text:
         direct_prompt = (
             f"{SYSTEM_PROMPT}\nRespond strictly in {language} language.\n\n"
             + USER_PROMPT_TEMPLATE.format(context=context_str, question=question)

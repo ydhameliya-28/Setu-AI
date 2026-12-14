@@ -33,6 +33,10 @@
       "destination": "/api/index.py"
     },
     {
+      "source": "/profile",
+      "destination": "/api/index.py"
+    },
+    {
       "source": "/profile/:path*",
       "destination": "/api/index.py"
     },

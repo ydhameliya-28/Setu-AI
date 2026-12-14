@@ -35,8 +35,8 @@ COMMON_STOPWORDS = {
 
 import re
 
-INDIC_WORD_PATTERN = r'[a-zA-Z0-9_\u0900-\u097F\u0A80-\u0AFF]+'
-INDIC_SCRIPT_PATTERN = re.compile(r'[\u0900-\u097F\u0A80-\u0AFF]')
+INDIC_WORD_PATTERN = r'[a-zA-Z0-9_\u0900-\u0DFF]+'
+INDIC_SCRIPT_PATTERN = re.compile(r'[\u0900-\u0DFF]')
 
 
 class OfflineMultilingualEmbeddings(Embeddings):
@@ -128,7 +128,7 @@ def get_embeddings(force_offline: bool = False) -> Embeddings:
     - OfflineMultilingualEmbeddings (1536-dim) when offline/testing or matching the built FAISS index.
     - Gemini 'models/gemini-embedding-001' when GOOGLE_API_KEY is configured and online embeddings are requested.
     """
-    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+    is_testing = bool(os.getenv("TESTING") or "pytest" in sys.modules or any("pytest" in str(arg).lower() for arg in sys.argv))
     if is_testing or force_offline:
         return OfflineMultilingualEmbeddings(dimension=1536)
 

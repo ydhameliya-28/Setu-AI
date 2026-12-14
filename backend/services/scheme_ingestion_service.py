@@ -225,6 +225,20 @@ class SchemeIngestionService:
         db.add(new_rules)
         db.commit()
 
+        # Advance PostgreSQL SERIAL sequence and invalidate SchemeService cache
+        try:
+            if db.bind and "postgresql" in db.bind.dialect.name:
+                from sqlalchemy import text
+                db.execute(text("SELECT setval(pg_get_serial_sequence('schemes', 'id'), COALESCE(MAX(id), 1)) FROM schemes;"))
+                db.commit()
+        except Exception:
+            db.rollback()
+        try:
+            from backend.services.scheme_service import SchemeService
+            SchemeService._all_schemes_cache = None
+        except Exception:
+            pass
+
         # 5. Persist to data/structured/ and data/cleaned/
         cleaned_dir = os.path.join(DATA_DIR, "cleaned")
         os.makedirs(structured_dir, exist_ok=True)

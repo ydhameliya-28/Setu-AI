@@ -38,20 +38,17 @@ class Settings:
             return url.replace("postgresql://", "postgresql+psycopg2://", 1)
         return url
 
-    # SQLite fallback path if PostgreSQL is offline
-    _sqlite_local = os.path.abspath(os.path.join(os.path.dirname(__file__), "local_database.db"))
+    # SQLite fallback path if PostgreSQL is offline (use writable /tmp on read-only Vercel serverless)
+    _default_sqlite_name = "/tmp/local_database.db" if (os.getenv("VERCEL") or os.getenv("VERCEL_ENV")) else os.path.join(os.path.dirname(__file__), "local_database.db")
+    _sqlite_local = os.path.abspath(_default_sqlite_name)
     _env_sqlite_path = os.getenv("SQLITE_DB_PATH", "")
-    if _env_sqlite_path:
-        _resolved_env_path = os.path.abspath(_env_sqlite_path)
-        SQLITE_DB_PATH: str = _resolved_env_path if os.path.exists(_resolved_env_path) else _sqlite_local
-    else:
-        SQLITE_DB_PATH: str = _sqlite_local
+    SQLITE_DB_PATH: str = os.path.abspath(_env_sqlite_path) if _env_sqlite_path else _sqlite_local
 
     SQLITE_URL: str = f"sqlite:///{SQLITE_DB_PATH.replace(os.sep, '/')}"
 
     _raw_database_url: str = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL", "")
     if _raw_database_url and _raw_database_url.startswith("sqlite"):
-        DATABASE_URL: str = SQLITE_URL
+        DATABASE_URL: str = _raw_database_url if ":///" in _raw_database_url else SQLITE_URL
     else:
         DATABASE_URL: str = (
             _normalize_db_url(_raw_database_url)

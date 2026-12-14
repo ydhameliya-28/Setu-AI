@@ -112,6 +112,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   const [regCaptchaId, setRegCaptchaId] = useState('');
   const [regCaptchaSol, setRegCaptchaSol] = useState('');
   const [isRegisterRobotVerified, setIsRegisterRobotVerified] = useState(false);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   // UI status state
   const [isLoading, setIsLoading] = useState(false);
@@ -278,6 +279,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       setTimeout(() => onSuccess(res.user), 450);
     } catch (err: any) {
       setErrorMessage(err?.message || 'Registration verification failed. Please check your OTP & Security Checkpoint.');
+      setIsRegisterRobotVerified(false);
+      setRegCaptchaId('');
+      setRegCaptchaSol('');
+      setCaptchaResetKey((k) => k + 1);
     } finally {
       setIsLoading(false);
     }
@@ -596,7 +601,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({
           </div>
 
           <div className="pt-1">
-            <SecurityCheckpoint currentLang={currentLang} onVerify={handleRegisterVerify} />
+            <SecurityCheckpoint key={captchaResetKey} currentLang={currentLang} onVerify={handleRegisterVerify} />
           </div>
 
           <div className="pt-1">

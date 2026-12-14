@@ -66,6 +66,7 @@ const LOCALE_PACK: Record<string, string> = {
   "auth_name": "शेतकऱ्याचे पूर्ण नाव",
   "auth_name_placeholder": "उदा. रमेश पाटील",
   "auth_btn_get_otp": "४-अंकी OTP मिळवा",
+  "auth_btn_resend_otp": "OTP पुन्हा पाठवा",
   "auth_btn_verify_login": "पडताळणी करा आणि लॉगिन करा 🚀",
   "auth_btn_login": "लॉगिन करा 🔑",
   "auth_btn_register": "नोंदणी आणि पडताळणी 🌾",

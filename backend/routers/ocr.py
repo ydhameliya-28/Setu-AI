@@ -48,9 +48,10 @@ async def scan_document(
     except HTTPException:
         raise
     except Exception as e:
+        detail_msg = "Document scanning failed. Please try a clearer image." if settings.IS_PRODUCTION else f"Document scanning failed: {str(e)}"
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Document scanning failed: {str(e)}"
+            detail=detail_msg
         )
 
 
@@ -100,8 +101,9 @@ async def analyze_crop_or_soil(
     except HTTPException:
         raise
     except Exception as e:
+        detail_msg = "Crop & soil analysis failed. Please try again." if settings.IS_PRODUCTION else f"Crop & soil analysis failed: {str(e)}"
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Crop & soil analysis failed: {str(e)}",
+            detail=detail_msg
         )
 

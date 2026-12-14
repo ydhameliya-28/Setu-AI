@@ -691,11 +691,19 @@ def parse_city_and_state(city_query: str) -> Tuple[str, str]:
         state = parts[1].strip() if len(parts) > 1 else "Gujarat"
         return (city, state)
 
-    # Search for city in our catalog
+    # Pass 1: Exact city match before checking partial substrings (avoids 'Puri' -> 'Shivpuri')
+    raw_lower = raw.lower()
     for state, cities in INDIAN_STATE_CITIES.items():
         for c in cities:
-            if raw.lower() == c.lower() or raw.lower() in c.lower():
-                clean_c = c.split("(")[0].strip()
+            clean_c = c.split("(")[0].strip()
+            if raw_lower == clean_c.lower() or raw_lower == c.lower():
+                return (clean_c, state)
+
+    # Pass 2: Substring fallback
+    for state, cities in INDIAN_STATE_CITIES.items():
+        for c in cities:
+            clean_c = c.split("(")[0].strip()
+            if raw_lower in clean_c.lower():
                 return (clean_c, state)
 
     return (raw.title(), "India")

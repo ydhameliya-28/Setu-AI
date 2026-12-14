@@ -78,6 +78,12 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<CropSoilAnalysisResponse | null>(null);
   const lastAnalyzedLangRef = useRef<string | null>(null);
+  const modeRef = useRef(mode);
+  const cropHintRef = useRef(cropHint);
+  const hasResultRef = useRef(false);
+  modeRef.current = mode;
+  cropHintRef.current = cropHint;
+  hasResultRef.current = Boolean(result);
 
   useEffect(() => {
     return () => {
@@ -106,14 +112,14 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   };
 
   useEffect(() => {
-    if (!selectedFile || !result || lastAnalyzedLangRef.current === currentLang) return;
+    if (!selectedFile || !hasResultRef.current || lastAnalyzedLangRef.current === currentLang) return;
     let cancelled = false;
     setIsAnalyzing(true);
     setErrorMsg(null);
     analyzeCropOrSoil(selectedFile, {
-      mode,
+      mode: modeRef.current,
       language: currentLang,
-      crop_hint: cropHint,
+      crop_hint: cropHintRef.current,
     })
       .then((response) => {
         if (!cancelled) {
@@ -132,7 +138,7 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     return () => {
       cancelled = true;
     };
-  }, [currentLang, selectedFile, result, mode, cropHint]);
+  }, [currentLang, selectedFile]);
 
   const handleFilePick = async (file: File | null, autoRun: boolean = false) => {
     setErrorMsg(null);
@@ -147,6 +153,9 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
     let readyFile = file;
     try {
       readyFile = await optimizeImageForUpload(file);
+    } catch {
+      setErrorMsg(getText('cd_err_type', currentLang));
+      return;
     } finally {
       setIsOptimizing(false);
     }

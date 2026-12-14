@@ -340,6 +340,7 @@ class LocatorResponse(BaseModel):
 # ==========================================
 
 class MandiPricesResponse(BaseModel):
+    district: Optional[str] = None
     apmc_name: str
     arrival_date: str = "Today"
     commodities: List[Dict[str, Any]] = Field(default_factory=list)

@@ -4,12 +4,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, UserProfile } from '../lib/types';
 import { askAssistant } from '../lib/api';
 import { getText, getSpeechLocale } from '../lib/translations';
+import { getStatePortalInfo } from '../lib/regionalLocation';
 import { sanitizeExternalUrl } from '../lib/schemeLinks';
 import { Send, Mic, Square, Volume2, Bot, User, Sparkles, ExternalLink, X, AlertCircle } from 'lucide-react';
 
 interface ChatViewProps {
   currentLang: string;
   userProfile?: UserProfile;
+  selectedState?: string;
+  selectedDistrict?: string;
 }
 
 function renderFormattedLine(line: string, lineIdx: number): React.ReactNode {
@@ -59,7 +62,12 @@ function joinTranscriptParts(...parts: string[]): string {
     .trim();
 }
 
-export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) => {
+export const ChatView: React.FC<ChatViewProps> = ({
+  currentLang,
+  userProfile,
+  selectedState,
+  selectedDistrict,
+}) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
@@ -84,6 +92,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
   const committedDraftRef = useRef<string>('');
   const instanceFinalRef = useRef<string>('');
   const interimRef = useRef<string>('');
+  const totalFinalCountRef = useRef<number>(0);
+  const skippedFinalCountRef = useRef<number>(0);
   const activeLangRef = useRef<string>(currentLang);
 
   useEffect(() => {
@@ -185,15 +195,20 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
     const isDirectExplicitSend = textToSend === undefined;
     let finalQuery = (textToSend ?? inputText).trim();
 
-    if (isDirectExplicitSend && isListening) {
-      // Explicit Send tap while still listening: stop mic first and commit any trailing interim speech
-      const combined = joinTranscriptParts(
-        committedDraftRef.current,
-        instanceFinalRef.current,
-        interimRef.current
-      );
-      stopVoiceCapture({ discard: false, focusInput: false });
-      finalQuery = combined.trim();
+    if (isListening) {
+      if (isDirectExplicitSend) {
+        // Explicit Send tap while still listening: stop mic first and commit any trailing interim speech
+        const combined = joinTranscriptParts(
+          committedDraftRef.current,
+          instanceFinalRef.current,
+          interimRef.current
+        );
+        stopVoiceCapture({ discard: false, focusInput: false });
+        finalQuery = combined.trim();
+      } else {
+        // Clicking a suggested prompt chip mid-recording stops the active mic cleanly so onresult doesn't clobber state
+        stopVoiceCapture({ discard: true, focusInput: false });
+      }
     }
 
     if (!finalQuery || isLoading) return;
@@ -217,7 +232,12 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
     setIsLoading(true);
 
     try {
-      const response = await askAssistant(finalQuery, currentLang, userProfile?.state, userProfile?.district);
+      const response = await askAssistant(
+        finalQuery,
+        currentLang,
+        userProfile?.state || selectedState,
+        userProfile?.district || selectedDistrict
+      );
       const assistantMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
@@ -255,6 +275,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     recognition.lang = getSpeechLocale(activeLangRef.current);
+    totalFinalCountRef.current = 0;
+    skippedFinalCountRef.current = 0;
 
     recognition.onstart = () => {
       if (manualStopRef.current || recognitionRef.current !== recognition) return;
@@ -265,16 +287,20 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
       if (manualStopRef.current || recognitionRef.current !== recognition) return;
       let segmentFinal = '';
       let segmentInterim = '';
+      let finalCount = 0;
       for (let i = 0; i < event.results.length; i++) {
         const res = event.results[i];
         const txt = (res?.[0]?.transcript || '').trim();
-        if (!txt) continue;
         if (res.isFinal) {
-          segmentFinal = joinTranscriptParts(segmentFinal, txt);
-        } else {
+          if (txt && finalCount >= skippedFinalCountRef.current) {
+            segmentFinal = joinTranscriptParts(segmentFinal, txt);
+          }
+          finalCount += 1;
+        } else if (txt) {
           segmentInterim = joinTranscriptParts(segmentInterim, txt);
         }
       }
+      totalFinalCountRef.current = finalCount;
       instanceFinalRef.current = segmentFinal;
       interimRef.current = segmentInterim;
 
@@ -375,9 +401,16 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
     }
   };
 
-  // Suggested Prompts across all 11 languages
+  // Suggested Prompts (state-aware for prompt #1 + localized across all 11 languages)
+  const activeState = userProfile?.state || selectedState || 'Gujarat';
+  const activePortal = getStatePortalInfo(activeState);
+  const stateAwareQ1 =
+    activeState === 'Gujarat'
+      ? getText('chat_q1', currentLang)
+      : `How to apply for tractor, drip irrigation, and machinery subsidy on ${activePortal.shortLabel} (${activeState})?`;
+
   const suggestedQueries = [
-    getText('chat_q1', currentLang),
+    stateAwareQ1,
     getText('chat_q2', currentLang),
     getText('chat_q3', currentLang),
     getText('chat_q4', currentLang),
@@ -611,6 +644,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ currentLang, userProfile }) 
                 const next = e.target.value;
                 setInputText(next);
                 committedDraftRef.current = next;
+                instanceFinalRef.current = '';
+                skippedFinalCountRef.current = totalFinalCountRef.current;
                 if (!next.trim()) {
                   setHasVoiceDraft(false);
                 }

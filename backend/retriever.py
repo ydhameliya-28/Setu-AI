@@ -28,7 +28,7 @@ _CACHED_CHUNKS: Optional[List[Dict[str, Any]]] = None
 # Canonical State/Region & Major District aliases across English + Indic scripts
 _STATE_ALIASES: Dict[str, Tuple[str, ...]] = {
     "Gujarat": (
-        "gujarat", "ગુજરાત", "ગુજરાતી", "गुजरात", "ikhedut", "i-khedut", "આઈ ખેડૂત", "ખેડૂત પોર્ટલ",
+        "gujarat", "ગુજરાત", "गुजरात", "ikhedut", "i-khedut", "આઈ ખેડૂત", "ખેડૂત પોર્ટલ",
         "bhavnagar", "ભાવનગર", "બાવનગર", "ભાवनगर", "rajkot", "રાજકોટ", "surat", "સુરત",
         "ahmedabad", "અમદાવાદ", "vadodara", "વડોદરા", "amreli", "અમરેલી", "junagadh", "જૂનાગઢ",
         "mehsana", "મહેસાણા", "anand", "આણંદ", "dahod", "દાહોદ", "jamnagar", "જામનગર",
@@ -200,7 +200,7 @@ def detect_target_state(query: str, fallback_state: Optional[str] = None) -> Opt
     q_lower = (query or "").lower()
     for state_name, aliases in _STATE_ALIASES.items():
         for alias in aliases:
-            if alias.isascii() and len(alias) <= 4:
+            if alias.isascii():
                 if re.search(rf"\b{re.escape(alias)}\b", q_lower):
                     return state_name
             elif alias in q_lower:
@@ -254,7 +254,7 @@ def _keyword_fallback_search(
     target_lower = target_state.lower() if target_state else None
 
     for entry in raw_chunks:
-        text = entry.get("page_content") or entry.get("text") or ""
+        text = entry.get("page_content") or entry.get("text") or entry.get("content") or ""
         meta = entry.get("metadata") or {}
         name_lower = str(meta.get("scheme_name", "")).lower()
         doc_state = str(meta.get("state", "All India")).lower()
@@ -364,6 +364,20 @@ def _hybrid_retrieve(
         reranked.append((base_dist - bonus, base_dist, doc))
 
     reranked.sort(key=lambda item: item[0])
+
+    # Strictly filter to matching state or All India schemes when a target state is identified and matches exist
+    if target_lower:
+        state_filtered = [
+            item for item in reranked
+            if (
+                target_lower == str(item[2].metadata.get("state", "All India")).lower()
+                or target_lower in str(item[2].metadata.get("state", "All India")).lower()
+                or "all india" in str(item[2].metadata.get("state", "All India")).lower()
+                or "central" in str(item[2].metadata.get("state", "All India")).lower()
+            )
+        ]
+        if state_filtered:
+            reranked = state_filtered
 
     # Deduplicate by scheme_id so top-k returns k distinct schemes
     final_results: List[Tuple[Document, float]] = []

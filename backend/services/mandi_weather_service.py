@@ -3104,6 +3104,7 @@ COMMODITY_TRANSLATIONS: Dict[str, Tuple[str, str, str, str]] = {
 _WEATHER_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 _MANDI_CACHE: Dict[str, Tuple[float, Any]] = {}
 _CACHE_TTL: float = 600.0
+_NEGATIVE_CACHE_TTL: float = 60.0
 
 
 class MandiWeatherService:
@@ -3132,13 +3133,14 @@ class MandiWeatherService:
         """
         city, state = parse_city_and_state(district or "Rajkot")
 
-        # Check if city directly matches a Gujarat APMC key
+        # Check if city belongs to Gujarat before matching Gujarat APMC keys
         city_clean = city.strip().lower()
         matched_gujarat_key = None
-        for d in ALL_GUJARAT_DISTRICTS:
-            if city_clean == d.lower() or city_clean in d.lower() or d.lower() in city_clean:
-                matched_gujarat_key = d
-                break
+        if state in ("Gujarat", "India"):
+            for d in ALL_GUJARAT_DISTRICTS:
+                if city_clean == d.lower() or (state == "Gujarat" and (city_clean in d.lower() or d.lower() in city_clean)):
+                    matched_gujarat_key = d
+                    break
 
         return (city, state, matched_gujarat_key)
 
@@ -3308,7 +3310,7 @@ class MandiWeatherService:
                 declines += 1
             else:
                 change_str = "0"
-                trend = "stable"
+                trend = "neutral"
                 sentiment = "Neutral ▬"
                 unchanged += 1
 
@@ -3464,7 +3466,8 @@ class MandiWeatherService:
         cache_key = f"{city}_{state}"
         if cache_key in _MANDI_CACHE:
             ts, val = _MANDI_CACHE[cache_key]
-            if now - ts < _CACHE_TTL:
+            ttl = _NEGATIVE_CACHE_TTL if val is None else _CACHE_TTL
+            if now - ts < ttl:
                 return val
 
         api_key = "579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b"
@@ -3546,8 +3549,10 @@ class MandiWeatherService:
                     _MANDI_CACHE[cache_key] = (now, res)
                     return res
         except Exception:
+            _MANDI_CACHE[cache_key] = (now, None)
             return None
 
+        _MANDI_CACHE[cache_key] = (now, None)
         return None
 
     @classmethod
@@ -3592,6 +3597,7 @@ class MandiWeatherService:
             meta["is_live_feed"] = True
 
             return {
+                "district": city,
                 "apmc_name": apmc_label,
                 "arrival_date": meta["arrival_date"],
                 "commodities": live_commodities,
@@ -3610,6 +3616,7 @@ class MandiWeatherService:
         live_commodities, meta, indices = cls._apply_realtime_market_ticks(enriched, city, state)
 
         return {
+            "district": city,
             "apmc_name": apmc_label,
             "arrival_date": meta.get("trading_date", "Today"),
             "commodities": live_commodities,
@@ -3630,7 +3637,7 @@ class MandiWeatherService:
         combined with proactive PMFBY crop insurance localized advisories.
         """
         city, state, gujarat_key = cls._resolve_city_info(district)
-        district_key = gujarat_key or city
+        district_key = f"{gujarat_key or city}::{state}"
 
         # 1. Check in-memory cache
         now = time.time()
@@ -3689,7 +3696,8 @@ class MandiWeatherService:
             base_data["is_live_sensor"] = False
             base_data["source"] = "Seasonal Advisory Model"
 
-        # Cache result
-        _WEATHER_CACHE[district_key] = (now, base_data)
+        # Cache live weather for full TTL; avoid poisoning 10-min cache on transient sensor failures
+        if live_weather:
+            _WEATHER_CACHE[district_key] = (now, base_data)
         return base_data
 

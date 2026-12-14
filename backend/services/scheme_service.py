@@ -173,7 +173,10 @@ class SchemeService:
             total = query.count()
 
         if is_unfiltered_full and schemes:
-            db.expunge_all()
+            for s in schemes:
+                if getattr(s, "eligibility_rules", None) is not None:
+                    db.expunge(s.eligibility_rules)
+                db.expunge(s)
             cls._all_schemes_cache = (now, bind_key, total, schemes)
 
         return total, schemes

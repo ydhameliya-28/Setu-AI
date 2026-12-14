@@ -407,7 +407,10 @@ class OcrService:
                     text_resp = (response.text or "").strip()
                     text_resp = re.sub(r"^```(?:json)?\s*", "", text_resp)
                     text_resp = re.sub(r"\s*```$", "", text_resp)
-                    return json.loads(text_resp)
+                    parsed_obj = json.loads(text_resp)
+                    if isinstance(parsed_obj, dict):
+                        return parsed_obj
+                    return None
                 except Exception as model_err:
                     logger.warning("Gemini Vision call failed on %s: %s", model_name, model_err)
             return None
@@ -500,25 +503,35 @@ Output STRICT JSON ONLY. Do not wrap in markdown or backticks."""
         if api_key and image is not None and not _is_testing_env():
             extracted_data = cls._parse_with_gemini_vision(image, api_key)
 
-        if not extracted_data:
+        if not isinstance(extracted_data, dict):
             extracted_data = cls._offline_heuristic_extractor(filename, image)
+
+        try:
+            conf_score = float(extracted_data.get("confidence_score") or 0.95)
+        except (TypeError, ValueError):
+            conf_score = 0.95
+
+        try:
+            age_val = int(extracted_data.get("age")) if extracted_data.get("age") is not None else 38
+        except (TypeError, ValueError):
+            age_val = 38
 
         return DocScanResponse(
             success=True,
-            document_type=extracted_data.get("document_type", "gujarat_7_12"),
+            document_type=str(extracted_data.get("document_type") or "gujarat_7_12"),
             farmer_name=extracted_data.get("farmer_name"),
             land_size_ha=extracted_data.get("land_size_ha"),
             land_size_guntha=extracted_data.get("land_size_guntha"),
-            district=extracted_data.get("district", "Rajkot"),
-            taluka=extracted_data.get("taluka", "Gondal"),
-            village=extracted_data.get("village", "Moti Paneli"),
+            district=str(extracted_data.get("district") or "Rajkot"),
+            taluka=extracted_data.get("taluka") or "Gondal",
+            village=extracted_data.get("village") or "Moti Paneli",
             survey_number=extracted_data.get("survey_number"),
-            category=extracted_data.get("category", "General"),
-            age=extracted_data.get("age", 38),
-            gender=extracted_data.get("gender", "Male"),
-            state=extracted_data.get("state", "Gujarat"),
-            confidence_score=float(extracted_data.get("confidence_score", 0.95)),
-            extracted_summary=extracted_data.get("extracted_summary", ""),
+            category=str(extracted_data.get("category") or "General"),
+            age=age_val,
+            gender=str(extracted_data.get("gender") or "Male"),
+            state=str(extracted_data.get("state") or "Gujarat"),
+            confidence_score=max(0.0, min(1.0, conf_score)),
+            extracted_summary=str(extracted_data.get("extracted_summary") or ""),
         )
 
     @staticmethod
@@ -644,10 +657,11 @@ Output STRICT JSON ONLY. Do not wrap in markdown or backticks."""
         crop_hint: Optional[str] = None,
     ) -> CropSoilAnalysisResponse:
         """Analyzes crop leaf or Soil Health Card photo using Gemini Vision with localized fallback."""
+        from backend.rag_chain import normalize_language
         normalized_mode = (mode or "auto").strip().lower()
         if normalized_mode not in _ALLOWED_CROP_SOIL_MODES:
             normalized_mode = "auto"
-        safe_lang = (language or "English").strip()
+        safe_lang = normalize_language(language)
 
         try:
             image = Image.open(io.BytesIO(image_bytes))
@@ -699,11 +713,24 @@ Return STRICT JSON ONLY in this exact shape:
             out_mode = "soil_health_card" if normalized_mode == "soil_health_card" else "crop_leaf"
 
         raw_soil = parsed.get("soil_metrics")
-        soil_obj = SoilMetrics(**raw_soil) if isinstance(raw_soil, dict) else None
+        if isinstance(raw_soil, dict):
+            coerced_soil = {
+                k: (str(v) if v is not None else None)
+                for k, v in raw_soil.items()
+                if k in ("ph", "organic_carbon", "nitrogen", "phosphorus", "potassium")
+            }
+            soil_obj = SoilMetrics(**coerced_soil)
+        else:
+            soil_obj = None
 
         severity_val = str(parsed.get("severity") or "Moderate")
         if severity_val not in ("Healthy", "Low", "Moderate", "High"):
             severity_val = "Moderate"
+
+        try:
+            crop_conf = float(parsed.get("confidence_score") or 0.88)
+        except (TypeError, ValueError):
+            crop_conf = 0.88
 
         return CropSoilAnalysisResponse(
             success=True,
@@ -712,7 +739,7 @@ Return STRICT JSON ONLY in this exact shape:
             crop_or_sample_name=str(parsed.get("crop_or_sample_name") or crop_hint or "Farm Sample"),
             condition_detected=str(parsed.get("condition_detected") or "Diagnostic Review Needed"),
             severity=severity_val,
-            confidence_score=float(parsed.get("confidence_score") or 0.88),
+            confidence_score=max(0.0, min(1.0, crop_conf)),
             summary=str(parsed.get("summary") or ""),
             action_steps=[str(x) for x in (parsed.get("action_steps") or [])][:5],
             preventive_tips=[str(x) for x in (parsed.get("preventive_tips") or [])][:4],

@@ -367,47 +367,48 @@ export function getFallbackWeather(district: string = "Rajkot"): WeatherAdvisory
 }
 
 export function getFallbackCenters(district: string = "Rajkot", pincode?: string): CenterInfo {
+  const cleanDistrict = district.replace(/\s*\([^)]*\)/g, '').trim() || 'District';
   return {
     district,
     pincode_searched: pincode,
     kvk: {
-      name: `ICAR - Krishi Vigyan Kendra (${district})`,
+      name: `ICAR - Krishi Vigyan Kendra (${cleanDistrict})`,
       institution: "Indian Council of Agricultural Research (ICAR)",
-      address: `District Agriculture Extension Center, Highway Road, ${district}`,
+      address: `District Agriculture Extension Center, Highway Road, ${cleanDistrict}`,
       contact_person: "Senior Scientist & Head",
-      phone: "0281-2784242 / 1800-180-1551",
-      email: `kvk.${district.toLowerCase()}@icar.gov.in`
+      phone: "1800-180-1551",
+      email: `kvk.${cleanDistrict.toLowerCase().replace(/[^a-z0-9]/g, '')}@icar.gov.in`
     },
     csc_centers: [
       {
-        name: `${district} Taluka Jan Seva Kendra / e-Gram`,
+        name: `${cleanDistrict} Taluka / Block Jan Seva Kendra`,
         type: "Jan Seva Kendra / CSC Digital Seva",
-        address: `Taluka Panchayat Campus, Station Road, ${district}`,
-        services: "i-Khedut Application, 7/12 & 8-A RoR, PM-KISAN e-KYC, KCC Registration",
+        address: `Block Panchayat Campus, Station Road, ${cleanDistrict}`,
+        services: "State Agri DBT Application, Land Record RoR, PM-KISAN e-KYC, KCC Registration",
         phone: "1800-180-1551"
       },
       {
-        name: `${district} Main Digital Seva Hub`,
+        name: `${cleanDistrict} Main Digital Seva Hub`,
         type: "Common Service Center (CSC)",
-        address: `Collectorate Office Road, ${district}`,
+        address: `Collectorate Office Road, ${cleanDistrict}`,
         services: "PMFBY Crop Insurance, Aadhaar Linking, DBT Scheme Portal Assistance",
-        phone: "0281-2473800"
+        phone: "1800-180-1551"
       }
     ],
     authorized_dealers: [
       {
-        name: `${district} Tractor & Agri Mechanization Hub`,
+        name: `${cleanDistrict} Tractor & Agri Mechanization Hub`,
         type: "Tractor & Machinery Dealer (Mahindra, Swaraj, Tafe)",
-        scheme_covered: "i-Khedut Tractor Sahay & Sub-Mission on Agricultural Mechanization (SMAM)",
-        address: `National Highway Bypass, ${district}`,
-        phone: "+91 98250 12345"
+        scheme_covered: "Sub-Mission on Agricultural Mechanization (SMAM) & State Equipment Subsidy",
+        address: `National Highway Bypass, ${cleanDistrict}`,
+        phone: "1800-180-1551"
       },
       {
-        name: `Saurashtra Solar Irrigation Solutions`,
-        type: "Solar Pump Authorized Agency",
-        scheme_covered: "PM-KUSUM Scheme (Component B & C) & Suryashakti Kisan Yojana",
-        address: `GIDC Phase 2, Industrial Area, ${district}`,
-        phone: "+91 98980 54321"
+        name: `${cleanDistrict} Solar & Micro-Irrigation Kendra`,
+        type: "Solar Pump & Drip Irrigation Agency",
+        scheme_covered: "PM-KUSUM Solar Pump (Component B & C) & PDMC Micro-Irrigation",
+        address: `Industrial Area Extension, ${cleanDistrict}`,
+        phone: "1800-180-1551"
       }
     ],
     kisan_helpline: "1800-180-1551"

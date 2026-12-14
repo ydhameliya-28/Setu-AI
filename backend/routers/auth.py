@@ -4,12 +4,17 @@ password/PIN login, mobile OTP verification, and profile binding.
 """
 
 import os
+import json
+import hashlib
 import logging
+import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.config import settings
 from backend.database import get_db
 from backend.models.db_models import User, UserProfile
 from backend.models.schemas import (
@@ -33,6 +38,7 @@ from backend.auth import (
     verify_otp,
     verify_otp_detailed,
     get_current_user,
+    clean_phone_number,
     validate_genuine_phone,
     validate_genuine_email,
     check_honeypot_trap,
@@ -49,7 +55,41 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 def _clean_phone(phone: str) -> str:
-    return phone.strip().replace(" ", "").replace("-", "")
+    return clean_phone_number(phone)
+
+
+def _generate_deterministic_placeholder_phone(db: Session, email: str) -> str:
+    digest = int(hashlib.sha256(email.encode("utf-8")).hexdigest()[:12], 16)
+    for offset in range(10):
+        candidate_num = (digest + offset) % 1000000000
+        prefix = 9 - (offset % 2)
+        gen_phone = f"+91{prefix}{candidate_num:09d}"
+        if not db.query(User).filter(User.phone_number == gen_phone).first():
+            return gen_phone
+    return f"+917{digest % 1000000000:09d}"
+
+
+def _verify_google_id_token(id_token_str: Optional[str], expected_email: str) -> bool:
+    """Verifies a Google OAuth2 ID token against Google's tokeninfo endpoint."""
+    if not id_token_str or len(id_token_str.strip()) < 20:
+        return False
+    try:
+        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(id_token_str.strip())}"
+        req = urllib.request.Request(url, headers={"User-Agent": "SetuAI-Auth/1.0"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status != 200:
+                return False
+            info = json.loads(resp.read().decode("utf-8"))
+        token_email = str(info.get("email", "")).strip().lower()
+        email_verified = str(info.get("email_verified", "")).lower() in ("true", "1")
+        if not token_email or not email_verified or token_email != expected_email:
+            return False
+        if settings.GOOGLE_CLIENT_ID and info.get("aud") != settings.GOOGLE_CLIENT_ID:
+            return False
+        return True
+    except Exception as exc:
+        logger.warning(f"Google ID token verification failed: {exc}")
+        return False
 
 
 def _user_to_info(user: User) -> UserInfo:
@@ -207,7 +247,8 @@ def login_farmer(
         )
 
     clean_phone = _clean_phone(payload.phone_number)
-    user = db.query(User).filter(User.phone_number == clean_phone).first()
+    raw_stripped = payload.phone_number.strip().replace(" ", "").replace("-", "")
+    user = db.query(User).filter(User.phone_number.in_([clean_phone, raw_stripped, f"+91{clean_phone}"])).first()
 
     if not user:
         raise HTTPException(
@@ -321,8 +362,8 @@ def send_otp_endpoint(payload: SendOtpRequest):
         },
     }
 
-    # For development & user convenience, include OTP hint if not in production
-    if os.getenv("ENVIRONMENT", "development").lower() in ("development", "dev", "local", ""):
+    # For development & local tests only; never leak OTP in production responses
+    if not settings.IS_PRODUCTION:
         resp["otp"] = otp_code
 
     return resp
@@ -393,6 +434,11 @@ def verify_otp_endpoint(
         db.commit()
         db.refresh(user)
     else:
+        if not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account has been deactivated. Please contact support.",
+            )
         user.last_login = datetime.now(timezone.utc)
         db.commit()
 
@@ -424,15 +470,22 @@ def google_auth(
     db: Session = Depends(get_db)
 ):
     clean_email = payload.email.strip().lower()
+    is_email_valid, email_err = validate_genuine_email(clean_email)
+    if not is_email_valid:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=email_err)
+
+    # Prevent account impersonation: require cryptographically verified Google ID token in production
+    if settings.IS_PRODUCTION:
+        if not _verify_google_id_token(payload.google_id, clean_email):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Verified Google ID token is required for Google Sign-In.",
+            )
+
     user = db.query(User).filter(User.email == clean_email).first()
 
     if not user:
-        # Generate a placeholder unique phone to satisfy DB constraint
-        phone_seed = abs(hash(clean_email)) % 1000000000
-        gen_phone = f"+919{phone_seed:09d}"
-        existing_phone = db.query(User).filter(User.phone_number == gen_phone).first()
-        if existing_phone:
-            gen_phone = f"+918{phone_seed:09d}"
+        gen_phone = _generate_deterministic_placeholder_phone(db, clean_email)
 
         user = User(
             phone_number=gen_phone,
@@ -461,6 +514,11 @@ def google_auth(
         db.commit()
         db.refresh(user)
     else:
+        if not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account has been deactivated. Please contact support.",
+            )
         user.last_login = datetime.now(timezone.utc)
         if payload.full_name and (not user.full_name or user.full_name == "Farmer Beneficiary"):
             user.full_name = payload.full_name
@@ -526,16 +584,26 @@ def send_email_otp_endpoint(payload: SendEmailOtpRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=email_err
         )
+    allowed, rate_err, retry_after = check_otp_rate_limit(clean_email)
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=rate_err,
+            headers={"Retry-After": str(retry_after)}
+        )
     otp_code = generate_otp(clean_email, digits=4, expiry_seconds=60)
+    record_otp_request(clean_email)
     email_res = NotificationService.send_otp_email(clean_email, otp_code, farmer_name=payload.farmer_name or "Farmer")
-    return {
+    resp = {
         "success": True,
         "email": clean_email,
         "message": f"4-digit OTP sent to {clean_email}. Valid for 1 minute (60 seconds).",
         "provider": email_res.get("provider", "smtp"),
-        "otp": otp_code,  # Provided for offline / demo testing
         "expires_in": 60,
     }
+    if not settings.IS_PRODUCTION:
+        resp["otp"] = otp_code
+    return resp
 
 
 @router.post(
@@ -559,11 +627,7 @@ def email_login_endpoint(
                 detail=email_otp_err or "Invalid or expired 4-digit code. Please enter the correct code sent to your email.",
             )
         if not user:
-            phone_seed = abs(hash(clean_email)) % 1000000000
-            gen_phone = f"+919{phone_seed:09d}"
-            existing_phone = db.query(User).filter(User.phone_number == gen_phone).first()
-            if existing_phone:
-                gen_phone = f"+918{phone_seed:09d}"
+            gen_phone = _generate_deterministic_placeholder_phone(db, clean_email)
 
             user = User(
                 phone_number=gen_phone,
@@ -591,6 +655,11 @@ def email_login_endpoint(
             db.commit()
             db.refresh(user)
         else:
+            if not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="This account has been deactivated. Please contact support.",
+                )
             user.last_login = datetime.now(timezone.utc)
             db.commit()
 
@@ -599,6 +668,11 @@ def email_login_endpoint(
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="No farmer account found with this email. Please log in with OTP or register.",
+            )
+        if not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account has been deactivated. Please contact support.",
             )
         if not user.password_hash or not verify_password(payload.password, user.password_hash):
             raise HTTPException(

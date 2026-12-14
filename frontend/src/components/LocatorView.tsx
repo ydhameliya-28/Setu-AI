@@ -37,7 +37,17 @@ export const LocatorView: React.FC<LocatorViewProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const availableDistricts = getDistrictsForState(selectedState);
 
-  const loadCentersFor = async (targetDistrict: string, targetPin: string = pincode) => {
+  const lastFetchKeyRef = React.useRef<string>('');
+
+  const loadCentersFor = async (
+    targetDistrict: string,
+    targetPin: string = pincode,
+    force: boolean = false
+  ) => {
+    const fetchKey = `${targetDistrict.toLowerCase()}::${targetPin.trim()}`;
+    if (!force && lastFetchKeyRef.current === fetchKey) return;
+    lastFetchKeyRef.current = fetchKey;
+
     setIsLoading(true);
     try {
       const data = await fetchCenters(targetDistrict, targetPin);
@@ -73,7 +83,7 @@ export const LocatorView: React.FC<LocatorViewProps> = ({
 
   const handleSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    await loadCentersFor(district, pincode);
+    await loadCentersFor(district, pincode, true);
   };
 
   return (

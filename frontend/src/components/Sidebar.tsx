@@ -129,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         Telugu: 'అన్ని 929 ప్రభుత్వ పథకాలు',
         Tamil: 'அனைத்து 929 அரசு திட்டங்கள்',
         Kannada: 'ಎಲ್ಲಾ 929 ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
-        Malayalam: 'ಎല്ലാ 929 സർക്കാർ പദ്ധതികളും',
+        Malayalam: 'എല്ലാ 929 സർക്കാർ പദ്ധതികളും',
         Odia: 'ସମସ୍ତ ୯୨୯ ସରକାରୀ ଯୋଜନା',
       },
       documents: {

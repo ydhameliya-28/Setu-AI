@@ -159,9 +159,9 @@ def decode_access_token(token: str) -> Dict[str, Any]:
         payload_bytes = _b64url_decode(payload_b64)
         payload = json.loads(payload_bytes.decode("utf-8"))
 
-        # Verify expiration
+        # Verify expiration (reject tokens missing exp or exp <= 0)
         exp = payload.get("exp")
-        if exp and exp < time.time():
+        if exp is None or not isinstance(exp, (int, float)) or exp <= 0 or exp < time.time():
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token has expired. Please log in again.",
@@ -469,18 +469,18 @@ def verify_otp_detailed(phone_number: str, otp_code: str) -> Tuple[bool, str]:
         _OTP_CACHE.pop(clean_phone, None)
         return False, "Invalid or expired OTP. OTP has expired. Please request a new 4-digit OTP."
 
+    if secrets.compare_digest(record["otp"], otp_code.strip()):
+        _OTP_CACHE.pop(clean_phone, None)
+        _OTP_LOCKOUTS.pop(clean_phone, None)
+        return True, "Verification successful."
+
     record["attempts"] += 1
-    if record["attempts"] > 3:
+    if record["attempts"] >= 3:
         # Lockout for 10 minutes (600 seconds)
         _OTP_LOCKOUTS[clean_phone] = now + 600
         _OTP_CACHE.pop(clean_phone, None)
         logger.warning(f"Phone {clean_phone} locked out for 10 mins after 3 failed OTP attempts")
         return False, "Too many incorrect attempts. Verification locked for 10 minutes."
-
-    if secrets.compare_digest(record["otp"], otp_code.strip()):
-        _OTP_CACHE.pop(clean_phone, None)
-        _OTP_LOCKOUTS.pop(clean_phone, None)
-        return True, "Verification successful."
 
     remaining = 3 - record["attempts"]
     return False, f"Invalid or expired OTP. Incorrect OTP. {remaining} attempt(s) remaining."

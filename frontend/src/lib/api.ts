@@ -18,7 +18,7 @@ import {
   ReviewItem,
   ReviewsListResponse
 } from './types';
-import { getFallbackMandiData, getFallbackWeather, getFallbackCenters, FALLBACK_SCHEMES } from './fallbackData';
+import { getFallbackMandiData, getFallbackWeather, getFallbackCenters, FALLBACK_SCHEMES, INDIAN_STATES } from './fallbackData';
 
 export function getApiBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL || '';
@@ -237,23 +237,7 @@ export async function fetchMandiStates(): Promise<string[]> {
   } catch (err) {
     console.warn("Mandi states API unavailable, falling back:", err);
   }
-  return [
-    "Gujarat",
-    "Maharashtra",
-    "Rajasthan",
-    "Madhya Pradesh",
-    "Punjab",
-    "Haryana",
-    "Uttar Pradesh",
-    "Karnataka",
-    "Tamil Nadu",
-    "Andhra Pradesh",
-    "Telangana",
-    "West Bengal",
-    "Bihar",
-    "Odisha",
-    "Kerala"
-  ];
+  return [...INDIAN_STATES];
 }
 
 export async function fetchMandiDistricts(state: string = 'Gujarat'): Promise<string[]> {

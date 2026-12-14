@@ -4,6 +4,10 @@ backend/routers/rag.py - Multilingual RAG answering endpoint (/ask).
 
 from typing import Optional
 from fastapi import APIRouter, Query, status
+try:
+    import faiss  # Preload native SWIG DLL on main thread to avoid AnyIO worker-thread init crashes on Windows
+except Exception:
+    faiss = None
 from backend.services.rag_service import RagService
 from backend.models.schemas import AskRequest, AskResponse
 

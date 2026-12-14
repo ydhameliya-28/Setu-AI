@@ -64,15 +64,15 @@ class WhatsAppService:
 
         # Check for eligibility check keywords
         if any(k in msg_lower for k in ["eligibility", "પાત્રતા", "पात्रता", "check scheme", "qualify"]):
-            # Extract land size if present (e.g. 1.5 ha, 2 acres, 5 vigha)
-            land_match = re.search(r'(\d+(?:\.\d+)?)\s*(ha|hectare|એકર|acre|વિઘા|vigha)?', msg_lower)
+            # Extract land size only when accompanied by a land unit (avoid matching years like 2026)
+            land_match = re.search(r'(\d+(?:\.\d+)?)\s*(ha|hectares?|એકર|acres?|વિઘા|vigha|bigha)\b', msg_lower)
             if land_match:
                 val = float(land_match.group(1))
                 unit = (land_match.group(2) or "").lower()
                 if "acre" in unit or "એકર" in unit:
                     val = round(val / 2.47105, 2)
-                elif "vigha" in unit or "વિઘા" in unit:
-                    val = round(val / 6.0, 2)
+                elif "vigha" in unit or "વિઘા" in unit or "bigha" in unit:
+                    val = round(val / 6.25, 2)
                 land_size = val if 0.0 <= val <= 50.0 else 1.5
             else:
                 land_size = 1.5
@@ -116,6 +116,19 @@ class WhatsAppService:
                 }
             finally:
                 db.close()
+
+        # Guard empty or <2 character messages cleanly before RAG AskRequest(min_length=2)
+        if len(clean_msg) < 2:
+            return {
+                "to_number": from_number,
+                "reply_text": (
+                    "🌾 *Setu AI Farmer Assistant*\n\n"
+                    "Please send a question (at least 2 characters) about PM-KISAN, Tractor/Solar subsidy, "
+                    "or say *Hi* for quick options.\n📞 Helpline: *1800-180-1551*"
+                ),
+                "detected_intent": "greeting",
+                "language": "English",
+            }
 
         # Default: Process as RAG Multilingual Query
         try:

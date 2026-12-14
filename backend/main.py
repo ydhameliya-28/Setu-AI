@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing Setu AI Backend API...")
     
     is_serverless = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
-    is_testing = bool(os.getenv("TESTING") or any("pytest" in str(arg).lower() for arg in sys.argv))
+    is_testing = bool(os.getenv("TESTING") or "pytest" in sys.modules or any("pytest" in str(arg).lower() for arg in sys.argv))
 
     # 1. Verify / Create database tables, auth schema & seed schemes on persistent servers.
     # On Vercel serverless, Neon PostgreSQL is already provisioned; skipping DDL on every

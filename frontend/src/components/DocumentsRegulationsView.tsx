@@ -15,23 +15,31 @@ import {
   Info
 } from 'lucide-react';
 import { getText } from '../lib/translations';
-import { IKHEDUT_PORTAL_URL } from '../lib/schemeLinks';
+import { getStatePortalInfo } from '../lib/regionalLocation';
+import { sanitizeExternalUrl } from '../lib/schemeLinks';
 
 interface DocumentsRegulationsViewProps {
   currentLang: string;
+  selectedState?: string;
 }
 
 interface DocumentItem {
   id: string;
   keyPrefix: string;
   portalUrl: string;
+  customTitle?: string;
+  customPortal?: string;
 }
 
 export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> = ({
-  currentLang
+  currentLang,
+  selectedState = 'Gujarat',
 }) => {
+  const isGujarat = selectedState === 'Gujarat';
+  const activePortal = getStatePortalInfo(selectedState);
   const [activeTab, setActiveTab] = useState<'docs' | 'regulations' | 'checklist'>('docs');
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({
+    ikhedut: false,
     aadhaar: true,
     satbara: true,
     passbook: false,
@@ -41,12 +49,34 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
   });
 
   const documentsList: DocumentItem[] = [
-    { id: 'ikhedut', keyPrefix: 'doc_ikhedut', portalUrl: IKHEDUT_PORTAL_URL },
+    {
+      id: 'ikhedut',
+      keyPrefix: 'doc_ikhedut',
+      portalUrl: activePortal.url,
+      customTitle: isGujarat ? undefined : activePortal.name,
+      customPortal: isGujarat ? undefined : `${activePortal.shortLabel} (${activePortal.domain})`,
+    },
     { id: 'aadhaar', keyPrefix: 'doc_aadhaar', portalUrl: 'https://myaadhaar.uidai.gov.in/' },
-    { id: 'satbara', keyPrefix: 'doc_satbara', portalUrl: 'https://anyror.gujarat.gov.in/' },
+    {
+      id: 'satbara',
+      keyPrefix: 'doc_satbara',
+      portalUrl: isGujarat ? 'https://anyror.gujarat.gov.in/' : activePortal.url,
+      customTitle: isGujarat ? undefined : activePortal.docHint,
+      customPortal: isGujarat ? undefined : `${selectedState} Revenue / ${activePortal.shortLabel}`,
+    },
     { id: 'passbook', keyPrefix: 'doc_passbook', portalUrl: 'https://myaadhaar.uidai.gov.in/' },
-    { id: 'caste', keyPrefix: 'doc_caste', portalUrl: 'https://www.digitalgujarat.gov.in/' },
-    { id: 'income', keyPrefix: 'doc_income', portalUrl: 'https://www.digitalgujarat.gov.in/' },
+    {
+      id: 'caste',
+      keyPrefix: 'doc_caste',
+      portalUrl: isGujarat ? 'https://www.digitalgujarat.gov.in/' : 'https://services.india.gov.in/',
+      customPortal: isGujarat ? undefined : `${selectedState} e-District / CSC`,
+    },
+    {
+      id: 'income',
+      keyPrefix: 'doc_income',
+      portalUrl: isGujarat ? 'https://www.digitalgujarat.gov.in/' : 'https://services.india.gov.in/',
+      customPortal: isGujarat ? undefined : `${selectedState} e-District / Tehsil`,
+    },
     { id: 'ration', keyPrefix: 'doc_ration', portalUrl: 'https://agriwelfare.gov.in/' },
   ];
 
@@ -158,10 +188,10 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        {getText(`${doc.keyPrefix}_title`, currentLang)}
+                        {doc.customTitle || getText(`${doc.keyPrefix}_title`, currentLang)}
                       </h3>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {getText(`${doc.keyPrefix}_title`, 'English')}
+                        {doc.customTitle || getText(`${doc.keyPrefix}_title`, 'English')}
                       </span>
                     </div>
                   </div>
@@ -188,12 +218,12 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-[11px] text-slate-400">{getText('docs_official_portal', currentLang)}</span>
                 <a
-                  href={doc.portalUrl}
+                  href={sanitizeExternalUrl(doc.portalUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                 >
-                  <span>{getText(`${doc.keyPrefix}_portal`, currentLang)}</span>
+                  <span>{doc.customPortal || getText(`${doc.keyPrefix}_portal`, currentLang)}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -330,7 +360,7 @@ export const DocumentsRegulationsView: React.FC<DocumentsRegulationsViewProps> =
                       <span className={`text-sm font-bold block ${
                         isChecked ? 'text-emerald-900 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-200'
                       }`}>
-                        {getText(`${doc.keyPrefix}_title`, currentLang)}
+                        {doc.customTitle || getText(`${doc.keyPrefix}_title`, currentLang)}
                       </span>
                       <span className="text-xs text-slate-500 dark:text-slate-400">
                         {getText(`${doc.keyPrefix}_for`, currentLang)}

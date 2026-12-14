@@ -57,7 +57,13 @@ class EligibilityService:
         rule_state = (rule.state or "All India").strip()
 
         is_all_india = "all india" in rule_state.lower()
-        state_matches = is_all_india or (user_state.lower() in rule_state.lower()) or (rule_state.lower() in user_state.lower())
+        rule_state_tokens = [
+            tok.strip().lower()
+            for tok in rule_state.replace("/", ",").split(",")
+            if tok.strip()
+        ]
+        user_state_lower = user_state.lower()
+        state_matches = is_all_india or user_state_lower in rule_state_tokens or rule_state.lower() == user_state_lower
 
         if state_matches:
             criteria_passed_count += 1
@@ -94,7 +100,12 @@ class EligibilityService:
             "landholding", "cultivable land", "landholder", "7/12", "insurable interest in the notified crop"
         ]) or (rule.land_size_max is not None and "farmer" in (rule.occupation or "").lower())
 
-        if rule.land_size_max is not None or (requires_landholding and profile.land_size is not None and profile.land_size <= 0.0):
+        is_exempt_landless = (
+            profile.land_size is not None
+            and profile.land_size <= 0.0
+            and any(k in s_name_lower for k in ["mgnrega", "awas", "ayushman", "pashupalan", "livestock", "unskilled"])
+        )
+        if rule.land_size_max is not None or (requires_landholding and profile.land_size is not None and profile.land_size <= 0.0 and not is_exempt_landless):
             total_criteria_checked += 1
             if profile.land_size is not None:
                 if profile.land_size <= 0.0 and requires_landholding and not any(k in s_name_lower for k in ["mgnrega", "awas", "ayushman", "pashupalan", "livestock", "unskilled"]):
@@ -289,14 +300,21 @@ class EligibilityService:
 
         if rule_occ.lower() not in ["any", "all"]:
             total_criteria_checked += 1
-            # Tokenize rule and user occupations
+            # Tokenize rule and user occupations (with harmonization for Agricultural Labourer / Tenant Farmer)
             occ_tokens = [t.strip().lower() for t in rule_occ.replace("/", ",").split(",") if t.strip()]
             user_tokens = [t.strip().lower() for t in user_occ.replace("&", ",").replace("/", ",").split(",") if t.strip()]
+
+            expanded_user_tokens = list(user_tokens)
+            for ut in user_tokens:
+                if "labour" in ut or "labor" in ut or "worker" in ut:
+                    expanded_user_tokens.extend(["unskilled worker", "agricultural labourer", "farm worker"])
+                if "tenant" in ut or "sharecropper" in ut:
+                    expanded_user_tokens.extend(["farmer", "cultivator", "tenant farmer"])
 
             # Direct match
             matches_occ = any(
                 ut in rt or rt in ut
-                for ut in user_tokens
+                for ut in expanded_user_tokens
                 for rt in occ_tokens
             ) or ("any" in occ_tokens)
 
@@ -304,17 +322,17 @@ class EligibilityService:
             # 1. KCC is available to crop cultivators, cattle rearers, dairy farmers, and allied sectors
             s_name_lower = (scheme.scheme_name or "").lower()
             if any(k in s_name_lower for k in ["kisan credit card", "kcc"]):
-                if any(ut in ["cattle rearer", "dairy", "farmer", "pashupalak", "animal husbandry"] for ut in user_tokens):
+                if any(ut in ["cattle rearer", "dairy", "farmer", "pashupalak", "animal husbandry", "tenant farmer"] for ut in expanded_user_tokens):
                     matches_occ = True
 
             # 2. DEDS and dairy/livestock schemes accept cattle rearers, dairy farmers, and mixed farmers
             if any(k in s_name_lower for k in ["dairy", "deds", "pashupalan", "livestock"]):
-                if any(ut in ["cattle rearer", "dairy", "pashupalak", "farmer", "animal husbandry"] for ut in user_tokens):
+                if any(ut in ["cattle rearer", "dairy", "pashupalak", "farmer", "animal husbandry", "tenant farmer"] for ut in expanded_user_tokens):
                     matches_occ = True
 
             # 3. Agriculture Infrastructure and Entrepreneurship schemes accept farmers and entrepreneurs
             if any(k in s_name_lower for k in ["infrastructure", "aif", "ami", "entrepreneur", "bhandaran", "agri-clinic"]):
-                if any(ut in ["entrepreneur", "farmer", "fpo"] for ut in user_tokens):
+                if any(ut in ["entrepreneur", "farmer", "fpo", "tenant farmer"] for ut in expanded_user_tokens):
                     matches_occ = True
 
             if matches_occ:

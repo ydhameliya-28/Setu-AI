@@ -8,13 +8,16 @@ import warnings
 from typing import Optional, List
 
 warnings.filterwarnings("ignore", category=DeprecationWarning, module="langchain_community")
+try:
+    import faiss
+except Exception:
+    faiss = None
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 
 # Ensure root directory is accessible
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from backend.chunking import load_raw_and_structured_schemes, create_scheme_chunks
 from backend.embeddings import get_embeddings
 
 def _resolve_default_index_dir() -> str:
@@ -35,6 +38,7 @@ def build_and_save_vector_store(
     builds the FAISS vector store, and saves it to index_dir.
     """
     if chunks is None:
+        from backend.chunking import load_raw_and_structured_schemes, create_scheme_chunks
         schemes = load_raw_and_structured_schemes()
         print(f"[Setu AI VectorStore] Loaded {len(schemes)} schemes.")
         chunks = create_scheme_chunks(schemes)

@@ -126,8 +126,18 @@ class InMemoryRateLimiter:
         ip = self._get_client_ip(request)
         cutoff = now - self.window
 
-        # Identify AI-intensive routes (/ask, /ocr/scan-document)
-        is_ai_route = any(path.startswith(p) for p in ["/ask", "/ocr/scan-document"])
+        # Identify AI-intensive routes (/ask, /ocr/scan-document, /ocr/analyze-crop-soil, and /api/v1/*)
+        is_ai_route = any(
+            path.startswith(p)
+            for p in (
+                "/ask",
+                "/api/v1/ask",
+                "/ocr/scan-document",
+                "/api/v1/ocr/scan-document",
+                "/ocr/analyze-crop-soil",
+                "/api/v1/ocr/analyze-crop-soil",
+            )
+        )
         store = self.ai_requests if is_ai_route else self.requests
         limit = self.ai_limit if is_ai_route else self.default_limit
 
@@ -276,10 +286,12 @@ def validate_uploaded_image(
     if len(file_bytes) > max_bytes:
         return False, f"File size exceeds maximum allowed limit of {max_size_mb} MB (received {len(file_bytes) / (1024*1024):.2f} MB)."
 
-    # Check for executable or script headers
-    prefix = file_bytes[:16].lower()
+    # Check for executable or script headers (check PE 'MZ' only at offset 0 so JPEG/WebP headers aren't falsely rejected)
+    prefix = file_bytes[:32].lower()
     for magic in DANGEROUS_MAGIC_BYTES:
-        if file_bytes.startswith(magic) or magic.lower() in prefix:
+        if file_bytes.startswith(magic):
+            return False, "Uploaded file contains forbidden binary or script signatures."
+        if magic != b"MZ" and magic.lower() in prefix:
             return False, "Uploaded file contains forbidden binary or script signatures."
 
     # Validate image format via Pillow header inspection

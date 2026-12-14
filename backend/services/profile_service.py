@@ -13,6 +13,7 @@ from backend.models.schemas import (
     EligibilityCheckRequest,
     EligibilityCheckResponse
 )
+from backend.auth import clean_phone_number
 from backend.services.eligibility_service import EligibilityService
 
 
@@ -44,10 +45,22 @@ class ProfileService:
         return res.eligible_count
 
     @staticmethod
+    def _phone_candidates(phone_number: str) -> list[str]:
+        raw = phone_number.strip().replace(" ", "").replace("-", "")
+        canonical = clean_phone_number(raw)
+        candidates = [c for c in dict.fromkeys([raw, canonical, f"+91{canonical}" if canonical else ""]) if c]
+        return candidates
+
+    @staticmethod
     def _get_user_with_profile_or_404(db: Session, phone_number: str) -> User:
         """Fetches a user with an existing profile by phone number or raises 404."""
-        clean_phone = phone_number.strip()
-        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
+        candidates = ProfileService._phone_candidates(phone_number)
+        user = (
+            db.query(User)
+            .options(joinedload(User.profile))
+            .filter(User.phone_number.in_(candidates))
+            .first()
+        )
         if not user or not user.profile:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -79,8 +92,14 @@ class ProfileService:
         Upsert pattern based on unique phone_number.
         """
         clean_phone = data.phone_number.strip()
+        candidates = ProfileService._phone_candidates(clean_phone)
 
-        user = db.query(User).options(joinedload(User.profile)).filter(User.phone_number == clean_phone).first()
+        user = (
+            db.query(User)
+            .options(joinedload(User.profile))
+            .filter(User.phone_number.in_(candidates))
+            .first()
+        )
         if not user:
             user = User(phone_number=clean_phone)
             db.add(user)

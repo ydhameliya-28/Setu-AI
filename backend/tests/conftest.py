@@ -10,8 +10,15 @@ from fastapi.testclient import TestClient
 # Ensure root directory is on PYTHONPATH
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
-from backend.main import app
+from backend.main import app, rate_limiter
 from backend.database import get_db, get_engine
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter_between_tests():
+    rate_limiter.requests.clear()
+    rate_limiter.ai_requests.clear()
+    yield
 
 
 @pytest.fixture(scope="session")

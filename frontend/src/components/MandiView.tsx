@@ -9,6 +9,7 @@ import {
   fetchMandiDistricts 
 } from '../lib/api';
 import { getText } from '../lib/translations';
+import { INDIAN_STATES } from '../lib/fallbackData';
 import { SITE_URL, buildWhatsAppShareUrl } from '../lib/schemeLinks';
 import { 
   TrendingUp, 
@@ -43,23 +44,7 @@ export const MandiView: React.FC<MandiViewProps> = ({
 }) => {
   // Cascading Selection: 1. State -> 2. City / APMC Yard
   const [selectedState, setSelectedState] = useState<string>(syncedStateProp || 'Gujarat');
-  const [statesList, setStatesList] = useState<string[]>([
-    'Gujarat',
-    'Maharashtra',
-    'Rajasthan',
-    'Madhya Pradesh',
-    'Punjab',
-    'Haryana',
-    'Uttar Pradesh',
-    'Karnataka',
-    'Tamil Nadu',
-    'Andhra Pradesh',
-    'Telangana',
-    'West Bengal',
-    'Bihar',
-    'Odisha',
-    'Kerala'
-  ]);
+  const [statesList, setStatesList] = useState<string[]>([...INDIAN_STATES]);
   
   const [selectedCity, setSelectedCity] = useState<string>(syncedDistrictProp || 'Rajkot');
   const [citiesList, setCitiesList] = useState<string[]>([
