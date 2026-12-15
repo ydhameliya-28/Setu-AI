@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, UserProfile } from '../lib/types';
 import { askAssistant } from '../lib/api';
-import { getText, getSpeechLocale } from '../lib/translations';
+import { getText, getSpeechLocale, speakWithBrowserTts } from '../lib/translations';
 import { getStatePortalInfo } from '../lib/regionalLocation';
 import { sanitizeExternalUrl } from '../lib/schemeLinks';
 import { Send, Mic, Square, Volume2, Bot, User, Sparkles, ExternalLink, X, AlertCircle } from 'lucide-react';
@@ -391,14 +391,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
   // Speech Synthesizer (Text-to-Speech)
   const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      // Clean markdown tags for natural speech
-      const cleaned = text.replace(/[*_#~`\[\]\(\)]/g, '').replace(/https?:\/\/\S+/g, '');
-      const utterance = new SpeechSynthesisUtterance(cleaned);
-      utterance.lang = getSpeechLocale(currentLang);
-      window.speechSynthesis.speak(utterance);
-    }
+    speakWithBrowserTts(text, currentLang, { stripMarkdown: true });
   };
 
   // Suggested Prompts (state-aware for prompt #1 + localized across all 11 languages)

@@ -21,7 +21,31 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/schemes/:path*",
+      "source": "/schemes/list",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/deadlines",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/alerts/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/apply",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/sync",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/sync/status",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/schemes/ingest",
       "destination": "/api/index.py"
     },
     {
@@ -45,11 +69,19 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/locator/:path*",
+      "source": "/locator/centers",
       "destination": "/api/index.py"
     },
     {
-      "source": "/mandi/:path*",
+      "source": "/mandi/states",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/mandi/districts",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/mandi/prices",
       "destination": "/api/index.py"
     },
     {

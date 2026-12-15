@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { UserProfile, EligibilityResponse, UserInfo } from '../lib/types';
-import { checkBackendHealth, checkEligibility, getStoredAuth, logoutSession, getCurrentUser, trackAppVisit, trackEligibilityEvaluation } from '../lib/api';
-import { getText, ensureLanguageLoaded } from '../lib/translations';
-import { getDefaultLocationForLanguage, resolveValidDistrict } from '../lib/regionalLocation';
+import { UserInfo } from '../lib/types';
+import { checkBackendHealth, trackAppVisit } from '../lib/api';
+import { getText } from '../lib/translations';
+import { useSetuWorkspace } from '../lib/useSetuWorkspace';
 import { LandingPage } from '../components/LandingPage';
 import { 
   Menu, 
@@ -48,18 +48,29 @@ const CropDoctorView = dynamic(() => import('../components/CropDoctorView').then
 export type PageType = 'landing' | 'login' | 'signup' | 'dashboard' | 'auth';
 
 export default function Home() {
-  const [currentLang, setCurrentLang] = useState<string>('English');
+  const {
+    currentLang,
+    isDarkMode,
+    currentUser,
+    setCurrentUser,
+    selectedState,
+    selectedDistrict,
+    userProfile,
+    eligibilityResults,
+    setEligibilityResults,
+    isEvaluating,
+    handleLocationChange,
+    handleLanguageChange,
+    handleToggleDarkMode,
+    handleEvaluate,
+    handleLogout: clearWorkspaceSession,
+  } = useSetuWorkspace({ autoMapLangLocation: true });
+
   const [activeTab, setActiveTab] = useState<string>('eligibility');
   const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
-  const [selectedState, setSelectedState] = useState<string>('Gujarat');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('Rajkot');
-  const [userProfile, setUserProfile] = useState<UserProfile | undefined>(undefined);
-  const [eligibilityResults, setEligibilityResults] = useState<EligibilityResponse | null>(null);
   
   // Multi-page navigation state: Starting page is 'landing'
   const [currentPage, setCurrentPage] = useState<PageType>('landing');
-  const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
 
   // Authentication & Guest Gate Modals
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
@@ -68,41 +79,17 @@ export default function Home() {
   // Layout states
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
 
-  // Initialize theme & session on mount
+  // URL query deep-link & idle visit tracking on mount
   useEffect(() => {
-    // Restore saved UI language & synced State/District on mount
-    const savedLang = localStorage.getItem('setu_lang');
-    const savedState = localStorage.getItem('setu_state');
-    const savedDistrict = localStorage.getItem('setu_district');
-    if (savedLang && savedLang !== 'English') {
-      ensureLanguageLoaded(savedLang).then(() => setCurrentLang(savedLang));
-    } else if (savedLang) {
-      setCurrentLang(savedLang);
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get('tab');
+    const validTabs = new Set(['eligibility', 'chat', 'mandi', 'locator', 'schemes', 'crop_doctor', 'documents']);
+    if (requestedTab && validTabs.has(requestedTab)) {
+      setCurrentPage('dashboard');
+      setActiveTab(requestedTab);
     }
 
-    if (savedState) {
-      setSelectedState(savedState);
-      setSelectedDistrict(resolveValidDistrict(savedState, savedDistrict || undefined));
-    } else if (savedLang && savedLang !== 'English') {
-      const defLoc = getDefaultLocationForLanguage(savedLang);
-      setSelectedState(defLoc.state);
-      setSelectedDistrict(resolveValidDistrict(defLoc.state, defLoc.district));
-    }
-
-    // Theme check
-    const savedTheme = localStorage.getItem('setu_theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const shouldBeDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-    setIsDarkMode(shouldBeDark);
-    if (shouldBeDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-
-    // Track genuine browser session visit after initial paint/idle to protect FCP/LCP
     let idleTimer: ReturnType<typeof setTimeout> | undefined;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -113,29 +100,6 @@ export default function Home() {
       : undefined;
     if (!idleId) {
       idleTimer = setTimeout(() => trackAppVisit('/'), 1500);
-    }
-
-    // Session check: if farmer was previously signed in, load user and validate token with server
-    const { token, user } = getStoredAuth();
-    if (user) {
-      setCurrentUser(user);
-      if (!savedState && user.state) {
-        const nextDist = resolveValidDistrict(user.state, user.district || undefined);
-        setSelectedState(user.state);
-        setSelectedDistrict(nextDist);
-      }
-      if (token && token.split('.').length === 3) {
-        getCurrentUser(token).then((verifiedUser) => {
-          if (verifiedUser) {
-            setCurrentUser(verifiedUser);
-            if (!localStorage.getItem('setu_state') && verifiedUser.state) {
-              const dist = resolveValidDistrict(verifiedUser.state, verifiedUser.district || undefined);
-              setSelectedState(verifiedUser.state);
-              setSelectedDistrict(dist);
-            }
-          }
-        });
-      }
     }
 
     return () => {
@@ -153,9 +117,7 @@ export default function Home() {
     const resetIdleTimer = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        logoutSession();
-        localStorage.removeItem('setu_guest_mode');
-        setCurrentUser(null);
+        clearWorkspaceSession();
         setCurrentPage('landing');
       }, IDLE_TIMEOUT_MS);
     };
@@ -168,57 +130,13 @@ export default function Home() {
       clearTimeout(timer);
       events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
     };
-  }, [currentUser]);
-
-  const handleLocationChange = (nextState: string, nextDistrict?: string) => {
-    const resolvedDist = resolveValidDistrict(nextState, nextDistrict);
-    setSelectedState(nextState);
-    setSelectedDistrict(resolvedDist);
-    try {
-      localStorage.setItem('setu_state', nextState);
-      localStorage.setItem('setu_district', resolvedDist);
-    } catch {
-      // ignore storage errors
-    }
-  };
-
-  const handleLanguageChange = async (lang: string) => {
-    try {
-      await ensureLanguageLoaded(lang);
-    } finally {
-      setCurrentLang(lang);
-      try {
-        localStorage.setItem('setu_lang', lang);
-      } catch {
-        // ignore storage errors
-      }
-      if (lang !== 'English') {
-        const mapped = getDefaultLocationForLanguage(lang);
-        handleLocationChange(mapped.state, mapped.district);
-      }
-    }
-  };
+  }, [currentUser, clearWorkspaceSession]);
 
   const handleNavigate = (page: PageType, tab?: string) => {
     setCurrentPage(page);
     if (tab) {
       setActiveTab(tab);
     }
-  };
-
-  // Sync theme changes to HTML document element
-  const handleToggleDarkMode = () => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('setu_theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('setu_theme', 'light');
-      }
-      return next;
-    });
   };
 
   // Check backend health when entering dashboard and periodically while visible
@@ -257,39 +175,8 @@ export default function Home() {
   };
 
   const handleLogout = () => {
-    logoutSession();
-    localStorage.removeItem('setu_guest_mode');
-    localStorage.removeItem('setu_guest_pass_used');
-    setCurrentUser(null);
+    clearWorkspaceSession();
     setCurrentPage('landing');
-  };
-
-  const handleEvaluate = async (profile: UserProfile, bypassAuthCheck: boolean = false) => {
-    setUserProfile(profile);
-
-    // If user is exploring in Guest Mode, require signup to generate official eligibility report
-    if (!currentUser && !bypassAuthCheck) {
-      setAuthModalPrompt(getText('auth_modal_prompt_eval', currentLang));
-      setIsAuthModalOpen(true);
-      return;
-    }
-
-    setIsEvaluating(true);
-    try {
-      const res = await checkEligibility(profile);
-      setEligibilityResults(res);
-      trackEligibilityEvaluation({
-        phone_number: currentUser?.phone_number,
-        state: profile.state,
-        district: profile.district,
-        land_size: profile.land_size,
-        eligible_count: res.eligible_count,
-      });
-    } catch (err) {
-      console.error("Evaluation error:", err);
-    } finally {
-      setIsEvaluating(false);
-    }
   };
 
   const handleResetProfile = () => {
@@ -485,6 +372,11 @@ export default function Home() {
                   userProfile={userProfile}
                   selectedState={selectedState}
                   onReset={handleResetProfile}
+                  isAuthenticated={Boolean(currentUser)}
+                  onRequireAuth={(prompt) => {
+                    setAuthModalPrompt(prompt);
+                    setIsAuthModalOpen(true);
+                  }}
                 />
               )}
             </div>
@@ -591,9 +483,8 @@ export default function Home() {
         onSuccess={(user) => {
           handleLoginSuccess(user);
           setIsAuthModalOpen(false);
-          // If profile was already filled, evaluate immediately
-          if (userProfile) {
-            handleEvaluate(userProfile, true);
+          if (userProfile && !eligibilityResults) {
+            handleEvaluate(userProfile);
           }
         }}
         currentLang={currentLang}

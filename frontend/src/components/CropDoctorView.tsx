@@ -19,7 +19,7 @@ import {
 import { analyzeCropOrSoil } from '../lib/api';
 import { CropSoilAnalysisResponse } from '../lib/types';
 import { getDirectApplicationFormLink, sanitizeExternalUrl } from '../lib/schemeLinks';
-import { getSpeechLocale, getText } from '../lib/translations';
+import { getText, speakWithBrowserTts } from '../lib/translations';
 
 interface CropDoctorViewProps {
   currentLang: string;
@@ -190,12 +190,9 @@ export const CropDoctorView: React.FC<CropDoctorViewProps> = ({ currentLang }) =
   };
 
   const speakDiagnosis = () => {
-    if (!result || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if (!result) return;
     const text = `${result.crop_or_sample_name}. ${result.condition_detected}. ${result.summary}`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = getSpeechLocale(currentLang);
-    window.speechSynthesis.speak(utterance);
+    speakWithBrowserTts(text, currentLang);
   };
 
   return (

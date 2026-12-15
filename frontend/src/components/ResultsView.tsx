@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { EligibilityResponse, SchemeInfo, UserProfile, AlertSubscribeResponse } from '../lib/types';
-import { getText, getSpeechLocale } from '../lib/translations';
+import { getText, speakWithBrowserTts } from '../lib/translations';
 import { getStatePortalInfo } from '../lib/regionalLocation';
+import { getSchemePath } from '../lib/seoSlugs';
 import {
   IKHEDUT_PORTAL_URL,
   SITE_URL,
@@ -34,6 +36,7 @@ import {
   MessageCircle,
   Search,
   X,
+  BookmarkCheck,
 } from 'lucide-react';
 
 interface ResultsViewProps {
@@ -42,6 +45,8 @@ interface ResultsViewProps {
   userProfile?: UserProfile;
   selectedState?: string;
   onReset?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (promptMessage: string) => void;
 }
 
 export const ResultsView: React.FC<ResultsViewProps> = ({
@@ -50,6 +55,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   userProfile,
   selectedState,
   onReset,
+  isAuthenticated = true,
+  onRequireAuth,
 }) => {
   const PAGE_SIZE = 20;
   const targetStateName = userProfile?.state || selectedState || 'Gujarat';
@@ -87,6 +94,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   }, []);
 
   const openAlertModal = (scheme: SchemeInfo) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth(
+        'Create a free farmer account or sign in to subscribe to WhatsApp & SMS deadline alerts for your matched schemes.'
+      );
+      return;
+    }
     setAlertModalScheme(scheme);
     setAlertSuccess(false);
     setAlertError(null);
@@ -152,14 +165,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
   // Voice narration helper using browser Web Speech API
   const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = getSpeechLocale(currentLang);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      alert("Text-to-Speech is not supported in your browser.");
-    }
+    speakWithBrowserTts(text, currentLang, {
+      onUnsupported: () => alert('Text-to-Speech is not supported in your browser.'),
+    });
   };
 
   // Escape user/scheme strings before injecting into printable HTML
@@ -173,6 +181,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
   // 1-Click Printable Application Kit generator
   const printApplicationKit = (scheme: SchemeInfo) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth(getText('auth_modal_prompt_kit', currentLang));
+      return;
+    }
     const printWindow = window.open('', '_blank');
     if (printWindow) {
       printWindow.opener = null;
@@ -349,11 +361,22 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                 ← {getText('edit_profile', currentLang)}
               </button>
             )}
+            {!isAuthenticated && onRequireAuth && (
+              <button
+                type="button"
+                onClick={() => onRequireAuth(getText('auth_modal_prompt_kit', currentLang))}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2.5 rounded-xl text-xs font-bold transition shadow-md flex items-center space-x-1.5 shrink-0"
+                title="Create a free account to save profile, download PDF kits, and enable alerts"
+              >
+                <BookmarkCheck className="w-3.5 h-3.5" />
+                <span>Save Profile & PDF</span>
+              </button>
+            )}
             <a
               href={buildWhatsAppShareUrl(
                 getText('rv_whatsapp_tpl', currentLang)
                   .replace('{count}', String(results.eligible_count))
-                  .replace('{url}', SITE_URL)
+                  .replace('{url}', `${SITE_URL}/eligibility`)
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -632,14 +655,34 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     </button>
                   </div>
 
-                  {/* Audio Speech Narration */}
-                  <button
-                    onClick={() => speakText(`${scheme.scheme_name}. Benefit: ${scheme.benefit || ''}`)}
-                    className="p-2 text-agri-700 dark:text-emerald-400 hover:text-agri-900 dark:hover:text-emerald-300 hover:bg-agri-50 dark:hover:bg-slate-800 rounded-lg transition"
-                    title="Narrate Scheme Audio"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                  {/* Share Scheme, Full Details & Audio Speech Narration */}
+                  <div className="flex items-center space-x-1">
+                    <Link
+                      href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
+                      className="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-lg transition"
+                    >
+                      Details &amp; FAQ
+                    </Link>
+                    <a
+                      href={buildWhatsAppShareUrl(
+                        `🌾 *${scheme.scheme_name}* (${scheme.state || 'All India'}): ${scheme.benefit || ''}\n\nCheck eligibility free on Setu AI:\n${SITE_URL}${getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-lg transition"
+                      title={`Share ${scheme.scheme_name} on WhatsApp`}
+                      aria-label={`Share ${scheme.scheme_name} on WhatsApp`}
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                    </a>
+                    <button
+                      onClick={() => speakText(`${scheme.scheme_name}. Benefit: ${scheme.benefit || ''}`)}
+                      className="p-2 text-agri-700 dark:text-emerald-400 hover:text-agri-900 dark:hover:text-emerald-300 hover:bg-agri-50 dark:hover:bg-slate-800 rounded-lg transition"
+                      title="Narrate Scheme Audio"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

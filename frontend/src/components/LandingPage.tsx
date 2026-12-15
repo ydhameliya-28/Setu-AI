@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   Sprout,
   CheckCircle2,
@@ -803,12 +804,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">Tools &amp; Directories:</span>
+            <Link href="/eligibility" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Eligibility Calculator</Link>
+            <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition font-semibold text-emerald-700 dark:text-emerald-400">All 929+ Schemes</Link>
+            <Link href="/mandi" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">APMC Mandi Rates</Link>
+            <Link href="/crop-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">AI Crop &amp; Soil Doctor</Link>
+            <Link href="/locator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">KVK &amp; CSC Locator</Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">State Schemes &amp; Mandi:</span>
+            <Link href="/schemes/gujarat" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Gujarat (i-Khedut)</Link>
+            <Link href="/schemes/maharashtra" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Maharashtra (MahaDBT)</Link>
+            <Link href="/schemes/rajasthan" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Rajasthan (RajKisan)</Link>
+            <Link href="/schemes/uttar-pradesh" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Uttar Pradesh</Link>
+            <Link href="/schemes/punjab" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Punjab</Link>
+            <Link href="/schemes/all-india" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">All India Central</Link>
+            <Link href="/mandi/gujarat/rajkot" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Rajkot APMC Bhav</Link>
+            <Link href="/mandi/gujarat/unjha" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Unjha APMC Bhav</Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Popular Schemes:</span>
-            <a href="/scheme/1" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PM-KISAN</a>
-            <a href="/scheme/2" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMFBY Crop Insurance</a>
-            <a href="/scheme/3" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Kisan Credit Card (KCC)</a>
-            <a href="/scheme/4" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Soil Health Card</a>
-            <a href="/scheme/5" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMKSY Micro-Irrigation</a>
+            <Link href="/scheme/1" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PM-KISAN</Link>
+            <Link href="/scheme/2" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMFBY Crop Insurance</Link>
+            <Link href="/scheme/3" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Kisan Credit Card (KCC)</Link>
+            <Link href="/scheme/4" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Soil Health Card</Link>
+            <Link href="/scheme/5" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMKSY Micro-Irrigation</Link>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">

@@ -111,6 +111,25 @@ export function getSpeechLocale(lang: string): string {
   return SPEECH_LOCALE_MAP[lang] || 'en-IN';
 }
 
+export function speakWithBrowserTts(
+  text: string,
+  lang: string,
+  options?: { stripMarkdown?: boolean; onUnsupported?: () => void }
+): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    options?.onUnsupported?.();
+    return false;
+  }
+  const spokenText = options?.stripMarkdown
+    ? text.replace(/[*_#~`\[\]\(\)]/g, '').replace(/https?:\/\/\S+/g, '')
+    : text;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(spokenText);
+  utterance.lang = getSpeechLocale(lang);
+  window.speechSynthesis.speak(utterance);
+  return true;
+}
+
 export function pickLocale(
   lang: string,
   variants: {

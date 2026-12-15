@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { SchemeInfo } from '../lib/types';
 import { fetchAllSchemes } from '../lib/api';
 import { FALLBACK_SCHEMES, INDIAN_STATES } from '../lib/fallbackData';
+import { getSchemePath } from '../lib/seoSlugs';
 import {
   getDirectApplicationFormLink,
   getSchemePortalBadge,
@@ -349,14 +351,22 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-2">
-                  <button
-                    onClick={() => setSelectedScheme(scheme)}
-                    className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{getText('exp_view_details', currentLang)}</span>
-                  </button>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 gap-2">
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={() => setSelectedScheme(scheme)}
+                      className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>{getText('exp_view_details', currentLang)}</span>
+                    </button>
+                    <Link
+                      href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
+                      className="text-xs font-semibold text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
+                    >
+                      Page ↗
+                    </Link>
+                  </div>
 
                   {directLink && (
                     <a
