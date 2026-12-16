@@ -16,6 +16,7 @@ interface ProfileFormProps {
   currentUser?: UserInfo | null;
   selectedState?: string;
   selectedDistrict?: string;
+  initialLandSize?: number;
   onLocationChange?: (state: string, district: string) => void;
 }
 
@@ -26,6 +27,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   currentUser,
   selectedState,
   selectedDistrict,
+  initialLandSize,
   onLocationChange,
 }) => {
   const [state, setState] = useState<string>(selectedState || 'Gujarat');
@@ -33,7 +35,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     resolveValidDistrict(selectedState || 'Gujarat', selectedDistrict || 'Rajkot')
   );
   const [landUnit, setLandUnit] = useState<'hectare' | 'acre' | 'bigha'>('hectare');
-  const [landInputValue, setLandInputValue] = useState<number>(1.5);
+  const [landInputValue, setLandInputValue] = useState<number>(
+    typeof initialLandSize === 'number' && Number.isFinite(initialLandSize) ? initialLandSize : 1.5
+  );
   const [income, setIncome] = useState<number>(95000);
   const [category, setCategory] = useState<'General' | 'OBC' | 'SC' | 'ST'>('OBC');
   const [occupation, setOccupation] = useState<string>('Farmer');
@@ -42,6 +46,13 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   const [farmerName, setFarmerName] = useState<string>('');
   const [isScanningOcr, setIsScanningOcr] = useState<boolean>(false);
   const [ocrStatus, setOcrStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  React.useEffect(() => {
+    if (typeof initialLandSize === 'number' && Number.isFinite(initialLandSize) && initialLandSize >= 0) {
+      setLandUnit('hectare');
+      setLandInputValue(initialLandSize);
+    }
+  }, [initialLandSize]);
 
   React.useEffect(() => {
     if (selectedState && INDIAN_STATES.includes(selectedState)) {

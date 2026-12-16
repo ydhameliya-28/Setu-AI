@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Moon, Sun, UserCheck, LogIn } from 'lucide-react';
 import { getText } from '../lib/translations';
 import { useSetuWorkspace } from '../lib/useSetuWorkspace';
+import { INDIAN_STATES } from '../lib/fallbackData';
 import { LanguageSelector } from './LanguageSelector';
 
 const ProfileForm = dynamic(() => import('./ProfileForm').then((m) => m.ProfileForm), { ssr: false });
@@ -44,6 +45,23 @@ export const ToolWorkspaceWrapper: React.FC<ToolWorkspaceWrapperProps> = ({
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalPrompt, setAuthModalPrompt] = useState<string | undefined>(undefined);
+  const [initialLandSize, setInitialLandSize] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const qState = params.get('state');
+    const qLand = params.get('land');
+    if (qState && INDIAN_STATES.includes(qState)) {
+      handleLocationChange(qState);
+    }
+    if (qLand !== null) {
+      const parsed = parseFloat(qLand);
+      if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100) {
+        setInitialLandSize(parsed);
+      }
+    }
+  }, [handleLocationChange]);
 
   return (
     <div className="space-y-4">
@@ -96,6 +114,7 @@ export const ToolWorkspaceWrapper: React.FC<ToolWorkspaceWrapperProps> = ({
               currentUser={currentUser}
               selectedState={selectedState}
               selectedDistrict={selectedDistrict}
+              initialLandSize={initialLandSize}
               onLocationChange={handleLocationChange}
             />
           ) : (

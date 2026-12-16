@@ -35,7 +35,10 @@ import {
   Check,
 } from 'lucide-react';
 import { UserInfo } from '../lib/types';
-import { buildWhatsAppShareUrl } from '../lib/schemeLinks';
+import { INDIAN_STATES } from '../lib/fallbackData';
+import { getStatePortalInfo } from '../lib/regionalLocation';
+import { SITE_URL, buildWhatsAppShareUrl } from '../lib/schemeLinks';
+import { toSlug } from '../lib/seoSlugs';
 import { LanguageSelector } from './LanguageSelector';
 import { getText } from '../lib/translations';
 
@@ -74,12 +77,6 @@ const TRUST_METRICS = [
   { value: '36', labelKey: 'lp_m2_label', subKey: 'lp_m2_sub' },
   { value: '11', labelKey: 'lp_m3_label', subKey: 'lp_m3_sub' },
   { value: '₹0', labelKey: 'lp_m4_label', subKey: 'lp_m4_sub' },
-];
-
-const PREVIEW_SCHEMES = [
-  { name: 'PM-KISAN Samman Nidhi', benefit: '₹6,000 / year Direct DBT', tag: 'Central Sector' },
-  { name: 'i-Khedut Tractor Sahay', benefit: 'Up to ₹60,000 Subsidy', tag: 'Gujarat State' },
-  { name: 'PM-KUSUM Solar Pump', benefit: '60% Govt Subsidy Support', tag: 'MNRE / State' },
 ];
 
 const PLATFORM_PILLARS = [
@@ -178,6 +175,13 @@ const FOOTER_LINKS = [
   { href: 'https://digitalindia.gov.in', label: 'Digital India' },
 ];
 
+const LAND_PRESETS = [
+  { label: 'Small (< 1 Ha)', value: 0.8 },
+  { label: 'Marginal (1.5 Ha)', value: 1.5 },
+  { label: 'Medium (3 Ha)', value: 3.0 },
+  { label: 'Landless / Dairy', value: 0 },
+];
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   currentLang,
   onLanguageChange,
@@ -189,6 +193,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [quickState, setQuickState] = useState<string>('Gujarat');
+  const [quickLandHa, setQuickLandHa] = useState<number>(1.5);
+
+  const quickPortal = getStatePortalInfo(quickState);
+  const quickStateSlug = toSlug(quickState);
+  const quickMatchCount = quickLandHa === 0 ? 18 : quickLandHa <= 2 ? 52 : 34;
 
   const toggleFaq = (index: number) => {
     setOpenFaq((prev) => (prev === index ? null : index));
@@ -444,76 +454,120 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            {/* Right Interactive Product Preview Card */}
+            {/* Right Interactive Quick-Finder Card */}
             <div className="lg:col-span-5">
               <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] dark:shadow-none overflow-hidden">
                 {/* Preview Header Bar */}
-                <div className="px-4 py-3 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      {getText('lp_preview_header', currentLang)}
+                <div className="px-4 py-3 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      10-Second Subsidy Finder • {quickState}
                     </span>
                   </div>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                    {getText('lp_preview_matched', currentLang)}
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 shrink-0">
+                    ~{quickMatchCount} Matched
                   </span>
                 </div>
 
-                {/* Preview Body */}
-                <div className="p-4 sm:p-5 space-y-3">
-                  {PREVIEW_SCHEMES.map((s) => (
-                    <div
-                      key={s.name}
-                      onClick={() => onNavigate('dashboard', 'eligibility')}
-                      className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 border border-slate-200/80 dark:border-slate-700/70 cursor-pointer transition flex items-start justify-between gap-3"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            {s.tag}
-                          </span>
-                        </div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                          {s.name}
-                        </p>
-                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                          {s.benefit}
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-md bg-emerald-100/80 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold shrink-0">
-                        <Check className="w-3 h-3" />
-                        <span>{getText('lp_preview_eligible', currentLang)}</span>
-                      </span>
+                {/* Interactive State & Land Picker */}
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  <div className="space-y-2.5">
+                    <div>
+                      <label htmlFor="hero-quick-state" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Select Your State
+                      </label>
+                      <select
+                        id="hero-quick-state"
+                        value={quickState}
+                        onChange={(e) => setQuickState(e.target.value)}
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      >
+                        {INDIAN_STATES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  ))}
 
-                  {/* OCR & Mandi Micro-Strip */}
-                  <div className="pt-2 grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => onNavigate('dashboard', 'eligibility')}
-                      className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 hover:border-emerald-500/60 text-left transition"
-                    >
-                      <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                        <ScanLine className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                        <span>{getText('lp_preview_ocr', currentLang)}</span>
+                    <div>
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Landholding Size
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {LAND_PRESETS.map((preset) => {
+                          const active = quickLandHa === preset.value;
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => setQuickLandHa(preset.value)}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition text-left ${
+                                active
+                                  ? 'bg-emerald-700 text-white border-emerald-700'
+                                  : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {getText('lp_preview_ocr_sub', currentLang)}
+                    </div>
+                  </div>
+
+                  {/* Live State-Aware Highlight */}
+                  <Link
+                    href={`/schemes/${quickStateSlug}`}
+                    className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/70 flex items-start justify-between gap-3 hover:border-emerald-500 transition block"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        {quickPortal.shortLabel} + Central DBT
+                      </span>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {quickState} Farmer Subsidies &amp; Grants
                       </p>
-                    </button>
-                    <button
-                      onClick={() => onNavigate('dashboard', 'mandi')}
-                      className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 hover:border-emerald-500/60 text-left transition"
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                        Docs: {quickPortal.docHint}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold shrink-0">
+                      <Check className="w-3 h-3" />
+                      <span>View</span>
+                    </span>
+                  </Link>
+
+                  <div className="space-y-2">
+                    <Link
+                      href={`/eligibility?state=${encodeURIComponent(quickState)}&land=${quickLandHa}`}
+                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center space-x-1.5 shadow-xs transition"
                     >
-                      <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      <span>See My {quickState} Eligible Schemes</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/mandi/${quickStateSlug}`}
+                        className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 hover:border-emerald-500/60 text-center transition text-[11px] font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-center space-x-1"
+                      >
                         <BarChart3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        <span>{getText('lp_preview_apmc', currentLang)}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {getText('lp_preview_apmc_sub', currentLang)}
-                      </p>
-                    </button>
+                        <span>{quickState} Mandi</span>
+                      </Link>
+                      <a
+                        href={buildWhatsAppShareUrl(
+                          `🌾 Check ${quickState} government farmer subsidies & APMC Mandi rates free on Setu AI:\n${SITE_URL}/schemes/${quickStateSlug}`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-center transition text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 flex items-center justify-center space-x-1"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share {quickState}</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
