@@ -38,7 +38,6 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedState, setSelectedState] = useState('All');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [selectedScheme, setSelectedScheme] = useState<SchemeInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -341,7 +340,12 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({
                   </div>
 
                   <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 leading-snug">
-                    {scheme.scheme_name}
+                    <Link
+                      href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
+                      className="hover:text-emerald-700 dark:hover:text-emerald-400 transition"
+                    >
+                      {scheme.scheme_name}
+                    </Link>
                   </h3>
 
                   {scheme.benefit && (
@@ -352,21 +356,13 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 mt-2 gap-2">
-                  <div className="flex items-center space-x-3">
-                    <button
-                      onClick={() => setSelectedScheme(scheme)}
-                      className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{getText('exp_view_details', currentLang)}</span>
-                    </button>
-                    <Link
-                      href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
-                      className="text-xs font-semibold text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
-                    >
-                      Page ↗
-                    </Link>
-                  </div>
+                  <Link
+                    href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
+                    className="text-xs font-bold text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center space-x-1"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>{getText('exp_view_details', currentLang)}</span>
+                  </Link>
 
                   {directLink && (
                     <a
@@ -401,72 +397,6 @@ export const SchemeExplorer: React.FC<SchemeExplorerProps> = ({
           >
             {getText('exp_show_all', currentLang)} (+{Math.min(PAGE_SIZE, filteredSchemes.length - visibleCount)} / {filteredSchemes.length - visibleCount})
           </button>
-        </div>
-      )}
-
-      {/* Guidelines Modal */}
-      {selectedScheme && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
-                  {selectedScheme.state}
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-2">
-                  {selectedScheme.scheme_name}
-                </h3>
-              </div>
-              <button
-                onClick={() => setSelectedScheme(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
-              <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_dept_heading', currentLang)}</h4>
-                <p>{selectedScheme.department || 'Ministry of Agriculture & Farmers Welfare'}</p>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_fin_heading', currentLang)}</h4>
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 font-medium">
-                  {selectedScheme.benefit || 'Direct government grant/subsidy assistance.'}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 dark:text-slate-100 uppercase text-[11px] mb-1">{getText('exp_docs_heading', currentLang)}</h4>
-                <ul className="list-disc pl-5 space-y-1">
-                  {(selectedScheme.documents_needed || [
-                    'Aadhaar Card of Applicant',
-                    'Land Record RoR (7/12, Khatauni / Jamabandi / Patta)',
-                    'Aadhaar linked Bank Passbook',
-                    'Passport size photograph'
-                  ]).map((doc, idx) => (
-                    <li key={idx}>{doc}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {selectedScheme.application_link && (
-                <div className="pt-2">
-                  <a
-                    href={sanitizeExternalUrl(getDirectApplicationFormLink(selectedScheme.scheme_name, selectedScheme.application_link, selectedScheme.state))}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center space-x-2 transition shadow-md shadow-emerald-600/20 cursor-pointer"
-                  >
-                    <span>{getText('btn_apply', currentLang)}</span>
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       )}
     </div>

@@ -3,8 +3,9 @@ import { getAllCatalogSchemes } from '../lib/schemeCatalog';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import {
   getAllStateSlugs,
-  getDistrictSlug,
+  getApmcSlug,
   getSchemePath,
+  SCHEME_ALIAS_TO_ID,
   TOP_MANDI_DISTRICTS,
   toSlug,
 } from '../lib/seoSlugs';
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${BASE_URL}/eligibility`,
+      url: `${BASE_URL}/eligibility-calculator`,
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.95,
@@ -42,13 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/crop-doctor`,
+      url: `${BASE_URL}/crop-soil-doctor`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
-      url: `${BASE_URL}/locator`,
+      url: `${BASE_URL}/kvk-csc-locator`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.85,
@@ -69,25 +70,46 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const districtMandiRoutes: MetadataRoute.Sitemap = TOP_MANDI_DISTRICTS.map((entry) => ({
-    url: `${BASE_URL}/mandi/${toSlug(entry.state)}/${getDistrictSlug(entry.district)}`,
+  const apmcYardRoutes: MetadataRoute.Sitemap = TOP_MANDI_DISTRICTS.map((entry) => ({
+    url: `${BASE_URL}/mandi/${getApmcSlug(entry.district)}`,
     lastModified: now,
     changeFrequency: 'daily',
-    priority: 0.75,
+    priority: 0.85,
   }));
 
-  const schemeDetailRoutes: MetadataRoute.Sitemap = schemes.map((scheme) => ({
-    url: `${BASE_URL}${getSchemePath(scheme)}`,
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
+  const seenSchemeUrls = new Set<string>();
+  const schemeDetailRoutes: MetadataRoute.Sitemap = [];
+  for (const scheme of schemes) {
+    const url = `${BASE_URL}${getSchemePath(scheme)}`;
+    if (!seenSchemeUrls.has(url)) {
+      seenSchemeUrls.add(url);
+      schemeDetailRoutes.push({
+        url,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      });
+    }
+  }
+
+  for (const aliasSlug of Object.keys(SCHEME_ALIAS_TO_ID)) {
+    const url = `${BASE_URL}/schemes/${aliasSlug}`;
+    if (!seenSchemeUrls.has(url)) {
+      seenSchemeUrls.add(url);
+      schemeDetailRoutes.push({
+        url,
+        lastModified: now,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+      });
+    }
+  }
 
   return [
     ...staticRoutes,
     ...stateSchemeRoutes,
     ...stateMandiRoutes,
-    ...districtMandiRoutes,
+    ...apmcYardRoutes,
     ...schemeDetailRoutes,
   ];
 }

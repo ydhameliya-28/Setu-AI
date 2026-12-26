@@ -5,7 +5,7 @@ import { SeoPageShell } from '../../components/SeoPageShell';
 import { ToolWorkspaceWrapper } from '../../components/ToolWorkspaceWrapper';
 import { INDIAN_STATES } from '../../lib/fallbackData';
 import { SITE_URL } from '../../lib/schemeLinks';
-import { getDistrictSlug, TOP_MANDI_DISTRICTS, toSlug } from '../../lib/seoSlugs';
+import { getApmcSlug, TOP_MANDI_DISTRICTS, toSlug } from '../../lib/seoSlugs';
 
 export const metadata: Metadata = {
   title: 'Live APMC Mandi Bhav Today & Crop Weather Advisory',
@@ -72,13 +72,13 @@ export default function MandiPage() {
           Popular APMC Market Yards
         </h2>
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
-          {TOP_MANDI_DISTRICTS.slice(0, 20).map((item) => (
+          {TOP_MANDI_DISTRICTS.slice(0, 24).map((item) => (
             <Link
               key={`${item.state}-${item.district}`}
-              href={`/mandi/${toSlug(item.state)}/${getDistrictSlug(item.district)}`}
+              href={`/mandi/${getApmcSlug(item.district)}`}
               className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 transition"
             >
-              {item.district} APMC ({item.state})
+              {item.district} APMC Bhav ({item.state})
             </Link>
           ))}
         </div>

@@ -126,7 +126,7 @@ export default function SchemesDirectoryPage() {
             </p>
           </div>
           <Link
-            href="/eligibility"
+            href="/eligibility-calculator"
             className="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition shrink-0 text-center"
           >
             Check Which Schemes You Qualify For →

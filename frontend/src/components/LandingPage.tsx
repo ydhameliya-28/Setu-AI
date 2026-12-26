@@ -58,10 +58,10 @@ interface LandingPageProps {
 }
 
 const INSTANT_DEMO_ACTIONS = [
-  { tab: 'chat', icon: MessageSquare, key: 'lp_demo_chat' },
-  { tab: 'crop_doctor', icon: ScanLine, key: 'lp_demo_crop' },
-  { tab: 'schemes', icon: BookOpen, key: 'lp_demo_schemes' },
-  { tab: 'mandi', icon: BarChart3, key: 'lp_demo_mandi' },
+  { href: '/?tab=chat', icon: MessageSquare, key: 'lp_demo_chat' },
+  { href: '/crop-soil-doctor', icon: ScanLine, key: 'lp_demo_crop' },
+  { href: '/schemes', icon: BookOpen, key: 'lp_demo_schemes' },
+  { href: '/mandi', icon: BarChart3, key: 'lp_demo_mandi' },
 ];
 
 const NAV_SECTIONS = [
@@ -112,7 +112,7 @@ const HOW_TO_STEPS = [
 
 const CORE_FEATURES = [
   {
-    tab: 'eligibility',
+    href: '/eligibility-calculator',
     icon: Target,
     tag: 'Rules + 7/12 OCR',
     iconBg: 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-800/70',
@@ -120,7 +120,7 @@ const CORE_FEATURES = [
     descKey: 'lp_f1_desc',
   },
   {
-    tab: 'schemes',
+    href: '/schemes',
     icon: BookOpen,
     tag: '929+ Schemes',
     iconBg: 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-400 border-blue-200/80 dark:border-blue-800/70',
@@ -128,7 +128,7 @@ const CORE_FEATURES = [
     descKey: 'lp_f2_desc',
   },
   {
-    tab: 'chat',
+    href: '/?tab=chat',
     icon: MessageSquare,
     tag: 'Hybrid FAISS RAG',
     iconBg: 'bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-400 border-violet-200/80 dark:border-violet-800/70',
@@ -136,7 +136,7 @@ const CORE_FEATURES = [
     descKey: 'lp_f3_desc',
   },
   {
-    tab: 'mandi',
+    href: '/mandi',
     icon: BarChart3,
     tag: 'Daily APMC + PMFBY',
     iconBg: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border-amber-200/80 dark:border-amber-800/70',
@@ -144,7 +144,7 @@ const CORE_FEATURES = [
     descKey: 'lp_f4_desc',
   },
   {
-    tab: 'locator',
+    href: '/kvk-csc-locator',
     icon: MapPin,
     tag: 'All 36 States & PINs',
     iconBg: 'bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-400 border-teal-200/80 dark:border-teal-800/70',
@@ -152,7 +152,7 @@ const CORE_FEATURES = [
     descKey: 'lp_f5_desc',
   },
   {
-    tab: 'documents',
+    href: '/?tab=documents',
     icon: FileText,
     tag: 'Checklist & Portals',
     iconBg: 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/70',
@@ -402,13 +402,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
-                <button
-                  onClick={() => onNavigate('dashboard')}
+                <Link
+                  href="/eligibility-calculator"
                   className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition flex items-center justify-center space-x-2"
                 >
                   <span>{getText('lp_cta_check', currentLang)}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
-                </button>
+                </Link>
 
                 <a
                   href="#how-to-use"
@@ -439,14 +439,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {INSTANT_DEMO_ACTIONS.map((item) => {
                       const Icon = item.icon;
                       return (
-                        <button
-                          key={item.tab}
-                          onClick={() => onNavigate('dashboard', item.tab)}
+                        <Link
+                          key={item.href}
+                          href={item.href}
                           className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-800 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center space-x-1.5 shadow-2xs"
                         >
                           <Icon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                           <span>{getText(item.key, currentLang)}</span>
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>
@@ -541,7 +541,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                   <div className="space-y-2">
                     <Link
-                      href={`/eligibility?state=${encodeURIComponent(quickState)}&land=${quickLandHa}`}
+                      href={`/eligibility-calculator?state=${encodeURIComponent(quickState)}&land=${quickLandHa}`}
                       className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center space-x-1.5 shadow-xs transition"
                     >
                       <span>See My {quickState} Eligible Schemes</span>
@@ -714,10 +714,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {CORE_FEATURES.map((feat) => {
             const Icon = feat.icon;
             return (
-              <div
-                key={feat.tab + feat.titleKey}
-                onClick={() => onNavigate('dashboard', feat.tab)}
-                className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.04)] hover:shadow-md hover:-translate-y-0.5 hover:border-emerald-600/50 dark:hover:border-emerald-500/60 cursor-pointer transition-all group flex flex-col justify-between"
+              <Link
+                key={feat.href + feat.titleKey}
+                href={feat.href}
+                className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.04)] hover:shadow-md hover:-translate-y-0.5 hover:border-emerald-600/50 dark:hover:border-emerald-500/60 transition-all group flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -736,7 +736,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {getText(feat.descKey, currentLang)}
                   </p>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -859,32 +859,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Tools &amp; Directories:</span>
-            <Link href="/eligibility" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Eligibility Calculator</Link>
+            <Link href="/eligibility-calculator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Eligibility Calculator</Link>
             <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition font-semibold text-emerald-700 dark:text-emerald-400">All 929+ Schemes</Link>
             <Link href="/mandi" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">APMC Mandi Rates</Link>
-            <Link href="/crop-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">AI Crop &amp; Soil Doctor</Link>
-            <Link href="/locator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">KVK &amp; CSC Locator</Link>
+            <Link href="/crop-soil-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">AI Crop &amp; Soil Doctor</Link>
+            <Link href="/kvk-csc-locator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">KVK &amp; CSC Locator</Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">State Schemes &amp; Mandi:</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-300">State Portals &amp; APMC Mandi:</span>
             <Link href="/schemes/gujarat" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Gujarat (i-Khedut)</Link>
             <Link href="/schemes/maharashtra" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Maharashtra (MahaDBT)</Link>
             <Link href="/schemes/rajasthan" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Rajasthan (RajKisan)</Link>
             <Link href="/schemes/uttar-pradesh" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Uttar Pradesh</Link>
             <Link href="/schemes/punjab" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Punjab</Link>
             <Link href="/schemes/all-india" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">All India Central</Link>
-            <Link href="/mandi/gujarat/rajkot" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Rajkot APMC Bhav</Link>
-            <Link href="/mandi/gujarat/unjha" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Unjha APMC Bhav</Link>
+            <Link href="/mandi/rajkot-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Rajkot APMC Bhav</Link>
+            <Link href="/mandi/unjha-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Unjha APMC Bhav</Link>
+            <Link href="/mandi/gondal-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Gondal APMC Bhav</Link>
+            <Link href="/mandi/surat-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Surat APMC Bhav</Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Popular Schemes:</span>
-            <Link href="/scheme/1" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PM-KISAN</Link>
-            <Link href="/scheme/2" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMFBY Crop Insurance</Link>
-            <Link href="/scheme/3" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Kisan Credit Card (KCC)</Link>
-            <Link href="/scheme/4" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Soil Health Card</Link>
-            <Link href="/scheme/5" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMKSY Micro-Irrigation</Link>
+            <Link href="/schemes/pm-kisan" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PM-KISAN</Link>
+            <Link href="/schemes/pmfby" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PMFBY Crop Insurance</Link>
+            <Link href="/schemes/gujarat-ikhedut-yojana" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Gujarat i-Khedut Yojana</Link>
+            <Link href="/schemes/mahadbt" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Maharashtra MahaDBT</Link>
+            <Link href="/schemes/kisan-credit-card" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Kisan Credit Card (KCC)</Link>
+            <Link href="/schemes/soil-health-card" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Soil Health Card</Link>
+            <Link href="/schemes/pm-kusum" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">PM-KUSUM Solar Pump</Link>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">

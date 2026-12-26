@@ -14,23 +14,74 @@ export function toSlug(input: string): string {
     .replace(/-{2,}/g, '-');
 }
 
-/** Builds the readable slug segment for a scheme (e.g. "1-pm-kisan-samman-nidhi"). */
+/** High-value canonical short slugs for flagship Central and State schemes. */
+export const SCHEME_ALIAS_TO_ID: Record<string, number> = {
+  'pm-kisan': 1,
+  pmfby: 2,
+  'kisan-credit-card': 3,
+  'soil-health-card': 4,
+  pmksy: 5,
+  pkvy: 6,
+  enam: 7,
+  'pm-kusum': 11,
+  'gujarat-ikhedut-yojana': 175,
+  mahadbt: 350,
+};
+
+export const SCHEME_ID_TO_ALIAS: Record<number, string> = Object.fromEntries(
+  Object.entries(SCHEME_ALIAS_TO_ID).map(([slug, id]) => [id, slug])
+);
+
+/** Builds the clean SEO slug segment for any scheme under /schemes/<slug>. */
 export function getSchemeSlugSegment(scheme: { id: number; scheme_name: string }): string {
-  const titleSlug = toSlug(scheme.scheme_name).slice(0, 68).replace(/-+$/g, '');
-  return titleSlug ? `${scheme.id}-${titleSlug}` : String(scheme.id);
+  if (SCHEME_ID_TO_ALIAS[scheme.id]) {
+    return SCHEME_ID_TO_ALIAS[scheme.id];
+  }
+  const titleSlug = toSlug(scheme.scheme_name).slice(0, 88).replace(/-+$/g, '');
+  return titleSlug || `scheme-${scheme.id}`;
 }
 
-/** Builds the canonical internal path for a scheme detail page. */
+/** Builds the canonical internal path (/schemes/<slug>) for a scheme detail page. */
 export function getSchemePath(scheme: { id: number; scheme_name: string }): string {
-  return `/scheme/${getSchemeSlugSegment(scheme)}`;
+  return `/schemes/${getSchemeSlugSegment(scheme)}`;
 }
 
-/** Extracts the numeric scheme ID from either "/scheme/42" or "/scheme/42-pm-kisan". */
+/** Extracts a numeric scheme ID from "/scheme/42" or "/scheme/42-pm-kisan". */
 export function extractSchemeIdFromParam(param: string): number | null {
   const match = /^(\d+)(?:-.*)?$/.exec((param || '').trim());
   if (!match) return null;
   const parsed = parseInt(match[1], 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+/** Resolves a scheme by alias slug, full clean scheme slug, or numeric ID. */
+export function findSchemeBySlugOrId(
+  schemes: CatalogScheme[],
+  slugOrId: string
+): CatalogScheme | null {
+  const normalized = toSlug(decodeURIComponent(slugOrId || ''));
+  if (!normalized) return null;
+
+  const aliasId = SCHEME_ALIAS_TO_ID[normalized];
+  if (aliasId) {
+    const byAlias = schemes.find((s) => s.id === aliasId);
+    if (byAlias) return byAlias;
+  }
+
+  const byExactSlug = schemes.find((s) => toSlug(s.scheme_name) === normalized);
+  if (byExactSlug) return byExactSlug;
+
+  const byTruncatedSlug = schemes.find(
+    (s) => toSlug(s.scheme_name).slice(0, 88).replace(/-+$/g, '') === normalized
+  );
+  if (byTruncatedSlug) return byTruncatedSlug;
+
+  const numericId = extractSchemeIdFromParam(slugOrId);
+  if (numericId) {
+    return schemes.find((s) => s.id === numericId) || null;
+  }
+
+  return null;
 }
 
 export interface StateSlugEntry {
@@ -57,12 +108,57 @@ export function getDistrictSlug(districtName: string): string {
   return toSlug(districtName.replace(/\s*\([^)]*\)/g, '').trim() || districtName);
 }
 
+/** Builds clean APMC market yard slug (e.g. "rajkot-apmc-bhav", "unjha-apmc-bhav"). */
+export function getApmcSlug(districtName: string): string {
+  return `${getDistrictSlug(districtName)}-apmc-bhav`;
+}
+
 export function findDistrictBySlug(stateName: string, districtSlug: string): string | null {
   const districts = STATE_DISTRICTS[stateName] || [];
-  const target = toSlug(decodeURIComponent(districtSlug || ''));
+  const target = toSlug(decodeURIComponent(districtSlug || '')).replace(/-apmc-bhav$/, '');
   for (const d of districts) {
     if (toSlug(d) === target || getDistrictSlug(d) === target) {
       return d;
+    }
+  }
+  return null;
+}
+
+/** Resolves "/mandi/rajkot-apmc-bhav" (or "/mandi/rajkot") to { state, district }. */
+export function findDistrictByApmcSlug(
+  slug: string
+): { state: string; district: string } | null {
+  const normalized = toSlug(decodeURIComponent(slug || ''));
+  if (!normalized) return null;
+
+  const isApmcSuffix = normalized.endsWith('-apmc-bhav');
+  const cleanTarget = normalized.replace(/-apmc-bhav$/, '');
+
+  // If no "-apmc-bhav" suffix and it's a state name, don't shadow the state page
+  if (!isApmcSuffix && findStateBySlug(normalized)) {
+    return null;
+  }
+
+  // Prioritize Gujarat & top states first so hubs like Surat/Rajkot/Unjha/Gondal resolve unambiguously
+  const orderedStates = [
+    'Gujarat',
+    'Maharashtra',
+    'Rajasthan',
+    'Madhya Pradesh',
+    'Punjab',
+    'Uttar Pradesh',
+    ...INDIAN_STATES.filter(
+      (s) =>
+        !['Gujarat', 'Maharashtra', 'Rajasthan', 'Madhya Pradesh', 'Punjab', 'Uttar Pradesh'].includes(s)
+    ),
+  ];
+
+  for (const state of orderedStates) {
+    const districts = STATE_DISTRICTS[state] || [];
+    for (const d of districts) {
+      if (getDistrictSlug(d) === cleanTarget || toSlug(d) === cleanTarget) {
+        return { state, district: d };
+      }
     }
   }
   return null;
@@ -80,6 +176,11 @@ export const TOP_MANDI_DISTRICTS: Array<{ state: string; district: string }> = [
   { state: 'Gujarat', district: 'Amreli' },
   { state: 'Gujarat', district: 'Bhavnagar' },
   { state: 'Gujarat', district: 'Jamnagar' },
+  { state: 'Gujarat', district: 'Vadodara' },
+  { state: 'Gujarat', district: 'Anand' },
+  { state: 'Gujarat', district: 'Patan' },
+  { state: 'Gujarat', district: 'Morbi' },
+  { state: 'Gujarat', district: 'Botad' },
   { state: 'Maharashtra', district: 'Nashik' },
   { state: 'Maharashtra', district: 'Pune' },
   { state: 'Maharashtra', district: 'Nagpur' },
@@ -204,12 +305,14 @@ export function getMultilingualSchemeMeta(scheme: CatalogScheme) {
     category.label,
     'ખેડૂત યોજના',
     'સરકારી સહાય યોજના',
+    'આઈ ખેડૂત પોર્ટલ',
+    'સબસિડી યોજના',
     'किसान सरकारी योजना',
     'कृषि सब्सिडी योजना',
     state === 'Gujarat' ? 'આઈ ખેડૂત પોર્ટલ યોજના' : `${state} kisan yojana`,
   ];
 
-  const gujaratiSummary = `${scheme.scheme_name} (${guState}) — પાત્રતા, મળવાપાત્ર સબસિડી/લાભ, જરૂરી દસ્તાવેજો (૭/૧૨, આધાર કાર્ડ, બેંક પાસબુક) અને ઓનલાઇન અરજી કરવાની સંપૂર્ણ માહિતી.`;
+  const gujaratiSummary = `${scheme.scheme_name} (${guState}) — પાત્રતા, મળવાપાત્ર સબસિડી/લાભ, જરૂરી દસ્તાવેજો (૭/૧૨, ૮-અ ઉતારો, આધાર કાર્ડ, બેંક પાસબુક) અને ઓનલાઇન અરજી કરવાની સંપૂર્ણ માહિતી.`;
   const hindiSummary = `${scheme.scheme_name} (${hiState}) — पात्रता नियम, सरकारी सब्सिडी/लाभ, आवश्यक दस्तावेज (आधार कार्ड, भूमि रिकॉर्ड, बैंक पासबुक) और ऑनलाइन आवेदन की पूरी जानकारी।`;
 
   return {
@@ -218,4 +321,62 @@ export function getMultilingualSchemeMeta(scheme: CatalogScheme) {
     gujaratiSummary,
     hindiSummary,
   };
+}
+
+/** Generates tailored Required Documents & Step-by-Step Application Guide for SSR scheme pages. */
+export function buildSchemeRichContent(scheme: CatalogScheme, portalName: string, portalDomain: string, docHint: string) {
+  const state = (scheme.eligibility_rules?.state || 'All India').trim() || 'All India';
+  const category = categorizeScheme(scheme);
+  const nameLower = scheme.scheme_name.toLowerCase();
+
+  const documents: string[] = [
+    `Land Ownership Record: ${docHint}`,
+    'Aadhaar Card (Linked with Active Mobile Number)',
+    'Aadhaar-Seeded Bank Passbook / Cancelled Cheque (for Direct Benefit Transfer)',
+    'Passport-Size Photograph of Applicant Farmer',
+  ];
+
+  if (scheme.eligibility_rules?.category && scheme.eligibility_rules.category !== 'Any') {
+    documents.push(`Caste / Social Category Certificate (${scheme.eligibility_rules.category})`);
+  } else {
+    documents.push('Caste Certificate (if claiming SC/ST/OBC higher subsidy slab)');
+  }
+
+  if (/(tractor|machinery|rotavator|thresher|harvester|implement|pump|drip|sprinkler|pipeline)/.test(nameLower)) {
+    documents.push('Authorized Dealer / Vendor Proforma Quotation & GST Invoice');
+  }
+  if (/(solar|kusum|pump|irrigation|pipeline|borewell|pond)/.test(nameLower)) {
+    documents.push('Water Source / Borewell / Well Verification Certificate');
+  }
+  if (/(insurance|pmfby|bima|credit|kcc)/.test(nameLower)) {
+    documents.push('Crop Sowing Certificate (Vavetar Dakhlo) from Talati / Gram Sevak');
+  }
+  if (/(dairy|cow|cattle|livestock|poultry|goat|fish)/.test(nameLower)) {
+    documents.push('Animal Tagging / Veterinary Health Certificate (where applicable)');
+  }
+
+  const steps: Array<{ title: string; detail: string }> = [
+    {
+      title: 'Step 1: Verify Eligibility Free on Setu AI',
+      detail: `Check your landholding, annual income, and category against ${scheme.scheme_name} rules using the Setu AI Eligibility Calculator before applying.`,
+    },
+    {
+      title: 'Step 2: Keep Verified Documents Ready',
+      detail: `Keep clear copies of your ${docHint}, Aadhaar Card, and Aadhaar-linked bank passbook ready (or scan your 7/12 & Aadhaar on Setu AI).`,
+    },
+    {
+      title: `Step 3: Open Official Portal (${portalDomain})`,
+      detail: `Visit ${portalName} or your nearest Gram Panchayat VCE / Jan Seva Kendra (CSC) to fill the online application form for ${state}.`,
+    },
+    {
+      title: 'Step 4: Upload Proofs & Submit Form',
+      detail: `Enter survey number, bank IFSC, and scheme details (${category.label}), upload required documents, and double-check mobile OTP verification.`,
+    },
+    {
+      title: 'Step 5: Save Receipt & Track DBT Status',
+      detail: 'Download or print the acknowledgment receipt number for taluka/district verification and Direct Benefit Transfer (DBT) tracking.',
+    },
+  ];
+
+  return { documents, steps };
 }

@@ -11,6 +11,7 @@ import {
 import { getText } from '../lib/translations';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import { SITE_URL, buildWhatsAppShareUrl } from '../lib/schemeLinks';
+import { getApmcSlug } from '../lib/seoSlugs';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -286,7 +287,7 @@ export const MandiView: React.FC<MandiViewProps> = ({
             </span>
             <a
               href={buildWhatsAppShareUrl(
-                `📊 Check live ${selectedCity} (${selectedState}) APMC Mandi crop prices & PMFBY weather advisory on Setu AI:\n${SITE_URL}`
+                `📊 Check live ${selectedCity} (${selectedState}) APMC Mandi crop prices & PMFBY weather advisory on Setu AI:\n${SITE_URL}/mandi/${getApmcSlug(selectedCity)}`
               )}
               target="_blank"
               rel="noopener noreferrer"

@@ -19,11 +19,11 @@ const TOP_NAV_ITEMS: Array<{
   label: string;
   href: string;
 }> = [
-  { id: 'eligibility', label: 'Eligibility Check', href: '/eligibility' },
+  { id: 'eligibility', label: 'Eligibility Calculator', href: '/eligibility-calculator' },
   { id: 'schemes', label: 'All 929+ Schemes', href: '/schemes' },
   { id: 'mandi', label: 'Mandi & Weather', href: '/mandi' },
-  { id: 'crop-doctor', label: 'Crop Doctor', href: '/crop-doctor' },
-  { id: 'locator', label: 'CSC Locator', href: '/locator' },
+  { id: 'crop-doctor', label: 'Crop & Soil Doctor', href: '/crop-soil-doctor' },
+  { id: 'locator', label: 'KVK & CSC Locator', href: '/kvk-csc-locator' },
 ];
 
 export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellProps) {
@@ -71,7 +71,7 @@ export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellP
 
           <div className="flex items-center space-x-2 shrink-0">
             <Link
-              href="/eligibility"
+              href="/eligibility-calculator"
               className="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition whitespace-nowrap"
             >
               Check Eligibility →
@@ -126,11 +126,11 @@ export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellP
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="font-bold text-slate-700 dark:text-slate-200">Explore Tools:</span>
-              <Link href="/eligibility" className="hover:text-emerald-700 dark:hover:text-emerald-400">Eligibility Checker</Link>
+              <Link href="/eligibility-calculator" className="hover:text-emerald-700 dark:hover:text-emerald-400">Eligibility Calculator</Link>
               <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400">All 929+ Schemes</Link>
               <Link href="/mandi" className="hover:text-emerald-700 dark:hover:text-emerald-400">APMC Mandi Rates</Link>
-              <Link href="/crop-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400">Crop & Soil Doctor</Link>
-              <Link href="/locator" className="hover:text-emerald-700 dark:hover:text-emerald-400">KVK & CSC Locator</Link>
+              <Link href="/crop-soil-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400">Crop &amp; Soil Doctor</Link>
+              <Link href="/kvk-csc-locator" className="hover:text-emerald-700 dark:hover:text-emerald-400">KVK &amp; CSC Locator</Link>
             </div>
             <div className="flex items-center gap-2.5">
               <a
@@ -153,15 +153,17 @@ export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellP
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-bold text-slate-700 dark:text-slate-200">State Directories:</span>
-            <Link href="/schemes/gujarat" className="hover:text-emerald-700 dark:hover:text-emerald-400">Gujarat (i-Khedut)</Link>
-            <Link href="/schemes/maharashtra" className="hover:text-emerald-700 dark:hover:text-emerald-400">Maharashtra (MahaDBT)</Link>
-            <Link href="/schemes/rajasthan" className="hover:text-emerald-700 dark:hover:text-emerald-400">Rajasthan (RajKisan)</Link>
-            <Link href="/schemes/uttar-pradesh" className="hover:text-emerald-700 dark:hover:text-emerald-400">Uttar Pradesh</Link>
-            <Link href="/schemes/punjab" className="hover:text-emerald-700 dark:hover:text-emerald-400">Punjab</Link>
-            <Link href="/schemes/madhya-pradesh" className="hover:text-emerald-700 dark:hover:text-emerald-400">Madhya Pradesh</Link>
-            <Link href="/schemes/all-india" className="hover:text-emerald-700 dark:hover:text-emerald-400">All India Central Schemes</Link>
-            <Link href="/mandi/gujarat/rajkot" className="hover:text-emerald-700 dark:hover:text-emerald-400">Rajkot APMC Bhav</Link>
+            <span className="font-bold text-slate-700 dark:text-slate-200">Popular Schemes &amp; APMC Mandis:</span>
+            <Link href="/schemes/pm-kisan" className="hover:text-emerald-700 dark:hover:text-emerald-400">PM-KISAN</Link>
+            <Link href="/schemes/pmfby" className="hover:text-emerald-700 dark:hover:text-emerald-400">PMFBY</Link>
+            <Link href="/schemes/gujarat-ikhedut-yojana" className="hover:text-emerald-700 dark:hover:text-emerald-400">Gujarat i-Khedut</Link>
+            <Link href="/schemes/mahadbt" className="hover:text-emerald-700 dark:hover:text-emerald-400">Maharashtra MahaDBT</Link>
+            <Link href="/schemes/kisan-credit-card" className="hover:text-emerald-700 dark:hover:text-emerald-400">Kisan Credit Card</Link>
+            <Link href="/schemes/gujarat" className="hover:text-emerald-700 dark:hover:text-emerald-400">Gujarat Schemes</Link>
+            <Link href="/mandi/rajkot-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400">Rajkot APMC Bhav</Link>
+            <Link href="/mandi/unjha-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400">Unjha APMC Bhav</Link>
+            <Link href="/mandi/gondal-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400">Gondal APMC Bhav</Link>
+            <Link href="/mandi/surat-apmc-bhav" className="hover:text-emerald-700 dark:hover:text-emerald-400">Surat APMC Bhav</Link>
           </div>
 
           <p className="text-[11px] text-slate-400 dark:text-slate-500">

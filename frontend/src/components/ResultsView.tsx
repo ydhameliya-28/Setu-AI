@@ -376,7 +376,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               href={buildWhatsAppShareUrl(
                 getText('rv_whatsapp_tpl', currentLang)
                   .replace('{count}', String(results.eligible_count))
-                  .replace('{url}', `${SITE_URL}/eligibility`)
+                  .replace('{url}', `${SITE_URL}/eligibility-calculator`)
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -576,7 +576,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 
                 {/* Scheme Title */}
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                  {scheme.scheme_name}
+                  <Link
+                    href={getSchemePath({ id: scheme.scheme_id, scheme_name: scheme.scheme_name })}
+                    className="hover:text-emerald-700 dark:hover:text-emerald-400 transition"
+                  >
+                    {scheme.scheme_name}
+                  </Link>
                 </h3>
 
                 {/* Benefit Highlight Box */}

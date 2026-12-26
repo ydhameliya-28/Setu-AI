@@ -1,0 +1,2117 @@
+{
+  "gujarat": {
+    "Ahmedabad": {
+      "apmc_name": "Ahmedabad APMC (Vasna Market Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Wheat (Bhalia / Tukdi)",
+          "crop_gu": "ઘઉં (ભાલિયા / ટુકડી)",
+          "crop_hi": "गेहूं (भालिया)",
+          "min_price_20kg": 540,
+          "max_price_20kg": 650,
+          "modal_price_20kg": 595,
+          "price_per_quintal": 2975,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3800
+        },
+        {
+          "crop_en": "Paddy (Dangar / Basmati)",
+          "crop_gu": "ડાંગર (ગુજરાત-૧૭ / બાસમતી)",
+          "crop_hi": "धान (बासमती)",
+          "min_price_20kg": 420,
+          "max_price_20kg": 510,
+          "modal_price_20kg": 465,
+          "price_per_quintal": 2325,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 2900
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1410,
+          "max_price_20kg": 1590,
+          "modal_price_20kg": 1510,
+          "price_per_quintal": 7550,
+          "change": "-10",
+          "trend": "down",
+          "arrivals_quintal": 4100
+        },
+        {
+          "crop_en": "Bajra (Pearl Millet)",
+          "crop_gu": "બાજરી (દેશી)",
+          "crop_hi": "बाजरा",
+          "min_price_20kg": 430,
+          "max_price_20kg": 505,
+          "modal_price_20kg": 470,
+          "price_per_quintal": 2350,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1600
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1150,
+          "max_price_20kg": 1280,
+          "modal_price_20kg": 1220,
+          "price_per_quintal": 6100,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2100
+        }
+      ]
+    },
+    "Amreli": {
+      "apmc_name": "Amreli APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / નવી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1260,
+          "max_price_20kg": 1480,
+          "modal_price_20kg": 1390,
+          "price_per_quintal": 6950,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 5400
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1430,
+          "max_price_20kg": 1620,
+          "modal_price_20kg": 1550,
+          "price_per_quintal": 7750,
+          "change": "+30",
+          "trend": "up",
+          "arrivals_quintal": 6800
+        },
+        {
+          "crop_en": "Sesame (Tal - White)",
+          "crop_gu": "તલ (સફેદ તલ)",
+          "crop_hi": "सफेद तिल",
+          "min_price_20kg": 2400,
+          "max_price_20kg": 3100,
+          "modal_price_20kg": 2850,
+          "price_per_quintal": 14250,
+          "change": "+60",
+          "trend": "up",
+          "arrivals_quintal": 1200
+        },
+        {
+          "crop_en": "Bajra (Pearl Millet)",
+          "crop_gu": "બાજરી (હાઇબ્રિડ)",
+          "crop_hi": "बाजरा",
+          "min_price_20kg": 440,
+          "max_price_20kg": 510,
+          "modal_price_20kg": 475,
+          "price_per_quintal": 2375,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 1800
+        }
+      ]
+    },
+    "Anand": {
+      "apmc_name": "Anand APMC (Central Charotar Market)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Tobacco (Tambaku)",
+          "crop_gu": "તમાકુ (ચરોતર દેશી)",
+          "crop_hi": "तंबाकू",
+          "min_price_20kg": 1800,
+          "max_price_20kg": 2450,
+          "modal_price_20kg": 2150,
+          "price_per_quintal": 10750,
+          "change": "+40",
+          "trend": "up",
+          "arrivals_quintal": 3600
+        },
+        {
+          "crop_en": "Paddy (Dangar - Gurjari)",
+          "crop_gu": "ડાંગર (ગૂર્જરી / મસુરી)",
+          "crop_hi": "धान (गुर्जरी)",
+          "min_price_20kg": 410,
+          "max_price_20kg": 490,
+          "modal_price_20kg": 455,
+          "price_per_quintal": 2275,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 4200
+        },
+        {
+          "crop_en": "Banana (Kela)",
+          "crop_gu": "કેળા (ગ્રાન્ડ નેન)",
+          "crop_hi": "केला",
+          "min_price_20kg": 220,
+          "max_price_20kg": 340,
+          "modal_price_20kg": 280,
+          "price_per_quintal": 1400,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 5100
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 510,
+          "max_price_20kg": 600,
+          "modal_price_20kg": 550,
+          "price_per_quintal": 2750,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 2200
+        }
+      ]
+    },
+    "Aravalli": {
+      "apmc_name": "Modasa APMC (Aravalli Main Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ (પીળી મકાઈ)",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 380,
+          "max_price_20kg": 470,
+          "modal_price_20kg": 425,
+          "price_per_quintal": 2125,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3100
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (બોલ્ડ)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1240,
+          "max_price_20kg": 1450,
+          "modal_price_20kg": 1360,
+          "price_per_quintal": 6800,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2600
+        },
+        {
+          "crop_en": "Soybean",
+          "crop_gu": "સોયાબીન (પીળું)",
+          "crop_hi": "सोयाबीन",
+          "min_price_20kg": 850,
+          "max_price_20kg": 990,
+          "modal_price_20kg": 920,
+          "price_per_quintal": 4600,
+          "change": "-10",
+          "trend": "down",
+          "arrivals_quintal": 1700
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1160,
+          "max_price_20kg": 1270,
+          "modal_price_20kg": 1215,
+          "price_per_quintal": 6075,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 1900
+        }
+      ]
+    },
+    "Banaskantha": {
+      "apmc_name": "Deesa / Palanpur APMC (Potato Capital of India)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Potato (Bataka - Pukhraj / LR)",
+          "crop_gu": "બટાકા (પુખરાજ / એલઆર)",
+          "crop_hi": "आलू (पुखराज)",
+          "min_price_20kg": 240,
+          "max_price_20kg": 380,
+          "modal_price_20kg": 310,
+          "price_per_quintal": 1550,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 14500
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 1000,
+          "max_price_20kg": 1160,
+          "modal_price_20kg": 1080,
+          "price_per_quintal": 5400,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 4200
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1180,
+          "max_price_20kg": 1310,
+          "modal_price_20kg": 1250,
+          "price_per_quintal": 6250,
+          "change": "+30",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (નવી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1230,
+          "max_price_20kg": 1440,
+          "modal_price_20kg": 1350,
+          "price_per_quintal": 6750,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        }
+      ]
+    },
+    "Bharuch": {
+      "apmc_name": "Bharuch APMC (Kanam Cotton Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kanam Kapas)",
+          "crop_gu": "કપાસ (કાનમ કપાસ)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1450,
+          "max_price_20kg": 1640,
+          "modal_price_20kg": 1560,
+          "price_per_quintal": 7800,
+          "change": "+35",
+          "trend": "up",
+          "arrivals_quintal": 4900
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર (સફેદ તુવેર)",
+          "crop_hi": "अरहर / तुअर",
+          "min_price_20kg": 1750,
+          "max_price_20kg": 2200,
+          "modal_price_20kg": 1980,
+          "price_per_quintal": 9900,
+          "change": "+50",
+          "trend": "up",
+          "arrivals_quintal": 1800
+        },
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી (ખાંડ મિલ ભાવ)",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 70,
+          "max_price_20kg": 95,
+          "modal_price_20kg": 82,
+          "price_per_quintal": 410,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 8200
+        },
+        {
+          "crop_en": "Banana (Kela)",
+          "crop_gu": "કેળા (દેશી / જી-૯)",
+          "crop_hi": "केला",
+          "min_price_20kg": 210,
+          "max_price_20kg": 320,
+          "modal_price_20kg": 265,
+          "price_per_quintal": 1325,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3400
+        }
+      ]
+    },
+    "Bhavnagar": {
+      "apmc_name": "Bhavnagar / Mahuva APMC (Onion & Cotton Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Red Onion (Lal Dungri)",
+          "crop_gu": "લાલ ડુંગળી (Red Onion)",
+          "crop_hi": "लाल प्याज (Red Onion)",
+          "category": "Vegetables",
+          "variety": "Red",
+          "min_price_20kg": 280,
+          "max_price_20kg": 480,
+          "modal_price_20kg": 385,
+          "price_per_quintal": 1925,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 14500
+        },
+        {
+          "crop_en": "White Onion (Safed Dungri - Dehydration Grade)",
+          "crop_gu": "સફેદ ડુંગળી (White Onion - મહુવા સ્પેશિયલ)",
+          "crop_hi": "सफेद प्याज (White Onion)",
+          "category": "Vegetables",
+          "variety": "White",
+          "min_price_20kg": 190,
+          "max_price_20kg": 350,
+          "modal_price_20kg": 295,
+          "price_per_quintal": 1475,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 18200
+        },
+        {
+          "crop_en": "Cotton (Kapas - Shankar-6)",
+          "crop_gu": "કપાસ (શંકર-૬ / બીટી)",
+          "crop_hi": "कपास (शंकर-6)",
+          "category": "Cotton & Cash Crops",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1600,
+          "modal_price_20kg": 1530,
+          "price_per_quintal": 7650,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 5100
+        },
+        {
+          "crop_en": "Groundnut (Magfali - G-20)",
+          "crop_gu": "મગફળી (જી-૨૦ / જાડી)",
+          "crop_hi": "मूंगफली (G-20)",
+          "category": "Oilseeds",
+          "min_price_20kg": 1250,
+          "max_price_20kg": 1460,
+          "modal_price_20kg": 1370,
+          "price_per_quintal": 6850,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3800
+        },
+        {
+          "crop_en": "Bajra (Pearl Millet - Desi)",
+          "crop_gu": "બાજરી (કાળી બાજરી)",
+          "crop_hi": "बाजरा",
+          "category": "Grains & Cereals",
+          "min_price_20kg": 450,
+          "max_price_20kg": 525,
+          "modal_price_20kg": 490,
+          "price_per_quintal": 2450,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 1900
+        }
+      ]
+    },
+    "Botad": {
+      "apmc_name": "Botad APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1440,
+          "max_price_20kg": 1630,
+          "modal_price_20kg": 1560,
+          "price_per_quintal": 7800,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 5600
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1260,
+          "max_price_20kg": 1470,
+          "modal_price_20kg": 1380,
+          "price_per_quintal": 6900,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 3100
+        },
+        {
+          "crop_en": "Gram (Chana)",
+          "crop_gu": "ચણા (પીળા ચણા)",
+          "crop_hi": "चना",
+          "min_price_20kg": 1100,
+          "max_price_20kg": 1280,
+          "modal_price_20kg": 1200,
+          "price_per_quintal": 6000,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 1400
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 515,
+          "max_price_20kg": 605,
+          "modal_price_20kg": 560,
+          "price_per_quintal": 2800,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1700
+        }
+      ]
+    },
+    "Chhota Udaipur": {
+      "apmc_name": "Chhota Udaipur APMC Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ (દેશી સફેદ મકાઈ)",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 370,
+          "max_price_20kg": 460,
+          "modal_price_20kg": 415,
+          "price_per_quintal": 2075,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 2600
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર (લાલ તુવેર)",
+          "crop_hi": "अरहर / तुअर",
+          "min_price_20kg": 1700,
+          "max_price_20kg": 2150,
+          "modal_price_20kg": 1940,
+          "price_per_quintal": 9700,
+          "change": "+30",
+          "trend": "up",
+          "arrivals_quintal": 1500
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1390,
+          "max_price_20kg": 1570,
+          "modal_price_20kg": 1490,
+          "price_per_quintal": 7450,
+          "change": "-10",
+          "trend": "down",
+          "arrivals_quintal": 2200
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (દેશી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 400,
+          "max_price_20kg": 480,
+          "modal_price_20kg": 440,
+          "price_per_quintal": 2200,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1800
+        }
+      ]
+    },
+    "Dahod": {
+      "apmc_name": "Dahod APMC (Tribal Belt Grain Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ (પીળી / સફેદ)",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 375,
+          "max_price_20kg": 465,
+          "modal_price_20kg": 420,
+          "price_per_quintal": 2100,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 4800
+        },
+        {
+          "crop_en": "Soybean",
+          "crop_gu": "સોયાબીન",
+          "crop_hi": "सोयाबीन",
+          "min_price_20kg": 860,
+          "max_price_20kg": 1010,
+          "modal_price_20kg": 940,
+          "price_per_quintal": 4700,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2900
+        },
+        {
+          "crop_en": "Gram (Chana)",
+          "crop_gu": "ચણા (દેશી ચણા)",
+          "crop_hi": "चना",
+          "min_price_20kg": 1120,
+          "max_price_20kg": 1290,
+          "modal_price_20kg": 1210,
+          "price_per_quintal": 6050,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 2100
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 505,
+          "max_price_20kg": 595,
+          "modal_price_20kg": 545,
+          "price_per_quintal": 2725,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 2400
+        }
+      ]
+    },
+    "Dang": {
+      "apmc_name": "Ahwa APMC (Dang Hill Tract Market)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Finger Millet (Ragi / Nagli)",
+          "crop_gu": "નાગલી (રાગી - પૌષ્ટિક)",
+          "crop_hi": "रागी / नाचनी",
+          "min_price_20kg": 650,
+          "max_price_20kg": 850,
+          "modal_price_20kg": 760,
+          "price_per_quintal": 3800,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 950
+        },
+        {
+          "crop_en": "Hill Millet (Vari)",
+          "crop_gu": "વરી (મોરૈયો / સામો)",
+          "crop_hi": "सामक / वरी",
+          "min_price_20kg": 820,
+          "max_price_20kg": 1050,
+          "modal_price_20kg": 940,
+          "price_per_quintal": 4700,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 600
+        },
+        {
+          "crop_en": "Paddy (Organic Dangar)",
+          "crop_gu": "ડાંગર (ડાંગી લાલ ડાંગર)",
+          "crop_hi": "लाल धान",
+          "min_price_20kg": 440,
+          "max_price_20kg": 540,
+          "modal_price_20kg": 490,
+          "price_per_quintal": 2450,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 1200
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર (દેશી)",
+          "crop_hi": "अरहर",
+          "min_price_20kg": 1720,
+          "max_price_20kg": 2180,
+          "modal_price_20kg": 1960,
+          "price_per_quintal": 9800,
+          "change": "+30",
+          "trend": "up",
+          "arrivals_quintal": 750
+        }
+      ]
+    },
+    "Devbhumi Dwarka": {
+      "apmc_name": "Khambhalia / Dwarka APMC Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / બોલ્ડ)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1270,
+          "max_price_20kg": 1490,
+          "modal_price_20kg": 1400,
+          "price_per_quintal": 7000,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 4100
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 990,
+          "max_price_20kg": 1140,
+          "modal_price_20kg": 1070,
+          "price_per_quintal": 5350,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 1900
+        },
+        {
+          "crop_en": "Sesame (Tal)",
+          "crop_gu": "તલ (સફેદ)",
+          "crop_hi": "तिल",
+          "min_price_20kg": 2450,
+          "max_price_20kg": 3150,
+          "modal_price_20kg": 2880,
+          "price_per_quintal": 14400,
+          "change": "+45",
+          "trend": "up",
+          "arrivals_quintal": 1100
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1160,
+          "max_price_20kg": 1280,
+          "modal_price_20kg": 1220,
+          "price_per_quintal": 6100,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 1600
+        }
+      ]
+    },
+    "Gandhinagar": {
+      "apmc_name": "Mansa / Gandhinagar APMC Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1170,
+          "max_price_20kg": 1300,
+          "modal_price_20kg": 1240,
+          "price_per_quintal": 6200,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2800
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1410,
+          "max_price_20kg": 1590,
+          "modal_price_20kg": 1515,
+          "price_per_quintal": 7575,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 3200
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (ટુકડી)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 525,
+          "max_price_20kg": 620,
+          "modal_price_20kg": 575,
+          "price_per_quintal": 2875,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 2400
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 990,
+          "max_price_20kg": 1130,
+          "modal_price_20kg": 1065,
+          "price_per_quintal": 5325,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1400
+        }
+      ]
+    },
+    "Gir Somnath": {
+      "apmc_name": "Kodinar / Una APMC (Kesar Mango & Groundnut Belt)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / નવી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1280,
+          "max_price_20kg": 1510,
+          "modal_price_20kg": 1420,
+          "price_per_quintal": 7100,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 5100
+        },
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી (મીઠા રસની)",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 72,
+          "max_price_20kg": 98,
+          "modal_price_20kg": 85,
+          "price_per_quintal": 425,
+          "change": "+2",
+          "trend": "up",
+          "arrivals_quintal": 9400
+        },
+        {
+          "crop_en": "Sesame (Tal - Black & White)",
+          "crop_gu": "તલ (કાળા અને સફેદ)",
+          "crop_hi": "तिल",
+          "min_price_20kg": 2500,
+          "max_price_20kg": 3250,
+          "modal_price_20kg": 2920,
+          "price_per_quintal": 14600,
+          "change": "+50",
+          "trend": "up",
+          "arrivals_quintal": 1300
+        },
+        {
+          "crop_en": "Coconut (Nariyal)",
+          "crop_gu": "નારિયેળ (લીલા શાખ / સુકા)",
+          "crop_hi": "नारियल",
+          "min_price_20kg": 350,
+          "max_price_20kg": 520,
+          "modal_price_20kg": 440,
+          "price_per_quintal": 2200,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        }
+      ]
+    },
+    "Jamnagar": {
+      "apmc_name": "Jamnagar (Hapa) APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / જાડી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1260,
+          "max_price_20kg": 1480,
+          "modal_price_20kg": 1390,
+          "price_per_quintal": 6950,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 4800
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1610,
+          "modal_price_20kg": 1535,
+          "price_per_quintal": 7675,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 5400
+        },
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું (સફેદ જીરું)",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4700,
+          "max_price_20kg": 5500,
+          "modal_price_20kg": 5120,
+          "price_per_quintal": 25600,
+          "change": "+120",
+          "trend": "up",
+          "arrivals_quintal": 1900
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 990,
+          "max_price_20kg": 1140,
+          "modal_price_20kg": 1070,
+          "price_per_quintal": 5350,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1200
+        }
+      ]
+    },
+    "Junagadh": {
+      "apmc_name": "Junagadh APMC Yard (Gir Somnath Gateway)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / નવી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1270,
+          "max_price_20kg": 1500,
+          "modal_price_20kg": 1410,
+          "price_per_quintal": 7050,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 5800
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (કપાસ-૨૦)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1430,
+          "max_price_20kg": 1620,
+          "modal_price_20kg": 1545,
+          "price_per_quintal": 7725,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 5200
+        },
+        {
+          "crop_en": "Coriander (Dhana)",
+          "crop_gu": "ધાણા (ગ્રીન બોલ્ડ)",
+          "crop_hi": "धनिया",
+          "min_price_20kg": 1350,
+          "max_price_20kg": 1720,
+          "modal_price_20kg": 1560,
+          "price_per_quintal": 7800,
+          "change": "+40",
+          "trend": "up",
+          "arrivals_quintal": 2100
+        },
+        {
+          "crop_en": "Sesame (Tal)",
+          "crop_gu": "તલ (સફેદ)",
+          "crop_hi": "तिल",
+          "min_price_20kg": 2420,
+          "max_price_20kg": 3120,
+          "modal_price_20kg": 2860,
+          "price_per_quintal": 14300,
+          "change": "+55",
+          "trend": "up",
+          "arrivals_quintal": 1400
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 520,
+          "max_price_20kg": 615,
+          "modal_price_20kg": 570,
+          "price_per_quintal": 2850,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 2300
+        }
+      ]
+    },
+    "Kheda": {
+      "apmc_name": "Nadiad APMC (Kheda Market Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Tobacco (Tambaku)",
+          "crop_gu": "તમાકુ (ચરોતર)",
+          "crop_hi": "तंबाकू",
+          "min_price_20kg": 1820,
+          "max_price_20kg": 2480,
+          "modal_price_20kg": 2180,
+          "price_per_quintal": 10900,
+          "change": "+35",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Paddy (Dangar - Gurjari)",
+          "crop_gu": "ડાંગર (ગૂર્જરી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 415,
+          "max_price_20kg": 495,
+          "modal_price_20kg": 460,
+          "price_per_quintal": 2300,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 4500
+        },
+        {
+          "crop_en": "Banana (Kela)",
+          "crop_gu": "કેળા",
+          "crop_hi": "केला",
+          "min_price_20kg": 215,
+          "max_price_20kg": 335,
+          "modal_price_20kg": 275,
+          "price_per_quintal": 1375,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 4200
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 515,
+          "max_price_20kg": 605,
+          "modal_price_20kg": 555,
+          "price_per_quintal": 2775,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 2100
+        }
+      ]
+    },
+    "Kutch": {
+      "apmc_name": "Bhuj / Anjar APMC (Kutch Mandi Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (કચ્છી એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1190,
+          "max_price_20kg": 1330,
+          "modal_price_20kg": 1265,
+          "price_per_quintal": 6325,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 4300
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1600,
+          "modal_price_20kg": 1525,
+          "price_per_quintal": 7625,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Dates (Kharek / Kutch Kharek)",
+          "crop_gu": "ખારેક (કચ્છી લાલ ખારેક - GI Tag)",
+          "crop_hi": "खजूर / खारेक",
+          "min_price_20kg": 1400,
+          "max_price_20kg": 2200,
+          "modal_price_20kg": 1850,
+          "price_per_quintal": 9250,
+          "change": "+50",
+          "trend": "up",
+          "arrivals_quintal": 2200
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 980,
+          "max_price_20kg": 1130,
+          "modal_price_20kg": 1060,
+          "price_per_quintal": 5300,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1600
+        }
+      ]
+    },
+    "Mahisagar": {
+      "apmc_name": "Lunawada APMC (Mahisagar Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ (પીળી મકાઈ)",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 380,
+          "max_price_20kg": 470,
+          "modal_price_20kg": 425,
+          "price_per_quintal": 2125,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3100
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (ગૂર્જરી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 410,
+          "max_price_20kg": 490,
+          "modal_price_20kg": 450,
+          "price_per_quintal": 2250,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 2600
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 510,
+          "max_price_20kg": 600,
+          "modal_price_20kg": 555,
+          "price_per_quintal": 2775,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 2200
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1230,
+          "max_price_20kg": 1440,
+          "modal_price_20kg": 1350,
+          "price_per_quintal": 6750,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 1800
+        }
+      ]
+    },
+    "Mehsana": {
+      "apmc_name": "Unjha APMC (Asia's Largest Spice Market)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું (યુરોપ ક્વોલિટી)",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4900,
+          "max_price_20kg": 5850,
+          "modal_price_20kg": 5350,
+          "price_per_quintal": 26750,
+          "change": "+180",
+          "trend": "up",
+          "arrivals_quintal": 8400
+        },
+        {
+          "crop_en": "Fennel (Variyali)",
+          "crop_gu": "વરિયાળી (સુગંધી મીઠી)",
+          "crop_hi": "सौंफ",
+          "min_price_20kg": 2100,
+          "max_price_20kg": 2800,
+          "modal_price_20kg": 2450,
+          "price_per_quintal": 12250,
+          "change": "+45",
+          "trend": "up",
+          "arrivals_quintal": 3100
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (પીળો રાયડો)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 1010,
+          "max_price_20kg": 1150,
+          "modal_price_20kg": 1090,
+          "price_per_quintal": 5450,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 1600
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1180,
+          "max_price_20kg": 1300,
+          "modal_price_20kg": 1245,
+          "price_per_quintal": 6225,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2700
+        }
+      ]
+    },
+    "Morbi": {
+      "apmc_name": "Morbi APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1610,
+          "modal_price_20kg": 1540,
+          "price_per_quintal": 7700,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 5200
+        },
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું (સફેદ જીરું)",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4650,
+          "max_price_20kg": 5450,
+          "modal_price_20kg": 5080,
+          "price_per_quintal": 25400,
+          "change": "+90",
+          "trend": "up",
+          "arrivals_quintal": 1900
+        },
+        {
+          "crop_en": "Sesame (Tal)",
+          "crop_gu": "તલ (સફેદ)",
+          "crop_hi": "तिल",
+          "min_price_20kg": 2420,
+          "max_price_20kg": 3100,
+          "modal_price_20kg": 2840,
+          "price_per_quintal": 14200,
+          "change": "+40",
+          "trend": "up",
+          "arrivals_quintal": 1100
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 515,
+          "max_price_20kg": 610,
+          "modal_price_20kg": 565,
+          "price_per_quintal": 2825,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 2100
+        }
+      ]
+    },
+    "Narmada": {
+      "apmc_name": "Rajpipla APMC (Narmada Valley Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Banana (Kela)",
+          "crop_gu": "કેળા (ગ્રાન્ડ નેન)",
+          "crop_hi": "केला",
+          "min_price_20kg": 210,
+          "max_price_20kg": 330,
+          "modal_price_20kg": 275,
+          "price_per_quintal": 1375,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 4500
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1410,
+          "max_price_20kg": 1590,
+          "modal_price_20kg": 1510,
+          "price_per_quintal": 7550,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        },
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 72,
+          "max_price_20kg": 96,
+          "modal_price_20kg": 84,
+          "price_per_quintal": 420,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 6400
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર",
+          "crop_hi": "अरहर",
+          "min_price_20kg": 1720,
+          "max_price_20kg": 2170,
+          "modal_price_20kg": 1950,
+          "price_per_quintal": 9750,
+          "change": "+35",
+          "trend": "up",
+          "arrivals_quintal": 1600
+        }
+      ]
+    },
+    "Navsari": {
+      "apmc_name": "Navsari APMC (South Gujarat Horticulture Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Sapota (Chiku - Gholvad Quality)",
+          "crop_gu": "ચીકુ (ઘોલવડ ચીકુ)",
+          "crop_hi": "चीकू",
+          "min_price_20kg": 420,
+          "max_price_20kg": 640,
+          "modal_price_20kg": 540,
+          "price_per_quintal": 2700,
+          "change": "+30",
+          "trend": "up",
+          "arrivals_quintal": 3600
+        },
+        {
+          "crop_en": "Mango (Kesar / Alphonso)",
+          "crop_gu": "કેરી (દક્ષિણ ગુજરાત કેસર)",
+          "crop_hi": "आम (केसर)",
+          "min_price_20kg": 1200,
+          "max_price_20kg": 2100,
+          "modal_price_20kg": 1650,
+          "price_per_quintal": 8250,
+          "change": "+50",
+          "trend": "up",
+          "arrivals_quintal": 2900
+        },
+        {
+          "crop_en": "Paddy (Dangar - Jaya / IR-64)",
+          "crop_gu": "ડાંગર (જયા / આઈઆર-૬૪)",
+          "crop_hi": "धान",
+          "min_price_20kg": 420,
+          "max_price_20kg": 500,
+          "modal_price_20kg": 465,
+          "price_per_quintal": 2325,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 4100
+        },
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 74,
+          "max_price_20kg": 98,
+          "modal_price_20kg": 86,
+          "price_per_quintal": 430,
+          "change": "+2",
+          "trend": "up",
+          "arrivals_quintal": 7800
+        }
+      ]
+    },
+    "Panchmahal": {
+      "apmc_name": "Godhra APMC (Panchmahal Market Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ (પીળી મકાઈ)",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 375,
+          "max_price_20kg": 465,
+          "modal_price_20kg": 420,
+          "price_per_quintal": 2100,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 3400
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (ગૂર્જરી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 410,
+          "max_price_20kg": 490,
+          "modal_price_20kg": 450,
+          "price_per_quintal": 2250,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 2800
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1160,
+          "max_price_20kg": 1280,
+          "modal_price_20kg": 1220,
+          "price_per_quintal": 6100,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 1700
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર",
+          "crop_hi": "अरहर",
+          "min_price_20kg": 1700,
+          "max_price_20kg": 2150,
+          "modal_price_20kg": 1940,
+          "price_per_quintal": 9700,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 1400
+        }
+      ]
+    },
+    "Patan": {
+      "apmc_name": "Patan APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (પાટણ એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1180,
+          "max_price_20kg": 1310,
+          "modal_price_20kg": 1250,
+          "price_per_quintal": 6250,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 4100
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 1000,
+          "max_price_20kg": 1150,
+          "modal_price_20kg": 1080,
+          "price_per_quintal": 5400,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2600
+        },
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4750,
+          "max_price_20kg": 5600,
+          "modal_price_20kg": 5200,
+          "price_per_quintal": 26000,
+          "change": "+110",
+          "trend": "up",
+          "arrivals_quintal": 1800
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1410,
+          "max_price_20kg": 1590,
+          "modal_price_20kg": 1515,
+          "price_per_quintal": 7575,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 3200
+        }
+      ]
+    },
+    "Porbandar": {
+      "apmc_name": "Porbandar APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1260,
+          "max_price_20kg": 1490,
+          "modal_price_20kg": 1400,
+          "price_per_quintal": 7000,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1605,
+          "modal_price_20kg": 1530,
+          "price_per_quintal": 7650,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 3400
+        },
+        {
+          "crop_en": "Gram (Chana)",
+          "crop_gu": "ચણા (પીળા)",
+          "crop_hi": "चना",
+          "min_price_20kg": 1110,
+          "max_price_20kg": 1270,
+          "modal_price_20kg": 1195,
+          "price_per_quintal": 5975,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 1300
+        },
+        {
+          "crop_en": "Bajra (Pearl Millet)",
+          "crop_gu": "બાજરી",
+          "crop_hi": "बाजरा",
+          "min_price_20kg": 440,
+          "max_price_20kg": 515,
+          "modal_price_20kg": 480,
+          "price_per_quintal": 2400,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 1500
+        }
+      ]
+    },
+    "Rajkot": {
+      "apmc_name": "Rajkot Main APMC (Bedi Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1610,
+          "modal_price_20kg": 1540,
+          "price_per_quintal": 7700,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 4500
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી (જી-૨૦ / જાડી)",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1250,
+          "max_price_20kg": 1460,
+          "modal_price_20kg": 1380,
+          "price_per_quintal": 6900,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (ટુકડી / લોકવન)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 520,
+          "max_price_20kg": 610,
+          "modal_price_20kg": 565,
+          "price_per_quintal": 2825,
+          "change": "-5",
+          "trend": "down",
+          "arrivals_quintal": 2100
+        },
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું (સફેદ જીરું)",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4600,
+          "max_price_20kg": 5400,
+          "modal_price_20kg": 5050,
+          "price_per_quintal": 25250,
+          "change": "+110",
+          "trend": "up",
+          "arrivals_quintal": 1800
+        },
+        {
+          "crop_en": "Mustard (Raydo)",
+          "crop_gu": "રાયડો (સરસવ)",
+          "crop_hi": "सरसों",
+          "min_price_20kg": 980,
+          "max_price_20kg": 1120,
+          "modal_price_20kg": 1060,
+          "price_per_quintal": 5300,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 950
+        }
+      ]
+    },
+    "Sabarkantha": {
+      "apmc_name": "Himatnagar APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1415,
+          "max_price_20kg": 1595,
+          "modal_price_20kg": 1520,
+          "price_per_quintal": 7600,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Wheat (Ghau)",
+          "crop_gu": "ઘઉં (ટુકડી)",
+          "crop_hi": "गेहूं",
+          "min_price_20kg": 525,
+          "max_price_20kg": 615,
+          "modal_price_20kg": 570,
+          "price_per_quintal": 2850,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 2600
+        },
+        {
+          "crop_en": "Groundnut (Sing)",
+          "crop_gu": "મગફળી",
+          "crop_hi": "मूंगफली",
+          "min_price_20kg": 1240,
+          "max_price_20kg": 1450,
+          "modal_price_20kg": 1360,
+          "price_per_quintal": 6800,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 2800
+        },
+        {
+          "crop_en": "Maize (Makai)",
+          "crop_gu": "મકાઈ",
+          "crop_hi": "मक्का",
+          "min_price_20kg": 380,
+          "max_price_20kg": 470,
+          "modal_price_20kg": 425,
+          "price_per_quintal": 2125,
+          "change": "0",
+          "trend": "neutral",
+          "arrivals_quintal": 2100
+        }
+      ]
+    },
+    "Surat": {
+      "apmc_name": "Surat APMC (Sahara Darwaja Market Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી (સુગર ફેક્ટરી દર)",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 76,
+          "max_price_20kg": 102,
+          "modal_price_20kg": 88,
+          "price_per_quintal": 440,
+          "change": "+4",
+          "trend": "up",
+          "arrivals_quintal": 11500
+        },
+        {
+          "crop_en": "Paddy (Dangar - Gurjari / Jaya)",
+          "crop_gu": "ડાંગર (જયા / મસુરી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 425,
+          "max_price_20kg": 515,
+          "modal_price_20kg": 475,
+          "price_per_quintal": 2375,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 5400
+        },
+        {
+          "crop_en": "Banana (Kela - Grand Naine)",
+          "crop_gu": "કેળા (નિકાસ ગુણવત્તા)",
+          "crop_hi": "केला",
+          "min_price_20kg": 230,
+          "max_price_20kg": 360,
+          "modal_price_20kg": 305,
+          "price_per_quintal": 1525,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 6200
+        },
+        {
+          "crop_en": "Mango (Surati Hafoos / Kesar)",
+          "crop_gu": "કેરી (સુરતી હાફૂસ)",
+          "crop_hi": "आम (हापुस)",
+          "min_price_20kg": 1300,
+          "max_price_20kg": 2200,
+          "modal_price_20kg": 1750,
+          "price_per_quintal": 8750,
+          "change": "+60",
+          "trend": "up",
+          "arrivals_quintal": 3100
+        }
+      ]
+    },
+    "Surendranagar": {
+      "apmc_name": "Surendranagar (Wadhwan) APMC Market Yard",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬ / સુરેન્દ્રનગર કપાસ)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1430,
+          "max_price_20kg": 1625,
+          "modal_price_20kg": 1550,
+          "price_per_quintal": 7750,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 6500
+        },
+        {
+          "crop_en": "Castor (Divela)",
+          "crop_gu": "દિવેલા (એરંડા)",
+          "crop_hi": "अरंडी",
+          "min_price_20kg": 1170,
+          "max_price_20kg": 1295,
+          "modal_price_20kg": 1235,
+          "price_per_quintal": 6175,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        },
+        {
+          "crop_en": "Cumin (Jeeru)",
+          "crop_gu": "જીરું (સફેદ જીરું)",
+          "crop_hi": "जीरा",
+          "min_price_20kg": 4650,
+          "max_price_20kg": 5450,
+          "modal_price_20kg": 5080,
+          "price_per_quintal": 25400,
+          "change": "+100",
+          "trend": "up",
+          "arrivals_quintal": 2100
+        },
+        {
+          "crop_en": "Sesame (Tal - White)",
+          "crop_gu": "તલ (સફેદ)",
+          "crop_hi": "तिल",
+          "min_price_20kg": 2400,
+          "max_price_20kg": 3080,
+          "modal_price_20kg": 2820,
+          "price_per_quintal": 14100,
+          "change": "+35",
+          "trend": "up",
+          "arrivals_quintal": 1300
+        }
+      ]
+    },
+    "Tapi": {
+      "apmc_name": "Vyara APMC (Tapi District Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી (સુગરકેન)",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 75,
+          "max_price_20kg": 99,
+          "modal_price_20kg": 87,
+          "price_per_quintal": 435,
+          "change": "+2",
+          "trend": "up",
+          "arrivals_quintal": 7400
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (જયા / આઈઆર-૬૪)",
+          "crop_hi": "धान",
+          "min_price_20kg": 420,
+          "max_price_20kg": 505,
+          "modal_price_20kg": 465,
+          "price_per_quintal": 2325,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 3800
+        },
+        {
+          "crop_en": "Sorghum (Jowar)",
+          "crop_gu": "જુવાર (સફેદ જુવાર)",
+          "crop_hi": "ज्वार",
+          "min_price_20kg": 480,
+          "max_price_20kg": 590,
+          "modal_price_20kg": 535,
+          "price_per_quintal": 2675,
+          "change": "+10",
+          "trend": "up",
+          "arrivals_quintal": 1500
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર",
+          "crop_hi": "अरहर",
+          "min_price_20kg": 1710,
+          "max_price_20kg": 2160,
+          "modal_price_20kg": 1945,
+          "price_per_quintal": 9725,
+          "change": "+25",
+          "trend": "up",
+          "arrivals_quintal": 1200
+        }
+      ]
+    },
+    "Vadodara": {
+      "apmc_name": "Vadodara APMC (Sayajipura Market Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Cotton (Kapas)",
+          "crop_gu": "કપાસ (શંકર-૬)",
+          "crop_hi": "कपास",
+          "min_price_20kg": 1420,
+          "max_price_20kg": 1600,
+          "modal_price_20kg": 1530,
+          "price_per_quintal": 7650,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 4600
+        },
+        {
+          "crop_en": "Pigeon Pea (Tuver)",
+          "crop_gu": "તુવેર (વડોદરા દેશી)",
+          "crop_hi": "अरहर / तुअर",
+          "min_price_20kg": 1740,
+          "max_price_20kg": 2190,
+          "modal_price_20kg": 1970,
+          "price_per_quintal": 9850,
+          "change": "+40",
+          "trend": "up",
+          "arrivals_quintal": 2400
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (ગૂર્જરી)",
+          "crop_hi": "धान",
+          "min_price_20kg": 415,
+          "max_price_20kg": 495,
+          "modal_price_20kg": 460,
+          "price_per_quintal": 2300,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 3900
+        },
+        {
+          "crop_en": "Banana (Kela)",
+          "crop_gu": "કેળા",
+          "crop_hi": "केला",
+          "min_price_20kg": 220,
+          "max_price_20kg": 340,
+          "modal_price_20kg": 280,
+          "price_per_quintal": 1400,
+          "change": "+15",
+          "trend": "up",
+          "arrivals_quintal": 4100
+        }
+      ]
+    },
+    "Valsad": {
+      "apmc_name": "Valsad APMC (Alphonso & Horticultural Yard)",
+      "arrival_date": "Today",
+      "commodities": [
+        {
+          "crop_en": "Mango (Valsadi Hafoos - GI Tag)",
+          "crop_gu": "કેરી (વલસાડી હાફૂસ)",
+          "crop_hi": "आम (वलसाडी हापुस)",
+          "min_price_20kg": 1350,
+          "max_price_20kg": 2300,
+          "modal_price_20kg": 1850,
+          "price_per_quintal": 9250,
+          "change": "+75",
+          "trend": "up",
+          "arrivals_quintal": 3800
+        },
+        {
+          "crop_en": "Sapota (Chiku)",
+          "crop_gu": "ચીકુ (વલસાડ)",
+          "crop_hi": "चीकू",
+          "min_price_20kg": 430,
+          "max_price_20kg": 650,
+          "modal_price_20kg": 550,
+          "price_per_quintal": 2750,
+          "change": "+20",
+          "trend": "up",
+          "arrivals_quintal": 2900
+        },
+        {
+          "crop_en": "Paddy (Dangar)",
+          "crop_gu": "ડાંગર (જયા)",
+          "crop_hi": "धान",
+          "min_price_20kg": 425,
+          "max_price_20kg": 510,
+          "modal_price_20kg": 470,
+          "price_per_quintal": 2350,
+          "change": "+5",
+          "trend": "up",
+          "arrivals_quintal": 3200
+        },
+        {
+          "crop_en": "Sugarcane (Serdi)",
+          "crop_gu": "શેરડી",
+          "crop_hi": "गन्ना",
+          "min_price_20kg": 75,
+          "max_price_20kg": 100,
+          "modal_price_20kg": 88,
+          "price_per_quintal": 440,
+          "change": "+3",
+          "trend": "up",
+          "arrivals_quintal": 6900
+        }
+      ]
+    }
+  },
+  "regional": {
+    "Maharashtra": [
+      {
+        "crop_en": "Soybean (Yellow)",
+        "crop_gu": "સોયાબીન",
+        "crop_hi": "सोयाबीन",
+        "min_price_20kg": 880,
+        "max_price_20kg": 1020,
+        "modal_price_20kg": 950,
+        "price_per_quintal": 4750,
+        "change": "+20",
+        "trend": "up",
+        "arrivals_quintal": 4200
+      },
+      {
+        "crop_en": "Cotton (Kapas)",
+        "crop_gu": "કપાસ",
+        "crop_hi": "कपास",
+        "min_price_20kg": 1420,
+        "max_price_20kg": 1600,
+        "modal_price_20kg": 1520,
+        "price_per_quintal": 7600,
+        "change": "+15",
+        "trend": "up",
+        "arrivals_quintal": 5300
+      },
+      {
+        "crop_en": "Onion (Nashik Red)",
+        "crop_gu": "ડુંગળી (લાલ)",
+        "crop_hi": "प्याज (नासिक लाल)",
+        "min_price_20kg": 280,
+        "max_price_20kg": 460,
+        "modal_price_20kg": 380,
+        "price_per_quintal": 1900,
+        "change": "+25",
+        "trend": "up",
+        "arrivals_quintal": 11200
+      },
+      {
+        "crop_en": "Sugarcane",
+        "crop_gu": "શેરડી",
+        "crop_hi": "गन्ना",
+        "min_price_20kg": 76,
+        "max_price_20kg": 102,
+        "modal_price_20kg": 89,
+        "price_per_quintal": 445,
+        "change": "+3",
+        "trend": "up",
+        "arrivals_quintal": 9500
+      },
+      {
+        "crop_en": "Gram (Chana)",
+        "crop_gu": "ચણા",
+        "crop_hi": "चना",
+        "min_price_20kg": 1120,
+        "max_price_20kg": 1280,
+        "modal_price_20kg": 1210,
+        "price_per_quintal": 6050,
+        "change": "+10",
+        "trend": "up",
+        "arrivals_quintal": 2100
+      }
+    ],
+    "Rajasthan": [
+      {
+        "crop_en": "Mustard (Sarson)",
+        "crop_gu": "રાયડો (સરસવ)",
+        "crop_hi": "सरसों",
+        "min_price_20kg": 1020,
+        "max_price_20kg": 1180,
+        "modal_price_20kg": 1100,
+        "price_per_quintal": 5500,
+        "change": "+30",
+        "trend": "up",
+        "arrivals_quintal": 6400
+      },
+      {
+        "crop_en": "Wheat (Sharbati)",
+        "crop_gu": "ઘઉં (શરબતી)",
+        "crop_hi": "गेहूं (शरबती)",
+        "min_price_20kg": 540,
+        "max_price_20kg": 640,
+        "modal_price_20kg": 590,
+        "price_per_quintal": 2950,
+        "change": "+5",
+        "trend": "up",
+        "arrivals_quintal": 4100
+      },
+      {
+        "crop_en": "Gram (Chana)",
+        "crop_gu": "ચણા",
+        "crop_hi": "चना",
+        "min_price_20kg": 1130,
+        "max_price_20kg": 1290,
+        "modal_price_20kg": 1220,
+        "price_per_quintal": 6100,
+        "change": "+15",
+        "trend": "up",
+        "arrivals_quintal": 2800
+      },
+      {
+        "crop_en": "Bajra (Pearl Millet)",
+        "crop_gu": "બાજરી",
+        "crop_hi": "बाजरा",
+        "min_price_20kg": 440,
+        "max_price_20kg": 515,
+        "modal_price_20kg": 480,
+        "price_per_quintal": 2400,
+        "change": "0",
+        "trend": "neutral",
+        "arrivals_quintal": 3200
+      },
+      {
+        "crop_en": "Cumin (Jeera)",
+        "crop_gu": "જીરું",
+        "crop_hi": "जीरा",
+        "min_price_20kg": 4700,
+        "max_price_20kg": 5500,
+        "modal_price_20kg": 5150,
+        "price_per_quintal": 25750,
+        "change": "+120",
+        "trend": "up",
+        "arrivals_quintal": 1900
+      }
+    ],
+    "Punjab": [
+      {
+        "crop_en": "Wheat (Kalyan Sona)",
+        "crop_gu": "ઘઉં",
+        "crop_hi": "गेहूं",
+        "min_price_20kg": 530,
+        "max_price_20kg": 620,
+        "modal_price_20kg": 575,
+        "price_per_quintal": 2875,
+        "change": "+10",
+        "trend": "up",
+        "arrivals_quintal": 14500
+      },
+      {
+        "crop_en": "Paddy (Basmati 1121)",
+        "crop_gu": "ડાંગર (બાસમતી)",
+        "crop_hi": "धान (बासमती)",
+        "min_price_20kg": 680,
+        "max_price_20kg": 850,
+        "modal_price_20kg": 770,
+        "price_per_quintal": 3850,
+        "change": "+45",
+        "trend": "up",
+        "arrivals_quintal": 9800
+      },
+      {
+        "crop_en": "Cotton (Narma)",
+        "crop_gu": "કપાસ (નરમા)",
+        "crop_hi": "कपास (नरमा)",
+        "min_price_20kg": 1400,
+        "max_price_20kg": 1580,
+        "modal_price_20kg": 1500,
+        "price_per_quintal": 7500,
+        "change": "-10",
+        "trend": "down",
+        "arrivals_quintal": 3400
+      },
+      {
+        "crop_en": "Maize (Makki)",
+        "crop_gu": "મકાઈ",
+        "crop_hi": "मक्का",
+        "min_price_20kg": 390,
+        "max_price_20kg": 480,
+        "modal_price_20kg": 435,
+        "price_per_quintal": 2175,
+        "change": "+5",
+        "trend": "up",
+        "arrivals_quintal": 2400
+      }
+    ],
+    "Madhya Pradesh": [
+      {
+        "crop_en": "Soybean (Yellow)",
+        "crop_gu": "સોયાબીન",
+        "crop_hi": "सोयाबीन",
+        "min_price_20kg": 890,
+        "max_price_20kg": 1030,
+        "modal_price_20kg": 960,
+        "price_per_quintal": 4800,
+        "change": "+25",
+        "trend": "up",
+        "arrivals_quintal": 8200
+      },
+      {
+        "crop_en": "Wheat (Sharbati / Lokwan)",
+        "crop_gu": "ઘઉં (શરબતી)",
+        "crop_hi": "गेहूं (सीहोर शरबती)",
+        "min_price_20kg": 550,
+        "max_price_20kg": 660,
+        "modal_price_20kg": 610,
+        "price_per_quintal": 3050,
+        "change": "+15",
+        "trend": "up",
+        "arrivals_quintal": 6100
+      },
+      {
+        "crop_en": "Gram (Dollar Chana)",
+        "crop_gu": "ચણા (ડોલર)",
+        "crop_hi": "चना (डॉलर चना)",
+        "min_price_20kg": 1800,
+        "max_price_20kg": 2400,
+        "modal_price_20kg": 2100,
+        "price_per_quintal": 10500,
+        "change": "+80",
+        "trend": "up",
+        "arrivals_quintal": 2900
+      },
+      {
+        "crop_en": "Mustard (Sarson)",
+        "crop_gu": "રાયડો",
+        "crop_hi": "सरसों",
+        "min_price_20kg": 1010,
+        "max_price_20kg": 1160,
+        "modal_price_20kg": 1090,
+        "price_per_quintal": 5450,
+        "change": "+20",
+        "trend": "up",
+        "arrivals_quintal": 3800
+      }
+    ],
+    "Uttar Pradesh": [
+      {
+        "crop_en": "Sugarcane",
+        "crop_gu": "શેરડી",
+        "crop_hi": "गन्ना",
+        "min_price_20kg": 74,
+        "max_price_20kg": 98,
+        "modal_price_20kg": 86,
+        "price_per_quintal": 430,
+        "change": "+2",
+        "trend": "up",
+        "arrivals_quintal": 16500
+      },
+      {
+        "crop_en": "Wheat",
+        "crop_gu": "ઘઉં",
+        "crop_hi": "गेहूं",
+        "min_price_20kg": 510,
+        "max_price_20kg": 605,
+        "modal_price_20kg": 560,
+        "price_per_quintal": 2800,
+        "change": "0",
+        "trend": "neutral",
+        "arrivals_quintal": 7400
+      },
+      {
+        "crop_en": "Paddy (Dhan)",
+        "crop_gu": "ડાંગર",
+        "crop_hi": "धान",
+        "min_price_20kg": 420,
+        "max_price_20kg": 505,
+        "modal_price_20kg": 465,
+        "price_per_quintal": 2325,
+        "change": "+5",
+        "trend": "up",
+        "arrivals_quintal": 6200
+      },
+      {
+        "crop_en": "Potato (Aloo)",
+        "crop_gu": "બટાકા",
+        "crop_hi": "आलू",
+        "min_price_20kg": 220,
+        "max_price_20kg": 340,
+        "modal_price_20kg": 280,
+        "price_per_quintal": 1400,
+        "change": "+15",
+        "trend": "up",
+        "arrivals_quintal": 8900
+      }
+    ]
+  }
+}
