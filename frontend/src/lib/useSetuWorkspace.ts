@@ -118,17 +118,15 @@ export function useSetuWorkspace(options: UseSetuWorkspaceOptions = {}) {
   );
 
   const handleToggleDarkMode = useCallback(() => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      try {
-        localStorage.setItem('setu_theme', next ? 'dark' : 'light');
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  }, []);
+    const next = !isDarkMode;
+    setIsDarkMode(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('setu_theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDarkMode]);
 
   const handleEvaluate = useCallback(
     async (profile: UserProfile) => {
