@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAllCatalogSchemes } from '../lib/schemeCatalog';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import {
+  COMMODITY_APMC_SLUGS,
   getAllStateSlugs,
   getApmcSlug,
   getSchemePath,
@@ -77,6 +78,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  const commodityMandiRoutes: MetadataRoute.Sitemap = Object.keys(COMMODITY_APMC_SLUGS).map(
+    (slug) => ({
+      url: `${BASE_URL}/mandi/${slug}`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.85,
+    })
+  );
+
   const seenSchemeUrls = new Set<string>();
   const schemeDetailRoutes: MetadataRoute.Sitemap = [];
   for (const scheme of schemes) {
@@ -110,6 +120,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...stateSchemeRoutes,
     ...stateMandiRoutes,
     ...apmcYardRoutes,
+    ...commodityMandiRoutes,
     ...schemeDetailRoutes,
   ];
 }

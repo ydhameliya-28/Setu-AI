@@ -20,9 +20,11 @@ import {
   getSchemePath,
   getSchemeSlugSegment,
   getMultilingualSchemeMeta,
+  SCHEME_ALIAS_TO_ID,
   toSlug,
 } from '../../../lib/seoSlugs';
 
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
@@ -32,7 +34,13 @@ export function generateStaticParams() {
   const schemeParams = getAllCatalogSchemes().map((scheme) => ({
     slug: getSchemeSlugSegment(scheme),
   }));
-  return [...stateParams, ...schemeParams];
+  const aliasParams = Object.keys(SCHEME_ALIAS_TO_ID).map((slug) => ({ slug }));
+  const seen = new Set<string>();
+  return [...stateParams, ...schemeParams, ...aliasParams].filter((item) => {
+    if (seen.has(item.slug)) return false;
+    seen.add(item.slug);
+    return true;
+  });
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { MandiData, WeatherAdvisory } from '../lib/types';
 import { 
   fetchMandiRates, 
@@ -11,7 +12,7 @@ import {
 import { getText } from '../lib/translations';
 import { INDIAN_STATES } from '../lib/fallbackData';
 import { SITE_URL, buildWhatsAppShareUrl } from '../lib/schemeLinks';
-import { getApmcSlug } from '../lib/seoSlugs';
+import { getApmcSlug, toSlug } from '../lib/seoSlugs';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -310,7 +311,10 @@ export const MandiView: React.FC<MandiViewProps> = ({
 
       {/* Weather Risk Advisory Card */}
       {weather && (
-        <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md overflow-hidden relative">
+        <div
+          id="live-weather-advisory"
+          className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md overflow-hidden relative"
+        >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div>
               <div className="flex items-center space-x-2 text-xs font-bold text-blue-200 uppercase tracking-wider mb-2">
@@ -431,6 +435,43 @@ export const MandiView: React.FC<MandiViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Crawlable APMC Market Yard SEO Links */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2 font-semibold">
+          <span className="text-slate-500 dark:text-slate-400">Direct APMC Pages:</span>
+          <Link
+            href={`/mandi/${getApmcSlug(selectedCity)}`}
+            className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:underline"
+          >
+            {selectedCity} APMC Bhav →
+          </Link>
+          <Link
+            href={`/mandi/${toSlug(selectedState)}`}
+            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700"
+          >
+            All {selectedState} Mandis
+          </Link>
+          <Link href="/mandi/rajkot-apmc-bhav" className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700">
+            Rajkot APMC
+          </Link>
+          <Link href="/mandi/unjha-jeera-bhav" className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700">
+            Unjha Jeera Bhav
+          </Link>
+          <Link href="/mandi/gondal-apmc-bhav" className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700">
+            Gondal APMC
+          </Link>
+          <Link href="/mandi/surat-apmc-bhav" className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700">
+            Surat APMC
+          </Link>
+        </div>
+        <Link
+          href={`/schemes/${toSlug(selectedState)}`}
+          className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+        >
+          View {selectedState} Schemes →
+        </Link>
+      </div>
     </div>
   );
 };

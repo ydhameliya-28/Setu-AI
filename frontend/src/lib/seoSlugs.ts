@@ -17,6 +17,7 @@ export function toSlug(input: string): string {
 /** High-value canonical short slugs for flagship Central and State schemes. */
 export const SCHEME_ALIAS_TO_ID: Record<string, number> = {
   'pm-kisan': 1,
+  'pm-kisan-samman-nidhi': 1,
   pmfby: 2,
   'kisan-credit-card': 3,
   'soil-health-card': 4,
@@ -25,12 +26,22 @@ export const SCHEME_ALIAS_TO_ID: Record<string, number> = {
   enam: 7,
   'pm-kusum': 11,
   'gujarat-ikhedut-yojana': 175,
+  'ikhedut-tractor-subsidy-gujarat': 175,
   mahadbt: 350,
 };
 
-export const SCHEME_ID_TO_ALIAS: Record<number, string> = Object.fromEntries(
-  Object.entries(SCHEME_ALIAS_TO_ID).map(([slug, id]) => [id, slug])
-);
+export const SCHEME_ID_TO_ALIAS: Record<number, string> = {
+  1: 'pm-kisan',
+  2: 'pmfby',
+  3: 'kisan-credit-card',
+  4: 'soil-health-card',
+  5: 'pmksy',
+  6: 'pkvy',
+  7: 'enam',
+  11: 'pm-kusum',
+  175: 'gujarat-ikhedut-yojana',
+  350: 'mahadbt',
+};
 
 /** Builds the clean SEO slug segment for any scheme under /schemes/<slug>. */
 export function getSchemeSlugSegment(scheme: { id: number; scheme_name: string }): string {
@@ -124,12 +135,37 @@ export function findDistrictBySlug(stateName: string, districtSlug: string): str
   return null;
 }
 
-/** Resolves "/mandi/rajkot-apmc-bhav" (or "/mandi/rajkot") to { state, district }. */
+export const COMMODITY_APMC_SLUGS: Record<
+  string,
+  { state: string; district: string; commodityFocus: string }
+> = {
+  'unjha-jeera-bhav': {
+    state: 'Gujarat',
+    district: 'Unjha',
+    commodityFocus: 'Cumin (Jeera) & Fennel',
+  },
+  'rajkot-cotton-bhav': {
+    state: 'Gujarat',
+    district: 'Rajkot',
+    commodityFocus: 'Cotton (Kapas) & Groundnut',
+  },
+  'gondal-groundnut-bhav': {
+    state: 'Gujarat',
+    district: 'Gondal',
+    commodityFocus: 'Groundnut & Cotton',
+  },
+};
+
+/** Resolves "/mandi/rajkot-apmc-bhav" or "/mandi/unjha-jeera-bhav" to { state, district, commodityFocus? }. */
 export function findDistrictByApmcSlug(
   slug: string
-): { state: string; district: string } | null {
+): { state: string; district: string; commodityFocus?: string } | null {
   const normalized = toSlug(decodeURIComponent(slug || ''));
   if (!normalized) return null;
+
+  if (COMMODITY_APMC_SLUGS[normalized]) {
+    return COMMODITY_APMC_SLUGS[normalized];
+  }
 
   const isApmcSuffix = normalized.endsWith('-apmc-bhav');
   const cleanTarget = normalized.replace(/-apmc-bhav$/, '');

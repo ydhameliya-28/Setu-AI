@@ -9,6 +9,7 @@ import { getMandiSnapshotForDistrict } from '../../../lib/mandiCatalog';
 import { getDistrictsForState } from '../../../lib/stateDistricts';
 import { SITE_URL, buildWhatsAppShareUrl } from '../../../lib/schemeLinks';
 import {
+  COMMODITY_APMC_SLUGS,
   findDistrictByApmcSlug,
   findStateBySlug,
   getApmcSlug,
@@ -16,6 +17,7 @@ import {
   toSlug,
 } from '../../../lib/seoSlugs';
 
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export function generateStaticParams() {
@@ -25,7 +27,8 @@ export function generateStaticParams() {
   const apmcParams = TOP_MANDI_DISTRICTS.map((entry) => ({
     slug: getApmcSlug(entry.district),
   }));
-  return [...stateParams, ...apmcParams];
+  const commodityParams = Object.keys(COMMODITY_APMC_SLUGS).map((slug) => ({ slug }));
+  return [...stateParams, ...apmcParams, ...commodityParams];
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
@@ -63,15 +66,19 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   }
 
   const cleanDist = apmcMatch.district.replace(/\s*\([^)]*\)/g, '').trim();
-  const apmcSlug = getApmcSlug(apmcMatch.district);
+  const isCommodityPage = Boolean(apmcMatch.commodityFocus && COMMODITY_APMC_SLUGS[params.slug]);
+  const apmcSlug = isCommodityPage ? params.slug : getApmcSlug(apmcMatch.district);
   const snapshot = getMandiSnapshotForDistrict(apmcMatch.district, apmcMatch.state);
   const topCrops = snapshot.commodities
     .slice(0, 3)
     .map((c) => c.crop_en.split('(')[0].trim())
     .join(', ');
+  const currentYear = new Date().getFullYear();
 
-  const title = `${cleanDist} APMC Bhav Today (${apmcMatch.state}) — Live Market Yard Rates`;
-  const description = `Today's ${snapshot.apmcName} crop prices (${topCrops}) — Min, Max & Modal price per 20 kg Mann & Quintal, market trends & ${apmcMatch.state} schemes.`.slice(0, 160);
+  const title = apmcMatch.commodityFocus
+    ? `Today's ${cleanDist} ${apmcMatch.commodityFocus} APMC Market Yard Rates & Bhav (${currentYear})`
+    : `Today's ${cleanDist} APMC Market Yard Rates & Bhav (${apmcMatch.state}, ${currentYear})`;
+  const description = `Today's ${snapshot.apmcName} crop prices (${topCrops}) — Min, Max & Modal price per 20 kg Mann & Quintal, market trends & PMFBY weather advisory (${currentYear}).`.slice(0, 160);
 
   return {
     title,
@@ -187,7 +194,8 @@ export default function MandiSlugPage({ params }: { params: { slug: string } }) 
   const districtName = apmcMatch.district;
   const cleanDist = districtName.replace(/\s*\([^)]*\)/g, '').trim();
   const stateSlug = toSlug(state);
-  const apmcSlug = getApmcSlug(districtName);
+  const isCommodityPage = Boolean(apmcMatch.commodityFocus && COMMODITY_APMC_SLUGS[params.slug]);
+  const apmcSlug = isCommodityPage ? params.slug : getApmcSlug(districtName);
   const snapshot = getMandiSnapshotForDistrict(districtName, state);
   const siblingDistricts = getDistrictsForState(state)
     .filter((d) => d !== districtName)
@@ -248,6 +256,12 @@ export default function MandiSlugPage({ params }: { params: { slug: string } }) 
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="#live-weather-advisory"
+              className="px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 text-xs font-bold transition"
+            >
+              Check PMFBY Weather Advisory ↓
+            </a>
             <Link
               href={`/eligibility-calculator?state=${encodeURIComponent(state)}`}
               className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition"
