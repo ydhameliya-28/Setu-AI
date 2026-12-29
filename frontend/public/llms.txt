@@ -1,6 +1,6 @@
 # Setu AI (સેતુ AI / सेतु AI)
 
-> Free AI-powered government agricultural welfare scheme finder, rule-based eligibility engine, and multilingual voice assistant covering 929+ Central and State farmer schemes across India.
+> Free AI-powered government agricultural welfare scheme finder, rule-based eligibility engine, and multilingual voice assistant covering 990+ Schemes (48+ Central Ministry Schemes & 940+ State-specific Schemes including i-Khedut, MahaDBT, RajKisan) across India.
 
 - Website: https://setu-ai-gold.vercel.app
 - Repository: https://github.com/ydhameliya-28/Setu-AI
@@ -8,7 +8,7 @@
 
 ## Core Capabilities
 
-- **929+ Scheme Directory:** Searchable catalog of Indian Central & State agricultural subsidies including PM-KISAN, i-Khedut (Gujarat), PM-KUSUM solar pumps, PMFBY crop insurance, SMAM mechanization, and KCC.
+- **990+ Scheme Directory:** Searchable catalog of 48+ Central Ministry Schemes & 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan), PM-KISAN, PM-KUSUM solar pumps, PMFBY crop insurance, SMAM mechanization, and KCC.
 - **Deterministic Eligibility Engine (`POST /eligibility-check`):** Matches landholding size, annual income, state, social category, age, occupation, and gender against structured scheme rules.
 - **Multilingual RAG AI Assistant (`POST /ask`):** FAISS vector retrieval (`1,541` scheme chunks) + Gemini generation with resilient offline synthesis across 11 Indian languages (English, Gujarati, Hindi, Marathi, Punjabi, Bengali, Tamil, Telugu, Kannada, Malayalam, Odia).
 - **Live APMC Mandi Rates & Weather Advisory (`GET /mandi/prices`, `GET /weather/advisory`):** Daily commodity market prices and crop-specific weather advisories across Indian districts.
@@ -27,6 +27,6 @@
 - `GET /sitemap.xml` — XML sitemap
 - `GET /robots.txt` — Search crawler rules
 - `GET /health` — Backend health, database & FAISS vector store readiness
-- `GET /schemes/list` — Structured directory of 929+ agricultural schemes
+- `GET /schemes/list` — Structured directory of 990+ agricultural schemes
 - `POST /eligibility-check` — Real-time scheme eligibility evaluation
 - `POST /ask` — Multilingual RAG AI scheme assistant

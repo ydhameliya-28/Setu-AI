@@ -60,7 +60,7 @@ export const SchemeDirectoryClient: React.FC<SchemeDirectoryClientProps> = ({ it
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 929+ schemes (e.g. tractor, solar pump, PM-KISAN, drip, insurance)..."
+            placeholder="Search 990+ schemes (48+ Central & 940+ State: tractor, solar pump, PM-KISAN, i-Khedut, MahaDBT)..."
             className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>

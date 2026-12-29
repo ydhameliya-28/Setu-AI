@@ -15,14 +15,16 @@ import {
 } from '../../lib/seoSlugs';
 
 export const metadata: Metadata = {
-  title: 'All 929+ Government Farmer Schemes Directory (State & Category Wise)',
+  title: 'All 990+ Government Farmer Schemes Directory (48+ Central & 940+ State)',
   description:
-    'Complete searchable directory of 929+ Central and State agricultural subsidies in India — PM-KISAN, i-Khedut Gujarat, MahaDBT, PM-KUSUM solar pumps, tractor subsidies & crop insurance.',
+    'Complete searchable directory of 990+ Schemes — 48+ Central Ministry Schemes & 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan, PM-KISAN, PMFBY).',
   keywords: [
     'all government farmer schemes India',
-    '929 agricultural subsidies list',
+    '990+ agricultural subsidies list',
+    'kisan subsidy yojana',
+    'i-khedut portal',
+    'farmer schemes India',
     'state wise farmer scheme directory',
-    'i-Khedut schemes list',
     'ખેડૂત સરકારી યોજનાઓની યાદી',
     'सभी किसान सरकारी योजनाओं की सूची',
   ],
@@ -30,9 +32,9 @@ export const metadata: Metadata = {
     canonical: '/schemes',
   },
   openGraph: {
-    title: 'All 929+ Government Farmer Schemes Directory | Setu AI',
+    title: 'All 990+ Government Farmer Schemes Directory | Setu AI',
     description:
-      'Browse every Central and State government subsidy for Indian farmers organized by state and category.',
+      'Browse 48+ Central Ministry Schemes & 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan) organized by state and category.',
     url: `${SITE_URL}/schemes`,
     type: 'website',
   },
@@ -78,9 +80,9 @@ export default function SchemesDirectoryPage() {
   const collectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Setu AI 929+ Government Farmer Schemes Directory',
+    name: 'Setu AI 990+ Government Farmer Schemes Directory',
     description:
-      'Complete state-wise and category-wise directory of Indian Central and State agricultural welfare schemes.',
+      '48+ Central Ministry Schemes & 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan) organized by state and category.',
     url: `${SITE_URL}/schemes`,
     numberOfItems: schemes.length,
   };
@@ -90,7 +92,7 @@ export default function SchemesDirectoryPage() {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'All 929+ Schemes', item: `${SITE_URL}/schemes` },
+      { '@type': 'ListItem', position: 2, name: 'All 990+ Schemes', item: `${SITE_URL}/schemes` },
     ],
   };
 
@@ -99,7 +101,7 @@ export default function SchemesDirectoryPage() {
       activeNav="schemes"
       breadcrumbs={[
         { label: 'Home', href: '/' },
-        { label: 'All 929+ Schemes' },
+        { label: 'All 990+ Schemes' },
       ]}
     >
       <script
@@ -115,13 +117,13 @@ export default function SchemesDirectoryPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
             <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-              {schemes.length} Verified Government Schemes • ખેડૂત યોજનાઓ • किसान योजनाएं
+              990+ Schemes (48+ Central &amp; 940+ State) • ખેડૂત યોજનાઓ • किसान योजनाएं
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Complete Directory of Indian Agricultural &amp; Farmer Schemes
+              Complete Directory of Indian Agricultural &amp; Farmer Schemes (990+ Schemes)
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Browse every Central and State farmer subsidy scheme indexed on Setu AI by State or Category,
+              Browse <strong>48+ Central Ministry Schemes &amp; 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan)</strong> indexed on Setu AI by State or Category,
               or run an instant eligibility match for your farm profile.
             </p>
           </div>
@@ -193,10 +195,10 @@ export default function SchemesDirectoryPage() {
         </div>
       </section>
 
-      {/* Full Crawlable HTML Directory of all 929 Schemes Grouped by State */}
+      {/* Full Crawlable HTML Directory of Verified Schemes Grouped by State */}
       <section id="state-directory" className="space-y-6">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
-          All {schemes.length} Schemes Indexed by State
+          990+ Schemes Indexed by State ({schemes.length} Full Rulebooks)
         </h2>
         {orderedStates.map((stateName) => {
           const list = byState.get(stateName) || [];

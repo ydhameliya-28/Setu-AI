@@ -73,7 +73,7 @@ const NAV_SECTIONS = [
 ];
 
 const TRUST_METRICS = [
-  { value: '929+', labelKey: 'lp_m1_label', subKey: 'lp_m1_sub' },
+  { value: '990+', labelKey: 'lp_m1_label', subKey: 'lp_m1_sub' },
   { value: '36', labelKey: 'lp_m2_label', subKey: 'lp_m2_sub' },
   { value: '11', labelKey: 'lp_m3_label', subKey: 'lp_m3_sub' },
   { value: '₹0', labelKey: 'lp_m4_label', subKey: 'lp_m4_sub' },
@@ -122,7 +122,7 @@ const CORE_FEATURES = [
   {
     href: '/schemes',
     icon: BookOpen,
-    tag: '929+ Schemes',
+    tag: '990+ Schemes',
     iconBg: 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-400 border-blue-200/80 dark:border-blue-800/70',
     titleKey: 'lp_f2_title',
     descKey: 'lp_f2_desc',
@@ -860,7 +860,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 dark:border-slate-800 pb-4">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Tools &amp; Directories:</span>
             <Link href="/eligibility-calculator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">Eligibility Calculator</Link>
-            <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition font-semibold text-emerald-700 dark:text-emerald-400">All 929+ Schemes</Link>
+            <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition font-semibold text-emerald-700 dark:text-emerald-400">All 990+ Schemes</Link>
             <Link href="/mandi" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">APMC Mandi Rates</Link>
             <Link href="/crop-soil-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">AI Crop &amp; Soil Doctor</Link>
             <Link href="/kvk-csc-locator" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition">KVK &amp; CSC Locator</Link>

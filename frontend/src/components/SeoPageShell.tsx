@@ -20,7 +20,7 @@ const TOP_NAV_ITEMS: Array<{
   href: string;
 }> = [
   { id: 'eligibility', label: 'Eligibility Calculator', href: '/eligibility-calculator' },
-  { id: 'schemes', label: 'All 929+ Schemes', href: '/schemes' },
+  { id: 'schemes', label: 'All 990+ Schemes', href: '/schemes' },
   { id: 'mandi', label: 'Mandi & Weather', href: '/mandi' },
   { id: 'crop-doctor', label: 'Crop & Soil Doctor', href: '/crop-soil-doctor' },
   { id: 'locator', label: 'KVK & CSC Locator', href: '/kvk-csc-locator' },
@@ -45,7 +45,7 @@ export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellP
                 </span>
               </div>
               <span className="hidden md:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                929+ Govt Farmer Schemes & Agritech
+                990+ Govt Farmer Schemes & Agritech
               </span>
             </div>
           </Link>
@@ -127,7 +127,7 @@ export function SeoPageShell({ activeNav, breadcrumbs, children }: SeoPageShellP
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="font-bold text-slate-700 dark:text-slate-200">Explore Tools:</span>
               <Link href="/eligibility-calculator" className="hover:text-emerald-700 dark:hover:text-emerald-400">Eligibility Calculator</Link>
-              <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400">All 929+ Schemes</Link>
+              <Link href="/schemes" className="hover:text-emerald-700 dark:hover:text-emerald-400">All 990+ Schemes</Link>
               <Link href="/mandi" className="hover:text-emerald-700 dark:hover:text-emerald-400">APMC Mandi Rates</Link>
               <Link href="/crop-soil-doctor" className="hover:text-emerald-700 dark:hover:text-emerald-400">Crop &amp; Soil Doctor</Link>
               <Link href="/kvk-csc-locator" className="hover:text-emerald-700 dark:hover:text-emerald-400">KVK &amp; CSC Locator</Link>

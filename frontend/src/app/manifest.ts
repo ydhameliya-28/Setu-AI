@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Setu AI - Kisan Scheme & Agritech Assistant',
     short_name: 'Setu AI',
     description:
-      'Free AI-powered finder for 929+ Indian government farmer schemes, eligibility checks, live APMC Mandi rates & 7/12 document OCR.',
+      'Free AI-powered finder for 990+ Indian government farmer schemes (48+ Central Ministry Schemes & 940+ State-specific Schemes), eligibility checks, live APMC Mandi rates & 7/12 document OCR.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0f172a',

@@ -4,9 +4,9 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
 const SITE_URL = 'https://setu-ai-gold.vercel.app';
-const SITE_TITLE = 'Setu AI - 929+ Govt Farmer Schemes, Eligibility & Kisan AI Assistant';
+const SITE_TITLE = 'Setu AI - 990+ Govt Farmer Schemes, i-Khedut Subsidy & Live APMC Mandi Bhav';
 const SITE_DESCRIPTION =
-  'Free AI-powered government agricultural scheme finder across 929+ Central & State subsidies (PM-KISAN, i-Khedut Gujarat, PM-KUSUM, PMFBY), live APMC Mandi rates, CSC locator & 11-language support.';
+  'Check eligibility for 990+ Central & State farmer schemes (PM-KISAN, i-Khedut, MahaDBT, PMFBY) in 1 minute. Scan 7/12 land records, check daily APMC market yard bhav, and apply directly with zero middlemen.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,15 +16,17 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   keywords: [
+    'kisan subsidy yojana',
+    'i-khedut portal',
+    'APMC mandi bhav today',
+    'PM kisan status',
+    'farmer schemes India',
+    '7/12 land record',
     'Setu AI',
-    'Indian farmer schemes',
-    'i-Khedut Gujarat',
-    'PM KISAN eligibility',
-    'tractor subsidy Gujarat',
+    'MahaDBT farmer schemes',
+    'RajKisan Sathi',
     'PM KUSUM solar pump',
     'PMFBY crop insurance',
-    'APMC mandi bhav today',
-    'government agriculture subsidy India',
     'ખેડૂત યોજના ગુજરાત',
     'આઈ ખેડૂત પોર્ટલ',
     'किसान सरकारी योजना',
@@ -83,7 +85,7 @@ const STRUCTURED_DATA = {
     priceCurrency: 'INR',
   },
   featureList: [
-    '929+ Central and State Government Agricultural Schemes',
+    '990+ Schemes (48+ Central Ministry Schemes & 940+ State-specific Schemes including i-Khedut, MahaDBT, RajKisan)',
     'Deterministic Rule-Based Eligibility Engine',
     'Multilingual RAG AI Voice & Text Assistant across 11 Languages',
     'Live APMC Mandi Commodity Rates & Weather Advisory',

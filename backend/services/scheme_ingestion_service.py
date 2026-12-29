@@ -20,7 +20,7 @@ from backend.models.db_models import Scheme, EligibilityRule
 logger = logging.getLogger("setu_ai.scheme_ingestion")
 logging.basicConfig(level=logging.INFO)
 
-# Canonical data directory for Setu AI (prefer backend/data where 929+ schemes and index reside)
+# Canonical data directory for Setu AI (prefer backend/data where 990+ schemes and index reside)
 def _resolve_data_dir() -> str:
     backend_data = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
     root_data = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))

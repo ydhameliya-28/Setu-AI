@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'Setu AI - 929+ Government Farmer Schemes, AI Eligibility & i-Khedut Portal';
+export const alt = 'Setu AI - 990+ Govt Farmer Schemes, i-Khedut Subsidy & Live APMC Mandi Bhav';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -50,10 +50,10 @@ export default function OpenGraphImage() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div style={{ fontSize: '54px', fontWeight: 900, lineHeight: 1.15 }}>
-            Check Eligibility Across 929+ Government Farmer Schemes
+            Check Eligibility Across 990+ Government Farmer Schemes
           </div>
           <div style={{ fontSize: '24px', color: '#cbd5e1', lineHeight: 1.4 }}>
-            Instant AI Scheme Finder • i-Khedut Gujarat • Live APMC Mandi Rates • 11 Languages • 100% Free
+            48+ Central &amp; 940+ State Schemes • i-Khedut, MahaDBT, RajKisan • Live APMC Mandi Bhav • 100% Free
           </div>
         </div>
 

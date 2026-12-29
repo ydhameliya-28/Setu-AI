@@ -9,7 +9,7 @@
 
 > **Live Application:** **[https://setu-ai-gold.vercel.app](https://setu-ai-gold.vercel.app)**
 >
-> **Setu AI (સેતુ / सेतु)** is a production full-stack agritech platform helping Indian farmers discover eligible subsidies across **929+ Central and State government schemes**, evaluate eligibility deterministically, scan **7/12 land records & Aadhaar cards via AI OCR**, check live **APMC Mandi prices**, and ask questions in **11 Indian languages** — completely free (`₹0`).
+> **Setu AI (સેતુ / सेतु)** is a production full-stack agritech platform helping Indian farmers discover eligible subsidies across **990+ Schemes (48+ Central Ministry Schemes & 940+ State-specific Schemes including i-Khedut, MahaDBT, RajKisan)**, evaluate eligibility deterministically, scan **7/12 land records & Aadhaar cards via AI OCR**, check live **APMC Mandi prices**, and ask questions in **11 Indian languages** — completely free (`₹0`).
 
 ---
 
@@ -18,11 +18,11 @@
 ```mermaid
 flowchart LR
     U["Farmer / Global Visitor\n(Web & Android PWA)"] --> MW["Next.js 14 Edge Middleware\n(CSRF, Rate Limit, OWASP Headers)"]
-    MW --> UI["Next.js App Router\n(/, /scheme/1..929, Auth Routes)"]
+    MW --> UI["Next.js App Router\n(/, /schemes/*, /mandi/*, /eligibility-calculator, Auth Routes)"]
     UI -->|Auth & Analytics| PG["Neon Serverless PostgreSQL\n(HMAC CAPTCHA, OTP, Nonces, Lockouts)"]
     UI -->|"/api/v1 & FastAPI Rewrites"| API["FastAPI Serverless Backend\n(api/index.py -> backend/main.py)"]
     API --> RAG["Hybrid RAG Pipeline\n(FAISS 1,541 Chunks + Lexical Rerank + Gemini)"]
-    API --> ELIG["Deterministic Eligibility Engine\n(929 Structured Scheme Rules)"]
+    API --> ELIG["Deterministic Eligibility Engine\n(990+ Scheme Rules & Criteria)"]
     API --> OCR["Document OCR Service\n(7/12 Land Record & Aadhaar Auto-Fill)"]
     API --> DATA["APMC Mandi, Weather & CSC Locator"]
     API --> PG
@@ -32,8 +32,8 @@ flowchart LR
 
 ## 🌟 Engineering Highlights & Capabilities
 
-1. **929+ Scheme Eligibility Engine (`POST /eligibility-check`):**
-   - Evaluates landholding (converting Acres/Bighas to Hectares), income, state, category (`General`, `OBC`, `SC`, `ST`), occupation, age, and gender against `929` structured scheme rules stored in PostgreSQL (with SQLite fallback).
+1. **990+ Scheme Eligibility Engine (`POST /eligibility-check`):**
+   - Evaluates landholding (converting Acres/Bighas to Hectares), income, state, category (`General`, `OBC`, `SC`, `ST`), occupation, age, and gender across **48+ Central Ministry Schemes & 940+ State-specific Schemes (including i-Khedut, MahaDBT, RajKisan)** stored in PostgreSQL (with SQLite fallback).
 2. **Hybrid Multilingual RAG AI Assistant (`POST /ask`):**
    - Combines FAISS vector similarity search (`1,541` indexed chunks across 1536-dim Indic-aware hashing embeddings) with lexical title/content re-ranking and **Google Gemini (`gemini-2.0-flash`)**, plus a deterministic multilingual offline synthesizer across **11 languages** (`English`, `Gujarati`, `Hindi`, `Marathi`, `Bengali`, `Punjabi`, `Telugu`, `Tamil`, `Kannada`, `Malayalam`, `Odia`).
 3. **7/12 Land Record & Aadhaar AI OCR Auto-Fill (`POST /ocr/scan-document`):**
@@ -44,7 +44,7 @@ flowchart LR
    - **Next.js Edge Middleware:** Exploit probe blocking, same-origin CSRF enforcement, IP sliding-window rate limits, and payload/Content-Type validation (`multipart/form-data` scoped to `/api/v1/ocr/`).
    - **Stateless + DB-Backed Auth (`Neon PostgreSQL`):** HMAC-SHA256 signed CAPTCHA, 4-digit OTP tokens, single-use replay-nonce tracking (`used_nonces`), brute-force lockout protection (`auth_lockouts`), and audit logs (`security_audit_logs`).
 6. **SEO, AI Discovery & Android PWA:**
-   - **929 statically generated `/scheme/[id]` pages**, dynamic `sitemap.xml`, `robots.txt`, `opengraph-image`, Google & Bing verification, `WebApplication` + `GovernmentService` JSON-LD, `/llms.txt`, and installable PWA (`manifest.webmanifest` + `/icon`).
+   - **1,050+ statically generated `/schemes/[slug]`, `/mandi/[slug]`, and tool pages**, dynamic `sitemap.xml`, `robots.txt`, `opengraph-image`, Google & Bing verification, `WebApplication` + `GovernmentService` + `FAQPage` JSON-LD, `/llms.txt`, and installable PWA (`manifest.webmanifest` + `/icon`).
 
 ---
 

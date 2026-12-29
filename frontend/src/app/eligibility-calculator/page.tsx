@@ -6,14 +6,16 @@ import { ToolWorkspaceWrapper } from '../../components/ToolWorkspaceWrapper';
 import { SITE_URL } from '../../lib/schemeLinks';
 
 export const metadata: Metadata = {
-  title: 'Farmer Scheme Eligibility Calculator (929+ Govt Schemes)',
+  title: 'Farmer Scheme Eligibility Calculator (990+ Govt Schemes)',
   description:
-    'Check which Central and State government farmer subsidies you qualify for in 30 seconds — PM-KISAN, i-Khedut Gujarat, MahaDBT, PM-KUSUM, tractor & drip subsidies with 7/12 OCR auto-fill.',
+    'Check which 48+ Central Ministry Schemes & 940+ State-specific Schemes (PM-KISAN, i-Khedut, MahaDBT, RajKisan, PMFBY) you qualify for in 1 minute with 7/12 OCR auto-fill.',
   keywords: [
     'farmer scheme eligibility calculator',
-    'agricultural subsidy eligibility India',
-    'i-Khedut eligibility check',
-    'PM KISAN eligibility check',
+    'kisan subsidy yojana',
+    'i-khedut portal',
+    'PM kisan status',
+    'farmer schemes India',
+    '7/12 land record',
     'ખેડૂત યોજના પાત્રતા',
     'किसान योजना पात्रता जांच',
   ],
@@ -21,9 +23,9 @@ export const metadata: Metadata = {
     canonical: '/eligibility-calculator',
   },
   openGraph: {
-    title: 'Farmer Scheme Eligibility Calculator | Setu AI',
+    title: 'Farmer Scheme Eligibility Calculator (990+ Schemes) | Setu AI',
     description:
-      'Instant deterministic eligibility check across 929+ Indian Central & State agricultural schemes — 100% free.',
+      'Instant deterministic eligibility check across 990+ Schemes (48+ Central Ministry Schemes & 940+ State-specific Schemes) — 100% free.',
     url: `${SITE_URL}/eligibility-calculator`,
     type: 'website',
   },
@@ -85,7 +87,7 @@ export default function EligibilityCalculatorPage() {
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
           Match your landholding (Acres / Bighas / Hectares), state, annual income, and social category against{' '}
-          <strong>929+ Central &amp; State agricultural schemes</strong> instantly — no sign-up wall, zero middleman fees.
+          <strong>990+ Schemes (48+ Central Ministry Schemes &amp; 940+ State-specific Schemes including i-Khedut, MahaDBT, RajKisan)</strong> instantly — no sign-up wall, zero middleman fees.
         </p>
       </section>
 
@@ -112,7 +114,7 @@ export default function EligibilityCalculatorPage() {
             Kisan Credit Card (KCC)
           </Link>
           <Link href="/schemes" className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-700">
-            Browse All 929+ Schemes →
+            Browse All 990+ Schemes →
           </Link>
         </div>
       </section>
