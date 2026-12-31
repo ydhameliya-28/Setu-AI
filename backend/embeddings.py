@@ -41,12 +41,12 @@ INDIC_SCRIPT_PATTERN = re.compile(r'[\u0900-\u0DFF]')
 
 class OfflineMultilingualEmbeddings(Embeddings):
     """
-    High-performance, deterministic 768-dimensional multilingual embedding model.
+    High-performance, deterministic 1536-dimensional multilingual embedding model.
     Subclasses LangChain Embeddings.
     Uses word unigrams, informative bigrams, subword n-grams for Indic inflection, 
     stopword suppression, and title-zone weighting with sign-hashing and L2 normalization 
     to enable high-precision FAISS similarity search across English, Gujarati, and Hindi.
-    Matches the 768-dim vector size of Gemini's text-embedding-004.
+    Matches the 1536-dim vector dimension of the saved FAISS index.
     """
     def __init__(self, dimension: int = 1536):
         self.dimension = dimension

@@ -423,6 +423,140 @@ def _generate_with_google_genai(prompt_text: str) -> Optional[str]:
     return None
 
 
+def _is_testing_mode() -> bool:
+    return bool(
+        os.getenv("TESTING")
+        or "pytest" in sys.modules
+        or any("pytest" in str(arg).lower() for arg in sys.argv)
+    )
+
+
+def _answer_with_gemini_tools(
+    question: str,
+    language: str,
+    k: int = 3,
+    user_state: Optional[str] = None,
+    user_district: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Runs Gemini 2.0 Flash with automatic tool calling (function calling).
+    Gemini decides whether to answer directly (e.g. greetings), call one tool,
+    or call multiple tools in parallel (schemes, mandi prices, weather).
+    Returns None when offline, testing, or if the API call fails so the caller
+    can cleanly fall back to the existing RAG + offline generator.
+    """
+    if _is_testing_mode():
+        return None
+
+    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return None
+
+    from backend.ai_tools import (
+        get_mandi_prices as _get_mandi_prices,
+        get_weather_update as _get_weather_update,
+        search_government_schemes as _search_government_schemes,
+    )
+
+    used_schemes: List[Dict[str, Any]] = []
+    default_state = (user_state or "").strip()
+    default_district = (user_district or "Rajkot").strip() or "Rajkot"
+
+    def search_government_schemes(query: str, state: str = "", limit: int = 3) -> Dict[str, Any]:
+        """Search the 929+ Indian government agricultural schemes via FAISS vector search.
+        Call when the user asks about subsidies, schemes, PM-KISAN, KCC, tractors, solar pumps, eligibility, or documents.
+        Do not call for simple greetings or pure mandi/weather questions.
+        """
+        result = _search_government_schemes(
+            query=query,
+            state=state or default_state,
+            limit=limit or k,
+        )
+        for item in result.get("schemes", []):
+            used_schemes.append(item)
+        return result
+
+    def get_mandi_prices(district: str = "") -> Dict[str, Any]:
+        """Fetch live or latest APMC Mandi crop prices for a district or city.
+        Call when the user asks about crop rates, mandi bhav, or APMC auction prices.
+        """
+        return _get_mandi_prices(district=district or default_district)
+
+    def get_weather_update(district: str = "") -> Dict[str, Any]:
+        """Fetch current weather conditions and PMFBY crop insurance weather advisory.
+        Call when the user asks about weather, temperature, rain, humidity, wind, or storm alerts.
+        """
+        return _get_weather_update(district=district or default_district)
+
+    location_parts = [p for p in (user_district, user_state) if p]
+    location_hint = f"\nFARMER LOCATION: {', '.join(location_parts)}" if location_parts else ""
+
+    tool_system_instruction = (
+        SYSTEM_PROMPT
+        + "\n\nTOOL USAGE RULES:"
+        + "\n- Base factual answers strictly on the tool outputs returned during this turn (schemes, mandi prices, or weather data)."
+        + "\n- Answer greetings and casual small talk directly without calling any tool."
+        + "\n- Call `search_government_schemes` for scheme, subsidy, loan, eligibility, or document questions."
+        + "\n- Call `get_mandi_prices` for mandi rates / crop price questions."
+        + "\n- Call `get_weather_update` for weather, rain, temperature, or PMFBY weather alert questions."
+        + "\n- You may call multiple tools in parallel if the farmer asks about more than one topic."
+        + "\n- If any tool returns status='error', politely apologize for that part and still answer the rest."
+        + f"\n- Respond strictly in {language} language."
+        + location_hint
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key, http_options={"timeout": 15000})
+        config = types.GenerateContentConfig(
+            system_instruction=tool_system_instruction,
+            temperature=0.2,
+            tools=[search_government_schemes, get_mandi_prices, get_weather_update],
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                disable=False,
+                maximum_remote_calls=5,
+            ),
+        )
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=question,
+            config=config,
+        )
+        answer_text = (getattr(response, "text", None) or "").strip()
+        if not answer_text:
+            return None
+
+        # Deduplicate any schemes returned by tool calls to keep AskResponse clean
+        unique_schemes: List[Dict[str, Any]] = []
+        seen_names = set()
+        for s in used_schemes:
+            name = s.get("scheme_name")
+            if name and name in seen_names:
+                continue
+            if name:
+                seen_names.add(name)
+            unique_schemes.append({
+                "scheme_name": name,
+                "department": s.get("department"),
+                "state": s.get("state"),
+                "application_link": s.get("application_link"),
+            })
+
+        return {
+            "question": question,
+            "answer": answer_text,
+            "language": language,
+            "primary_scheme": unique_schemes[0]["scheme_name"] if unique_schemes else None,
+            "retrieved_schemes": unique_schemes,
+            "source_chunks": used_schemes,
+        }
+    except Exception as e:
+        print(f"[Setu AI RAG] Gemini tool calling fallback triggered: {e}")
+        return None
+
+
 def answer_question(
     question: str,
     k: int = 3,
@@ -431,15 +565,28 @@ def answer_question(
     user_district: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Main RAG pipeline:
+    Main assistant pipeline (100% compatible with AskResponse):
     1. Detects question language across 11 Indian languages + English.
-    2. Fetches top-k relevant scheme chunks with cross-lingual & regional awareness.
-    3. Feeds context + question + target language to Gemini LLM (or structured offline fallback).
+    2. Tries Gemini 2.0 Flash with automatic tool calling (schemes, mandi prices, weather).
+    3. If offline / testing / API unavailable, falls back to FAISS RAG + offline synthesizer.
     """
     from backend.retriever import retrieve_relevant_chunks, detect_target_state
 
     language = normalize_language(language_override) if language_override else detect_language(question)
     resolved_state = detect_target_state(question, fallback_state=user_state)
+
+    # Primary path: Gemini Tool Calling (dynamic single, parallel, or zero-tool answers)
+    tool_result = _answer_with_gemini_tools(
+        question=question,
+        language=language,
+        k=k,
+        user_state=resolved_state,
+        user_district=user_district,
+    )
+    if tool_result is not None:
+        return tool_result
+
+    # Fallback path: existing FAISS retrieval + Gemini/offline generator
     docs = retrieve_relevant_chunks(question, k=k, user_state=resolved_state)
     
     if not docs:
@@ -448,6 +595,7 @@ def answer_question(
             "question": question,
             "answer": fallback_msg,
             "language": language,
+            "primary_scheme": None,
             "retrieved_schemes": [],
             "source_chunks": []
         }
