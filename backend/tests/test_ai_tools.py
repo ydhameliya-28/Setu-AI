@@ -132,3 +132,93 @@ def test_answer_with_gemini_tools_passes_tools_and_keeps_response_shape(monkeypa
     assert result["primary_scheme"] is not None
     assert len(result["retrieved_schemes"]) == 1
     assert len(result["source_chunks"]) == 1
+
+
+def test_intent_classification_separates_greeting_weather_mandi_and_scheme():
+    assert rag_chain.classify_query_intent("Namaste") == ["greeting"]
+    assert rag_chain.classify_query_intent("Hello") == ["greeting"]
+    assert rag_chain.classify_query_intent("નમસ્તે") == ["greeting"]
+    assert rag_chain.classify_query_intent("What is the weather in Bhavnagar today?") == ["weather"]
+    assert rag_chain.classify_query_intent("ભાવનગરમાં આજે હવામાન કેવું છે?") == ["weather"]
+    assert rag_chain.classify_query_intent("Rajkot cotton mandi price today") == ["mandi"]
+    assert rag_chain.classify_query_intent("રાજકોટ કપાસના બજાર ભાવ શું છે?") == ["mandi"]
+    assert rag_chain.classify_query_intent("Give me weather and mandi prices for Bhavnagar") == ["weather", "mandi"]
+    assert rag_chain.classify_query_intent("How much support is under PM-KISAN?") == ["scheme"]
+
+
+def test_greeting_weather_and_mandi_do_not_force_scheme_response():
+    # Greeting -> no scheme search
+    greet = rag_chain.answer_question("Namaste", language_override="English")
+    assert greet["primary_scheme"] is None
+    assert greet["retrieved_schemes"] == []
+    assert "e-nam" not in greet["answer"].lower()
+
+    # Weather only -> routes to weather tool, no scheme forced
+    with patch(
+        "backend.ai_tools.get_weather_update",
+        return_value={
+            "status": "ok",
+            "district": "Bhavnagar",
+            "temp_c": 30,
+            "condition": "Clear Sky",
+            "humidity_pct": 50,
+            "wind_kmh": 10,
+            "rain_probability_pct": 5,
+            "is_live_sensor": True,
+            "source": "Open-Meteo",
+            "pmfby_advisory_en": "Weather is clear.",
+        },
+    ):
+        w = rag_chain.answer_question("What is the weather in Bhavnagar today?", language_override="English")
+    assert w["primary_scheme"] is None
+    assert w["retrieved_schemes"] == []
+    assert "30°C" in w["answer"]
+    assert "Bhavnagar" in w["answer"]
+    assert "e-nam" not in w["answer"].lower()
+
+    # Mandi only -> routes to mandi tool, no scheme forced
+    with patch(
+        "backend.ai_tools.get_mandi_prices",
+        return_value={
+            "status": "ok",
+            "district": "Rajkot",
+            "apmc_name": "Rajkot APMC Yard",
+            "arrival_date": "Today",
+            "is_live_feed": False,
+            "commodities": [
+                {
+                    "crop": "Cotton",
+                    "crop_gu": "કપાસ",
+                    "crop_hi": "कपास",
+                    "min_price_20kg": 1400,
+                    "max_price_20kg": 1600,
+                    "price_per_quintal": 7500,
+                }
+            ],
+        },
+    ):
+        m = rag_chain.answer_question("Rajkot cotton mandi price today", language_override="English")
+    assert m["primary_scheme"] is None
+    assert m["retrieved_schemes"] == []
+    assert "Cotton" in m["answer"]
+    assert "benchmark reference" in m["answer"].lower()
+    assert "e-nam" not in m["answer"].lower()
+
+
+def test_weather_and_mandi_unavailable_return_clear_message():
+    with patch(
+        "backend.ai_tools.get_weather_update",
+        return_value={"status": "error", "message": "down"},
+    ):
+        w = rag_chain.answer_question("weather in Surat", language_override="English")
+    assert "unavailable" in w["answer"].lower()
+    assert w["primary_scheme"] is None
+
+    with patch(
+        "backend.ai_tools.get_mandi_prices",
+        return_value={"status": "error", "commodities": []},
+    ):
+        m = rag_chain.answer_question("Surat mandi price", language_override="English")
+    assert "unavailable" in m["answer"].lower()
+    assert m["primary_scheme"] is None
+

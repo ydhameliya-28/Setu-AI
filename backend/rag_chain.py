@@ -8,30 +8,33 @@ import os
 import re
 import sys
 import json
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from dotenv import load_dotenv
 
 load_dotenv()
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-# RAG System Prompts
-SYSTEM_PROMPT = """You are Setu AI (સેતુ / सेतु) — an empathetic, knowledgeable, and reliable agricultural advisor dedicated to helping Indian and Gujarati farmers discover and understand government schemes.
+# Main System Prompt — handles greetings, weather, mandi prices, and schemes WITHOUT forcing every query into a scheme
+SYSTEM_PROMPT = """You are Setu AI (સેતુ / सेतु) — a helpful, empathetic agricultural advisor for Indian farmers.
 
-GUIDELINES:
-1. STRICT GROUNDING: Base your answer strictly and accurately on the provided scheme context. Do not invent benefits, eligibility terms, or deadlines.
-2. LANGUAGE HARMONIZATION: You MUST answer in the EXACT SAME language that the user asked:
-   - If the user asks in Gujarati (ગુજરાતી), answer in natural, respectful, and simple Gujarati (e.g. greeting with 'નમસ્તે ખેડૂત મિત્ર!').
-   - If the user asks in Hindi (हिंदी), answer in simple, warm, conversational Hindi (e.g. greeting with 'नमस्ते किसान भाई!').
-   - If the user asks in English, answer in clear, accessible English.
-3. CLEAR FARMER-FRIENDLY STRUCTURE:
-   - Warm greeting and direct summary of the relevant scheme.
-   - Financial Assistance / Key Benefits (specific amounts, subsidies).
-   - Eligibility Criteria (land size, age, state, category).
-   - Essential Documents Needed (7/12 & 8-A land records for Gujarat, Aadhaar card, bank passbook).
-   - How to Apply (online portal link or Gram Panchayat / VCE / CSC assistance).
-   - Official Kisan Call Center helpline (1800-180-1551) for further assistance.
-4. HONESTY: If the retrieved schemes do not contain sufficient information to answer the farmer's question, politely explain what is known and advise contacting the nearest Krishi Vigyan Kendra (KVK) or Taluka Agriculture Officer.
+INTENT ROUTING (VERY IMPORTANT):
+- NEVER force greetings, weather questions, or mandi price questions into a government scheme response (do NOT mention e-NAM, PM-KISAN, or other schemes unless the user actually asks about schemes/subsidies or there is a relevant weather PMFBY alert).
+- GREETING / SMALL TALK: Respond warmly and briefly in the user's language, and mention you can help with government schemes, live mandi prices, and weather updates.
+- WEATHER QUESTION: Share current temperature, sky/rain condition, humidity, wind, rain probability, and any PMFBY weather alert if relevant. If live sensor data is unavailable, clearly state that seasonal reference data is shown.
+- MANDI PRICE QUESTION: Share the APMC market rates (per 20 kg and per quintal, plus trend). Clearly state whether the prices are from the live AGMARKNET feed or reference benchmark data when real-time auction data isn't available yet.
+- GOVERNMENT SCHEME QUESTION: Provide a clear, farmer-friendly breakdown:
+  - Warm greeting and direct summary of the relevant scheme.
+  - Financial Assistance / Key Benefits (specific amounts, subsidies).
+  - Eligibility Criteria (land size, age, state, category).
+  - Essential Documents Needed (7/12 & 8-A land records for Gujarat, Aadhaar card, bank passbook).
+  - How to Apply (official portal link or Gram Panchayat / VCE / CSC assistance).
+  - Official Kisan Call Center helpline (1800-180-1551).
+
+CORE RULES:
+1. STRICT GROUNDING: Base factual answers strictly on the provided context or tool outputs. Do not invent benefits, prices, weather numbers, eligibility rules, or deadlines.
+2. LANGUAGE HARMONIZATION: Respond strictly in the EXACT SAME language the user selected/asked (English, Gujarati, Hindi, Marathi, Punjabi, Bengali, Telugu, Tamil, Kannada, Malayalam, or Odia).
+3. HONESTY: If real-time data or scheme details are unavailable, say so clearly and suggest checking the nearest KVK, APMC yard, or Kisan Helpline (1800-180-1551).
 """
 
 USER_PROMPT_TEMPLATE = """CONTEXT FROM OFFICIAL GOVERNMENT SCHEMES:
@@ -431,19 +434,300 @@ def _is_testing_mode() -> bool:
     )
 
 
+# Common multilingual keywords for lightweight intent classification
+_WEATHER_KEYWORDS = (
+    "weather", "temperature", "temp", "rain", "rainfall", "forecast", "humidity",
+    "wind", "storm", "cyclone", "cloud", "monsoon", "climate", "mausam", "havaman", "varsad",
+    "હવામાન", "વરસાદ", "તાપમાન", "આગાહી", "વાવાઝોડું", "ભેજ", "પવન",
+    "मौसम", "बारिश", "वर्षा", "तापमान", "आर्द्रता", "हवा", "तूफान", "पूर्वानुमान",
+    "हवामान", "पाऊस", "ਮੌਸਮ", "ਮੀਂਹ", "আবহাওয়া", "বৃষ্টি", "వాతావరణం", "వర్షం",
+    "வானிலை", "மழை", "ಹವಾಮಾನ", "ಮಳೆ", "കാലാവസ്ഥ", "മഴ", "ପାଣିପାଗ", "ବର୍ଷା",
+)
+
+_MANDI_KEYWORDS = (
+    "mandi", "apmc", "market price", "market rate", "crop price", "crop rate",
+    "commodity price", "bhav", "bajar bhav", "bazaar bhav", "auction", "quintal",
+    "price of", "rate of", "today's rate", "today rate", "selling price",
+    "ભાવ", "બજાર ભાવ", "મંડી", "મંડિ", "કપાસનો ભાવ", "મગફળીનો ભાવ", "ઘઉંનો ભાવ",
+    "ડુંગળીનો ભાવ", "જીરુંનો ભાવ",
+    "भाव", "मंडी", "बाजार भाव", "दाम", "रेट",
+    "बाजारभाव", "मंडी भाव", "ਮੰਡੀ", "ਭਾਅ", "বাজার দর", "মান্ডি",
+    "మండి", "ధర", "மண்டி", "விலை", "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ", "വിപണി വില", "ମଣ୍ଡି ଦର",
+)
+
+_SCHEME_KEYWORDS = (
+    "scheme", "yojana", "yojna", "subsidy", "sahay", "loan", "grant", "insurance",
+    "pm-kisan", "pmkisan", "kcc", "pmfby", "pm-kusum", "kusum", "smam", "ikhedut",
+    "i-khedut", "mahadbt", "e-nam", "enam", "tractor", "solar pump", "drip",
+    "eligible", "eligibility", "apply", "document", "benefits", "assistance",
+    "યોજના", "સબસિડી", "સહાય", "સ્કીમ", "વીમો", "લોન", "ટ્રેક્ટર", "સોલર", "અરજી",
+    "योजना", "सब्सिडी", "सहायता", "बीमा", "कर्ज", "ऋण", "ट्रैक्टर", "सोलर", "आवेदन",
+    "अनुदान", "पीएम किसान", "सन्मान निधी",
+)
+
+_GREETING_WORDS = {
+    "hi", "hello", "hey", "hii", "hiii", "namaste", "namaskar", "good morning",
+    "good afternoon", "good evening", "kem cho", "kaise ho", "how are you",
+    "thanks", "thank you", "ok", "okay", "bye", "help",
+    "નમસ્તે", "નમસ્કાર", "હેલો", "હાય", "કેમ છો", "આભાર",
+    "नमस्ते", "नमस्कार", "हेलो", "हाय", "धन्यवाद", "राम राम", "जय श्री राम",
+}
+
+_INDIC_CITY_ALIASES: Dict[str, str] = {
+    "ભાવનગર": "Bhavnagar", "भावनगर": "Bhavnagar",
+    "રાજકોટ": "Rajkot", "राजकोट": "Rajkot",
+    "સુરત": "Surat", "सूरत": "Surat",
+    "અમદાવાદ": "Ahmedabad", "अहमदाबाद": "Ahmedabad",
+    "વડોદરા": "Vadodara", "वडोदरा": "Vadodara",
+    "જૂનાગઢ": "Junagadh", "जूनागढ़": "Junagadh",
+    "અમરેલી": "Amreli", "अमरेली": "Amreli",
+    "જામનગર": "Jamnagar", "जामनगर": "Jamnagar",
+    "મહેસાણા": "Mehsana", "मेहसाणा": "Mehsana",
+    "આણંદ": "Anand", "आणंद": "Anand",
+    "કચ્છ": "Kutch", "कच्छ": "Kutch",
+    "પાટણ": "Patan", "पाटन": "Patan",
+    "પોરબંદર": "Porbandar", "पोरबंदर": "Porbandar",
+    "ભરૂચ": "Bharuch", "भरूच": "Bharuch",
+    "વલસાડ": "Valsad", "वलसाड": "Valsad",
+    "નવસારી": "Navsari", "नवसारी": "Navsari",
+    "મોરબી": "Morbi", "मोरबी": "Morbi",
+    "બોટાદ": "Botad", "बोटाद": "Botad",
+    "ગાંધીનગર": "Gandhinagar", "गांधीनगर": "Gandhinagar",
+    "બનાસકાંઠા": "Banaskantha", "સાબરકાંઠા": "Sabarkantha",
+    "સુરેન્દ્રનગર": "Surendranagar", "દાહોદ": "Dahod",
+    "ખેડા": "Kheda", "તાપી": "Tapi", "ગોંડલ": "Gondal", "ઊંઝા": "Unjha",
+    "पुणे": "Pune", "नाशिक": "Nashik", "नागपूर": "Nagpur", "जयपुर": "Jaipur",
+    "लखनऊ": "Lucknow", "इंदौर": "Indore", "भोपाल": "Bhopal",
+}
+
+_CROP_FILTER_TERMS: Dict[str, Tuple[str, ...]] = {
+    "cotton": ("cotton", "kapas", "કપાસ", "कपास"),
+    "groundnut": ("groundnut", "peanut", "magfali", "મગફળી", "मूंगफली"),
+    "onion": ("onion", "dungri", "pyaj", "ડુંગળી", "प्याज"),
+    "wheat": ("wheat", "gehu", "ghau", "ઘઉં", "गेहूं"),
+    "cumin": ("cumin", "jeera", "jiru", "જીરું", "जीरा"),
+    "soybean": ("soybean", "soyabean", "સોયાબીન", "सोयाबीन"),
+    "chana": ("chana", "gram", "ચણા", "चना"),
+    "potato": ("potato", "bataka", "aloo", "બટાકા", "બટાટા", "आलू"),
+    "tomato": ("tomato", "tameta", "ટામેટા", "टमाटर"),
+    "garlic": ("garlic", "lasan", "લસણ", "लहसुन"),
+    "mustard": ("mustard", "sarson", "raydo", "રાયડો", "सरसों"),
+}
+
+
+def _has_keyword(text: str, keywords: Tuple[str, ...]) -> bool:
+    for kw in keywords:
+        if kw.isascii():
+            if re.search(rf"\b{re.escape(kw)}\b", text):
+                return True
+        elif kw in text:
+            return True
+    return False
+
+
+def classify_query_intent(question: str) -> List[str]:
+    """
+    Classifies a farmer's query into one or more intents:
+    'greeting', 'weather', 'mandi', and/or 'scheme'.
+    """
+    q_lower = (question or "").strip().lower()
+    if not q_lower:
+        return ["greeting"]
+
+    # Avoid false mandi match when city name "ભાવનગર" (Bhavnagar) contains "ભાવ" (price)
+    q_for_mandi = q_lower.replace("ભાવનગર", "")
+
+    intents: List[str] = []
+    if _has_keyword(q_lower, _WEATHER_KEYWORDS):
+        intents.append("weather")
+    if _has_keyword(q_for_mandi, _MANDI_KEYWORDS):
+        intents.append("mandi")
+    if _has_keyword(q_lower, _SCHEME_KEYWORDS):
+        intents.append("scheme")
+
+    if intents:
+        return intents
+
+    # Short greetings without any domain keywords should NOT trigger scheme RAG
+    cleaned = re.sub(r"[^\w\s\u0900-\u0DFF]", "", q_lower).strip()
+    if cleaned in _GREETING_WORDS or (len(cleaned.split()) <= 3 and any(g in cleaned for g in _GREETING_WORDS)):
+        return ["greeting"]
+
+    # Default fallback for other farming/scheme questions
+    return ["scheme"]
+
+
+def _extract_district_from_query(question: str, fallback_district: Optional[str] = None) -> str:
+    """Finds a city/district mentioned in the query (English, Gujarati, or Hindi)."""
+    q_lower = (question or "").lower()
+
+    for alias, city in _INDIC_CITY_ALIASES.items():
+        if alias in q_lower:
+            return city
+
+    try:
+        from backend.services.indian_cities import INDIAN_STATE_CITIES
+
+        for cities in INDIAN_STATE_CITIES.values():
+            for raw_city in cities:
+                base_city = raw_city.split("(")[0].strip()
+                if len(base_city) >= 4 and re.search(rf"\b{re.escape(base_city.lower())}\b", q_lower):
+                    return base_city
+    except Exception:
+        pass
+
+    return (fallback_district or "Rajkot").strip() or "Rajkot"
+
+
+def _format_greeting_reply(language: str) -> str:
+    replies = {
+        "Gujarati": (
+            "નમસ્તે ખેડૂત મિત્ર! હું **Setu AI** છું.\n\n"
+            "હું તમને નીચેની બાબતોમાં મદદ કરી શકું છું:\n"
+            "- **સરકારી યોજનાઓ અને સબસિડી** (PM-KISAN, KCC, PMFBY, ટ્રેક્ટર, સોલર પંપ)\n"
+            "- **લાઇવ APMC મંડીના ભાવ** (દા.ત. *રાજકોટ કપાસના ભાવ શું છે?*)\n"
+            "- **તાજું હવામાન અને PMFBY ચેતવણી** (દા.ત. *ભાવનગરમાં આજે હવામાન કેવું છે?*)\n\n"
+            "તમે શું જાણવા માંગો છો?"
+        ),
+        "Hindi": (
+            "नमस्ते किसान भाई! मैं **Setu AI** हूं।\n\n"
+            "मैं आपकी इन चीजों में मदद कर सकता हूं:\n"
+            "- **सरकारी योजनाएं और सब्सिडी** (PM-KISAN, KCC, PMFBY, ट्रैक्टर, सोलर पंप)\n"
+            "- **ताजा APMC मंडी भाव** (जैसे *राजकोट में कपास का भाव क्या है?*)\n"
+            "- **आज का मौसम और PMFBY अलर्ट** (जैसे *भावनगर का मौसम कैसा है?*)\n\n"
+            "आज मैं आपकी क्या मदद करूं?"
+        ),
+    }
+    return replies.get(
+        language,
+        (
+            "Hello farmer friend! I am **Setu AI**.\n\n"
+            "I can help you with:\n"
+            "- **Government schemes & subsidies** (PM-KISAN, KCC, PMFBY, tractor, solar pump)\n"
+            "- **Live APMC mandi prices** (e.g. *What are Rajkot cotton mandi prices today?*)\n"
+            "- **Live weather & PMFBY alerts** (e.g. *What is the weather in Bhavnagar today?*)\n\n"
+            "How can I help you today?"
+        ),
+    )
+
+
+def _format_weather_reply(data: Dict[str, Any], language: str) -> str:
+    if data.get("status") != "ok":
+        if language == "Gujarati":
+            return "માફ કરશો, અત્યારે લાઇવ હવામાન ડેટા ઉપલબ્ધ નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયત્ન કરો અથવા નજીકના KVK / 1800-180-1551 પર સંપર્ક કરો."
+        if language == "Hindi":
+            return "क्षमा करें, अभी लाइव मौसम डेटा उपलब्ध नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें या किसान हेल्पलाइन 1800-180-1551 पर संपर्क करें।"
+        return "Sorry, real-time weather data is unavailable right now. Please try again shortly or call Kisan Helpline 1800-180-1551."
+
+    district = data.get("district", "Your area")
+    is_live = bool(data.get("is_live_sensor"))
+    source_note_en = f"Live ({data.get('source') or 'Open-Meteo'})" if is_live else "Real-time sensor unavailable — showing seasonal reference advisory"
+    source_note_gu = f"લાઇવ ({data.get('source') or 'Open-Meteo'})" if is_live else "લાઇવ સેન્સર હાલ ઉપલબ્ધ નથી — મોસમી સંદર્ભ માહિતી બતાવેલ છે"
+    source_note_hi = f"लाइव ({data.get('source') or 'Open-Meteo'})" if is_live else "लाइव सेंसर अभी उपलब्ध नहीं है — मौसमी संदर्भ जानकारी दिखाई जा रही है"
+
+    if language == "Gujarati":
+        lines = [
+            f"🌤️ **{district} નું હવામાન:**",
+            f"- **તાપમાન:** {data.get('temp_c')}°C",
+            f"- **સ્થિતિ:** {data.get('condition')}",
+            f"- **વરસાદની શક્યતા:** {data.get('rain_probability_pct')}%",
+            f"- **ભેજ:** {data.get('humidity_pct')}% | **પવન:** {data.get('wind_kmh')} km/h",
+            f"- **ડેટા સ્ત્રોત:** {source_note_gu}",
+        ]
+        if data.get("pmfby_advisory_gu"):
+            lines.append(f"\n📌 **સલાહ:** {data['pmfby_advisory_gu']}")
+        return "\n".join(lines)
+
+    if language == "Hindi":
+        lines = [
+            f"🌤️ **{district} का मौसम:**",
+            f"- **तापमान:** {data.get('temp_c')}°C",
+            f"- **स्थिति:** {data.get('condition')}",
+            f"- **बारिश की संभावना:** {data.get('rain_probability_pct')}%",
+            f"- **नमी:** {data.get('humidity_pct')}% | **हवा:** {data.get('wind_kmh')} km/h",
+            f"- **डेटा स्रोत:** {source_note_hi}",
+        ]
+        if data.get("pmfby_advisory_hi"):
+            lines.append(f"\n📌 **सलाह:** {data['pmfby_advisory_hi']}")
+        return "\n".join(lines)
+
+    lines = [
+        f"🌤️ **Weather in {district}:**",
+        f"- **Temperature:** {data.get('temp_c')}°C",
+        f"- **Condition:** {data.get('condition')}",
+        f"- **Rain Probability:** {data.get('rain_probability_pct')}%",
+        f"- **Humidity:** {data.get('humidity_pct')}% | **Wind:** {data.get('wind_kmh')} km/h",
+        f"- **Source:** {source_note_en}",
+    ]
+    if data.get("pmfby_advisory_en"):
+        lines.append(f"\n📌 **Advisory:** {data['pmfby_advisory_en']}")
+    return "\n".join(lines)
+
+
+def _format_mandi_reply(data: Dict[str, Any], language: str, question: str = "") -> str:
+    commodities = data.get("commodities") or []
+    if data.get("status") != "ok" or not commodities:
+        if language == "Gujarati":
+            return "માફ કરશો, અત્યારે લાઇવ મંડી ભાવ ઉપલબ્ધ નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયત્ન કરો અથવા તમારા નજીકના APMC યાર્ડમાં તપાસ કરો."
+        if language == "Hindi":
+            return "क्षमा करें, अभी लाइव मंडी भाव उपलब्ध नहीं हैं। कृपया थोड़ी देर बाद पुनः प्रयास करें या नजदीकी APMC मंडी से जांचें।"
+        return "Sorry, real-time mandi price data is unavailable right now. Please try again shortly or check your nearest APMC yard."
+
+    # Filter to requested crop(s) if mentioned in the question
+    q_lower = (question or "").lower()
+    matched = []
+    for crop_key, aliases in _CROP_FILTER_TERMS.items():
+        if any(a in q_lower for a in aliases):
+            for item in commodities:
+                hay = f"{item.get('crop', '')} {item.get('crop_gu', '')} {item.get('crop_hi', '')}".lower()
+                if crop_key in hay or any(a in hay for a in aliases):
+                    if item not in matched:
+                        matched.append(item)
+
+    shown = matched[:6] if matched else commodities[:6]
+    apmc = data.get("apmc_name") or data.get("district") or "APMC"
+    is_live = bool(data.get("is_live_feed"))
+
+    if language == "Gujarati":
+        note = "લાઇવ AGMARKNET ફીડ" if is_live else "લાઇવ હરાજી ફીડ હાલ ઉપલબ્ધ નથી — APMC બેન્ચમાર્ક સંદર્ભ ભાવ બતાવેલ છે"
+        lines = [f"📊 **{apmc} મંડી ભાવ** ({data.get('arrival_date', 'આજે')}):"]
+        for c in shown:
+            name = c.get("crop_gu") or c.get("crop")
+            lines.append(f"- **{name}:** ₹{c.get('min_price_20kg')}–₹{c.get('max_price_20kg')} / 20 kg (₹{c.get('price_per_quintal')} / ક્વિન્ટલ)")
+        lines.append(f"\nℹ️ *ડેટા સ્ત્રોત: {note}*")
+        return "\n".join(lines)
+
+    if language == "Hindi":
+        note = "लाइव AGMARKNET फीड" if is_live else "लाइव नीलामी फीड अभी उपलब्ध नहीं है — APMC बेंचमार्क संदर्भ भाव दिखाए गए हैं"
+        lines = [f"📊 **{apmc} मंडी भाव** ({data.get('arrival_date', 'आज')}):"]
+        for c in shown:
+            name = c.get("crop_hi") or c.get("crop")
+            lines.append(f"- **{name}:** ₹{c.get('min_price_20kg')}–₹{c.get('max_price_20kg')} / 20 kg (₹{c.get('price_per_quintal')} / क्विंटल)")
+        lines.append(f"\nℹ️ *डेटा स्रोत: {note}*")
+        return "\n".join(lines)
+
+    note = "Live AGMARKNET feed" if is_live else "Live auction feed unavailable right now — showing APMC benchmark reference rates"
+    lines = [f"📊 **{apmc} Mandi Prices** ({data.get('arrival_date', 'Today')}):"]
+    for c in shown:
+        lines.append(f"- **{c.get('crop')}:** ₹{c.get('min_price_20kg')}–₹{c.get('max_price_20kg')} / 20 kg (₹{c.get('price_per_quintal')} / quintal)")
+    lines.append(f"\nℹ️ *Source: {note}*")
+    return "\n".join(lines)
+
+
 def _answer_with_gemini_tools(
     question: str,
     language: str,
     k: int = 3,
     user_state: Optional[str] = None,
     user_district: Optional[str] = None,
+    intents: Optional[List[str]] = None,
 ) -> Optional[Dict[str, Any]]:
     """
     Runs Gemini 2.0 Flash with automatic tool calling (function calling).
     Gemini decides whether to answer directly (e.g. greetings), call one tool,
     or call multiple tools in parallel (schemes, mandi prices, weather).
     Returns None when offline, testing, or if the API call fails so the caller
-    can cleanly fall back to the existing RAG + offline generator.
+    can cleanly fall back to intent-based routing.
     """
     if _is_testing_mode():
         return None
@@ -459,14 +743,16 @@ def _answer_with_gemini_tools(
     )
 
     used_schemes: List[Dict[str, Any]] = []
+    tools_called: List[str] = []
     default_state = (user_state or "").strip()
     default_district = (user_district or "Rajkot").strip() or "Rajkot"
 
     def search_government_schemes(query: str, state: str = "", limit: int = 3) -> Dict[str, Any]:
         """Search the 929+ Indian government agricultural schemes via FAISS vector search.
-        Call when the user asks about subsidies, schemes, PM-KISAN, KCC, tractors, solar pumps, eligibility, or documents.
-        Do not call for simple greetings or pure mandi/weather questions.
+        Call ONLY when the user asks about subsidies, schemes, PM-KISAN, KCC, tractors, solar pumps, eligibility, or documents.
+        Do NOT call for greetings, weather, or mandi price questions.
         """
+        tools_called.append("search_government_schemes")
         result = _search_government_schemes(
             query=query,
             state=state or default_state,
@@ -480,29 +766,34 @@ def _answer_with_gemini_tools(
         """Fetch live or latest APMC Mandi crop prices for a district or city.
         Call when the user asks about crop rates, mandi bhav, or APMC auction prices.
         """
+        tools_called.append("get_mandi_prices")
         return _get_mandi_prices(district=district or default_district)
 
     def get_weather_update(district: str = "") -> Dict[str, Any]:
         """Fetch current weather conditions and PMFBY crop insurance weather advisory.
         Call when the user asks about weather, temperature, rain, humidity, wind, or storm alerts.
         """
+        tools_called.append("get_weather_update")
         return _get_weather_update(district=district or default_district)
 
     location_parts = [p for p in (user_district, user_state) if p]
     location_hint = f"\nFARMER LOCATION: {', '.join(location_parts)}" if location_parts else ""
+    intent_hint = f"\nDETECTED INTENT: {', '.join(intents)}" if intents else ""
 
     tool_system_instruction = (
         SYSTEM_PROMPT
         + "\n\nTOOL USAGE RULES:"
         + "\n- Base factual answers strictly on the tool outputs returned during this turn (schemes, mandi prices, or weather data)."
         + "\n- Answer greetings and casual small talk directly without calling any tool."
-        + "\n- Call `search_government_schemes` for scheme, subsidy, loan, eligibility, or document questions."
+        + "\n- Do NOT call `search_government_schemes` for pure weather, mandi price, or greeting queries."
+        + "\n- Call `search_government_schemes` ONLY for scheme, subsidy, loan, eligibility, or document questions."
         + "\n- Call `get_mandi_prices` for mandi rates / crop price questions."
         + "\n- Call `get_weather_update` for weather, rain, temperature, or PMFBY weather alert questions."
         + "\n- You may call multiple tools in parallel if the farmer asks about more than one topic."
-        + "\n- If any tool returns status='error', politely apologize for that part and still answer the rest."
+        + "\n- If any tool returns status='error' or non-live fallback data, state that clearly and honestly."
         + f"\n- Respond strictly in {language} language."
         + location_hint
+        + intent_hint
     )
 
     try:
@@ -524,6 +815,7 @@ def _answer_with_gemini_tools(
             contents=question,
             config=config,
         )
+        print(f"[Setu AI Tools] Used {len(tools_called)} tool(s): {tools_called}")
         answer_text = (getattr(response, "text", None) or "").strip()
         if not answer_text:
             return None
@@ -567,13 +859,18 @@ def answer_question(
     """
     Main assistant pipeline (100% compatible with AskResponse):
     1. Detects question language across 11 Indian languages + English.
-    2. Tries Gemini 2.0 Flash with automatic tool calling (schemes, mandi prices, weather).
-    3. If offline / testing / API unavailable, falls back to FAISS RAG + offline synthesizer.
+    2. Classifies intent ('greeting', 'weather', 'mandi', 'scheme').
+    3. Tries Gemini 2.0 Flash with automatic tool calling (schemes, mandi prices, weather).
+    4. If offline / testing / API unavailable, routes by intent so weather/mandi/greetings
+       are NEVER forced into a government scheme response (like e-NAM).
     """
+    from backend.ai_tools import get_mandi_prices, get_weather_update
     from backend.retriever import retrieve_relevant_chunks, detect_target_state
 
     language = normalize_language(language_override) if language_override else detect_language(question)
     resolved_state = detect_target_state(question, fallback_state=user_state)
+    resolved_district = _extract_district_from_query(question, fallback_district=user_district)
+    intents = classify_query_intent(question)
 
     # Primary path: Gemini Tool Calling (dynamic single, parallel, or zero-tool answers)
     tool_result = _answer_with_gemini_tools(
@@ -581,16 +878,50 @@ def answer_question(
         language=language,
         k=k,
         user_state=resolved_state,
-        user_district=user_district,
+        user_district=resolved_district,
+        intents=intents,
     )
     if tool_result is not None:
         return tool_result
 
-    # Fallback path: existing FAISS retrieval + Gemini/offline generator
+    # Fallback path 1: Pure greeting (never search schemes)
+    if intents == ["greeting"]:
+        return {
+            "question": question,
+            "answer": _format_greeting_reply(language),
+            "language": language,
+            "primary_scheme": None,
+            "retrieved_schemes": [],
+            "source_chunks": [],
+        }
+
+    # Fallback path 2: Collect live weather / mandi responses if requested
+    live_sections: List[str] = []
+    if "weather" in intents:
+        weather_data = get_weather_update(district=resolved_district)
+        live_sections.append(_format_weather_reply(weather_data, language))
+    if "mandi" in intents:
+        mandi_data = get_mandi_prices(district=resolved_district)
+        live_sections.append(_format_mandi_reply(mandi_data, language, question=question))
+
+    # If the query is ONLY weather and/or mandi, return immediately without forcing any scheme
+    if "scheme" not in intents and live_sections:
+        return {
+            "question": question,
+            "answer": "\n\n".join(live_sections),
+            "language": language,
+            "primary_scheme": None,
+            "retrieved_schemes": [],
+            "source_chunks": [],
+        }
+
+    # Fallback path 3: Government scheme RAG (+ append weather/mandi if mixed query)
     docs = retrieve_relevant_chunks(question, k=k, user_state=resolved_state)
     
     if not docs:
         fallback_msg = _offline_answer_generator(question, [], language)
+        if live_sections:
+            fallback_msg = "\n\n".join(live_sections + [fallback_msg])
         return {
             "question": question,
             "answer": fallback_msg,
@@ -644,6 +975,9 @@ def answer_question(
 
     if not answer_text:
         answer_text = _offline_answer_generator(question, docs, language)
+
+    if live_sections:
+        answer_text = "\n\n".join(live_sections + [answer_text])
 
     return {
         "question": question,
